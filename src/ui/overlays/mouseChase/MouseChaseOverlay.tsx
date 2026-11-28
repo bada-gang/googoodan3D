@@ -1,5 +1,5 @@
 /**
- * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작 → 게임 → 결과(+반 랭킹).
+ * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
  * 마굿간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
  * 규칙은 chaseGame.ts, 그리기는 drawChase.ts, 숫자는 config/mouseChase, 저장은 state/game/mouseChaseSlice.
  */
@@ -51,6 +51,10 @@ export function MouseChaseOverlay(): React.ReactElement {
   useEffect(() => {
     if (topRecord) audio.play('fanfare', 'salmon');
   }, [topRecord]);
+  // 오늘 밤 남은 기회 (밤마다 MOUSE_CHASE.playsPerNight 번). night · plays 가 바뀌면 다시 센다
+  useGameStore((s) => s.mouseChase.night);
+  useGameStore((s) => s.mouseChase.plays);
+  const left = Math.max(0, MOUSE_CHASE.playsPerNight - useGameStore.getState().mouseChasePlaysTonight());
   const [screen, setScreen] = useState<Screen>('intro');
   const [score, setScore] = useState(0);
   const [result, setResult] = useState<MouseChaseResult | null>(null);
@@ -98,9 +102,17 @@ export function MouseChaseOverlay(): React.ReactElement {
             <p className="font-game text-[1.1rem] text-ink-soft">내 최고 기록 {best}칸</p>
           )}
           <ChaseRanking />
-          <GameButton tone="gold" big onClick={closeOverlay}>
-            닫기
-          </GameButton>
+          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다 */}
+          <div className="flex items-center justify-center gap-3">
+            {useGameStore.getState().canChaseMouse() && (
+              <GameButton tone="leaf" big onClick={start}>
+                한 번 더 (남은 기회 {left}번)
+              </GameButton>
+            )}
+            <GameButton tone="gold" big onClick={closeOverlay}>
+              닫기
+            </GameButton>
+          </div>
         </div>
       </OverlayShell>
     );
@@ -141,6 +153,9 @@ export function MouseChaseOverlay(): React.ReactElement {
         <div className="font-game rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-7 py-2 text-[1.6rem] text-ink">
           내 최고 기록 : <span className="tabular-nums text-berry">{best}칸</span>
         </div>
+        <p className="font-game text-[1.4rem] text-ink">
+          오늘 밤 남은 기회 : <span className="tabular-nums text-leaf-dark">{left}번</span>
+        </p>
       </div>
     </OverlayShell>
   );
