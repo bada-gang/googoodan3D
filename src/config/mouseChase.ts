@@ -20,7 +20,7 @@ export const MOUSE_CHASE = {
     start: 100,
     /** 1초에 줄어드는 양: base + 지금 칸 수 × perStep (올라갈수록 빨라진다) */
     drainBase: 9,
-    drainPerStep: 0.22,
+    drainPerStep: 0.3, // 2026-11 사용자 요청: 0.22 → 0.3 (50칸 24, 100칸 39)
     /** 한 칸 오를 때 차는 양 */
     refillPerStep: 7,
     /** 문제를 한 번에 맞히면 가득, 아니면 이만큼 줄어든다 (그래도 이 아래로는 안 내려간다) */
