@@ -43,6 +43,11 @@ interface UiState {
   levelUpTo: number | null;
   /** 로딩 중 표시 */
   booting: boolean;
+  /**
+   * 3D 월드 그리기를 멈춘다 (마지막 장면이 그대로 남는다). 화면을 다 덮는 미니 게임 중에 태블릿이 두 화면을 함께 그리지 않게
+   * (world/WorldRoot 의 frameloop). 지금은 쥐를 쫓아라! 게임 화면이 켠다
+   */
+  worldPaused: boolean;
 
   setScreen: (screen: AppScreen) => void;
   setScene: (scene: SceneKey) => void;
@@ -55,6 +60,7 @@ interface UiState {
   setDecorateArea: (area: PlacementArea | null) => void;
   showLevelUp: (level: number | null) => void;
   setBooting: (booting: boolean) => void;
+  setWorldPaused: (paused: boolean) => void;
 }
 
 let toastSeq = 0;
@@ -69,6 +75,7 @@ export const useUiStore = create<UiState>()((set) => ({
   decorateArea: null,
   levelUpTo: null,
   booting: true,
+  worldPaused: false,
 
   setScreen: (screen) => set({ screen }),
   setScene: (currentScene) => set({ currentScene }),
@@ -88,4 +95,5 @@ export const useUiStore = create<UiState>()((set) => ({
   setDecorateArea: (decorateArea) => set({ decorateArea }),
   showLevelUp: (levelUpTo) => set({ levelUpTo }),
   setBooting: (booting) => set({ booting }),
+  setWorldPaused: (worldPaused) => set({ worldPaused }),
 }));

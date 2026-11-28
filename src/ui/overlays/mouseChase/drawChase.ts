@@ -160,16 +160,25 @@ export function drawChase(
 
   g.restore();
 
-  // 가장자리를 어둡게 (밤 마굿간의 깊이감), 아래쪽은 더 어둡게
+  // 가장자리를 어둡게 (밤 마굿간의 깊이감) + 위쪽에서 들어오는 달빛. 색 번짐은 화면 크기가 바뀔 때만 새로 만든다
+  const light = lighting(g, w, h);
+  g.fillStyle = light.edge;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = light.moon;
+  g.fillRect(0, 0, w, h * 0.4);
+}
+
+/** 가장자리 어둡게 · 달빛 색 번짐 (화면 크기마다 한 번만 만든다 — 매 프레임 만들지 않게) */
+let lightCache: { g: CanvasRenderingContext2D; w: number; h: number; edge: CanvasGradient; moon: CanvasGradient } | null = null;
+
+function lighting(g: CanvasRenderingContext2D, w: number, h: number): { edge: CanvasGradient; moon: CanvasGradient } {
+  if (lightCache && lightCache.g === g && lightCache.w === w && lightCache.h === h) return lightCache;
   const edge = g.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.35, w / 2, h * 0.45, Math.max(w, h) * 0.75);
   edge.addColorStop(0, 'rgba(10,12,28,0)');
   edge.addColorStop(1, 'rgba(10,12,28,0.55)');
-  g.fillStyle = edge;
-  g.fillRect(0, 0, w, h);
-  // 위쪽에서 들어오는 달빛
   const moon = g.createLinearGradient(0, 0, 0, h * 0.4);
   moon.addColorStop(0, 'rgba(255,240,200,0.16)');
   moon.addColorStop(1, 'rgba(255,240,200,0)');
-  g.fillStyle = moon;
-  g.fillRect(0, 0, w, h * 0.4);
+  lightCache = { g, w, h, edge, moon };
+  return lightCache;
 }

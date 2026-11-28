@@ -4,10 +4,13 @@
  * 태블릿 성능을 위해 화면 배율(dpr)을 1 로 고정한다 (화질 "보통"). 레티나 태블릿의 2~3배를 그대로 쓰면
  * 픽셀 수가 4~9배가 되어 프레임이 떨어진다. 프레임에 따라 화질을 바꾸던 장치는 사용자 요청으로 뺐다.
  * 그림자 경계는 PCF (soft 보다 픽셀마다 그림자를 덜 읽는다).
+ * 화면을 다 덮는 미니 게임 중에는 그리기를 멈춘다 (uiStore worldPaused — 마지막 장면이 뒤에 그대로 남는다).
+ * 다시 그릴 때 첫 프레임 시간이 길어도 움직이는 것들은 한 프레임 길이를 묶어 두어 순간이동하지 않는다.
  */
 import { useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PALETTE } from '@/config/artTokens';
+import { useUiStore } from '@/state/uiStore';
 import { gameEvents } from '@/bridge/eventBus';
 import { DayNightSystem, NightStars } from './rendering/dayNight';
 import { EffectsLayer } from './effects/effects';
@@ -34,6 +37,7 @@ const BARN_BACKGROUND = '#4a3324';
 export default function WorldRoot(): React.ReactElement {
   const scene = useWorldScene((s) => s.scene);
   const indoor = isIndoorScene(scene);
+  const paused = useUiStore((s) => s.worldPaused);
 
   useEffect(() => {
     // 게임 화면에 들어올 때는 마당에서 시작한다. 장면이 준비되면 HUD 가 뜬다 (useGameBridge 가 booting 을 끈다)
@@ -47,7 +51,7 @@ export default function WorldRoot(): React.ReactElement {
     <Canvas
       dpr={1}
       // ?cap30 이면 직접 박자를 맞춰 그린다 (FrameCap)
-      frameloop={TEST_FLAGS.cap30 ? 'never' : 'always'}
+      frameloop={TEST_FLAGS.cap30 || paused ? 'never' : 'always'}
       shadows={TEST_FLAGS.noShadow ? false : 'percentage'}
       camera={{ position: [0, 9, 12], fov: 40, near: 0.5, far: 120 }}
       gl={{ antialias: !TEST_FLAGS.noAntialias, powerPreference: 'high-performance' }}
@@ -87,7 +91,7 @@ export default function WorldRoot(): React.ReactElement {
       <Player />
       <EffectsLayer />
       <FrameCounter />
-      {TEST_FLAGS.cap30 && <FrameCap fps={30} />}
+      {TEST_FLAGS.cap30 && !paused && <FrameCap fps={30} />}
       {(import.meta.env.DEV || DEBUG_HANDLES) && <DevHandle />}
     </Canvas>
   );

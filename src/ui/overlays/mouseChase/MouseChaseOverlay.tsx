@@ -173,6 +173,8 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
   const [count, setCount] = useState<number | null>(3);
   const counting = useRef(true);
   useEffect(() => {
+    // 게임 화면이 다 덮는 동안 뒤의 3D 마을은 그리지 않는다 (태블릿이 두 화면을 함께 그리지 않게, uiStore worldPaused)
+    useUiStore.getState().setWorldPaused(true);
     // 미니 게임 배경음 (끝나면 마을 배경음으로 돌아간다)
     audio.setBgmTrack('minigame');
     audio.startBgm();
@@ -195,6 +197,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     return () => {
       window.clearInterval(id);
       audio.setBgmTrack('village');
+      useUiStore.getState().setWorldPaused(false);
     };
   }, []);
 
