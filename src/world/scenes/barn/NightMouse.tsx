@@ -3,7 +3,7 @@
  * 밤이고 이번 밤에 아직 안 했을 때만 보인다 (state/game/mouseChaseSlice 의 canChaseMouse).
  * 쥐 그림 한 장을 카메라 쪽으로 기울인 판에 입혀 깡충거린다 (그리기 1번).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { ASSETS } from '@/config/assets';
@@ -11,6 +11,7 @@ import { useGameStore } from '@/state/gameStore';
 import { useUiStore } from '@/state/uiStore';
 import { ArtTexture } from '../../rendering/assets';
 import { useInteractable } from '../../systems/interaction';
+import { useMouseChaseAvailable } from '../../gameplay/useMouseChaseAvailable';
 import { BACK_Z } from './barnLayout';
 
 /** 쥐 자리: 뒷벽 짚더미 옆 빈 바닥 */
@@ -19,23 +20,9 @@ const SPOT = { x: 1.0, z: BACK_Z + 1.4 };
 const SIZE = 0.6;
 /** 고정 카메라(BARN_VIEW)를 바라보게 뒤로 젖히는 각도 */
 const FACE_CAMERA = -0.69;
-/** 밤이 되었는지 · 이미 했는지 다시 보는 간격 (ms) */
-const CHECK_MS = 2000;
-
-function useMouseAvailable(): boolean {
-  const [available, setAvailable] = useState(() => useGameStore.getState().canChaseMouse());
-  useEffect(() => {
-    const id = window.setInterval(() => setAvailable(useGameStore.getState().canChaseMouse()), CHECK_MS);
-    return () => window.clearInterval(id);
-  }, []);
-  // 게임을 시작하면(이번 밤을 쓰면) 바로 사라진다
-  const night = useGameStore((s) => s.mouseChase.night);
-  useEffect(() => setAvailable(useGameStore.getState().canChaseMouse()), [night]);
-  return available;
-}
 
 export function NightMouse(): React.ReactElement | null {
-  const available = useMouseAvailable();
+  const available = useMouseChaseAvailable();
   const body = useRef<Group>(null);
 
   useInteractable({

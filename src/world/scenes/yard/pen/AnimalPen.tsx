@@ -11,6 +11,7 @@ import { mergedBoxGeometry, type BoxSpec } from '../../../props/mergedBoxes';
 import { SignBoard } from '../../../props/SignBoard';
 import { StaticShadow } from '../../../rendering/bakedShadows';
 import { BARN, BARN_OPENING, FENCE_THICKNESS, GATE_WIDTH, PEN_MAX_X, PEN_MAX_Z, PEN_MIN_X, PEN_MIN_Z, TROUGH, WATER_TROUGH, pen } from './penLayout';
+import { BarnMouseBubble } from './BarnMouseBubble';
 import { Animal } from './Animal';
 import { useInteractable } from '../../../systems/interaction';
 import { goToScene } from '../../../state/scenes';
@@ -101,6 +102,8 @@ export function AnimalPen(): React.ReactElement {
           </group>
         )}
       </StaticShadow>
+      {/* 밤 알림: 마굿간 문 위 말풍선 "쥐가 들어왔다!" */}
+      <BarnMouseBubble />
       {/* 꿀벌은 우리가 아니라 양봉장에 산다 (yard/apiary) */}
       {animals.filter((animal) => animal.species !== 'bee').map((animal, index) => (
         <Animal key={animal.id} animal={animal} index={index} />
