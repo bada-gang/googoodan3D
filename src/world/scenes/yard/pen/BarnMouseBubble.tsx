@@ -11,13 +11,15 @@ import { useMouseChaseAvailable } from '../../../gameplay/useMouseChaseAvailable
 import { BARN } from './penLayout';
 
 const TEXT = '쥐가 들어왔다!';
-/** 판 크기 (m) — 문을 가리지 않게 작게 */
-const WIDTH = 1.4;
-const HEIGHT = 0.7;
+/** 판 크기 (m) — 문을 너무 가리지 않게 (1.4m 에서 사용자 요청으로 1.2배) */
+const WIDTH = 1.7;
+const HEIGHT = 0.85;
 /** 마굿간 문 손잡이: 두 문짝 가운데, 높이는 건물(3.4m)의 약 21% (모델 원본 그림에서 잼). z 는 문 앞으로 살짝 띄워 문 장식에 파묻히지 않게 */
 const HANDLE = { y: 0.72, z: BARN.z + 2.1 };
-/** 말풍선 꼬리 끝이 손잡이 바로 위에 오게: 꼬리 끝은 판 가운데에서 아래로 판 높이의 46% */
-const POSITION: [number, number, number] = [BARN.x, HANDLE.y + 0.08 + HEIGHT * 0.46, HANDLE.z];
+/** 꼬리 끝과 손잡이 사이 띄움 (사용자 요청: 화면에서 2cm 쯤 더 위로 = 약 0.3m) */
+const TAIL_GAP = 0.38;
+/** 말풍선 꼬리 끝이 손잡이 위에 오게: 꼬리 끝은 판 가운데에서 아래로 판 높이의 46% */
+const POSITION: [number, number, number] = [BARN.x, HANDLE.y + TAIL_GAP + HEIGHT * 0.46, HANDLE.z];
 
 function drawBubble(): HTMLCanvasElement {
   const w = 512;
