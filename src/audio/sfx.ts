@@ -59,7 +59,7 @@ const SFX_FILES: Record<string, string[]> = {
 const SFX_FILE_GAIN: Record<string, number> = {
   step: 0.3,
   // 걷는 발소리(0.3)는 작아서 미니 게임 배경음악에 묻혔다 — 오르는 소리는 크게
-  climb: 1,
+  climb: 0.9, // 사용자가 들어 보고 정함
   animal: 0.55,
   // 정답 소리는 자주 나서 조금 작게 (기본보다 15% 작게)
   correct: 0.68,
