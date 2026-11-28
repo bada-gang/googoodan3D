@@ -72,7 +72,7 @@ export function MouseChaseOverlay(): React.ReactElement {
   if (screen === 'result' && result) {
     return (
       <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
-        <div className="flex w-[min(460px,86vw)] flex-col items-center gap-3">
+        <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
           <Icon src={iconUrl(result.newRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
           <p className="font-game text-[1.8rem] text-ink">쥐를 {score}칸 쫓았어요!</p>
           {result.newRecord ? (
@@ -94,7 +94,7 @@ export function MouseChaseOverlay(): React.ReactElement {
 
   return (
     <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
-      <div className="flex w-[min(460px,86vw)] flex-col items-center gap-3 text-center">
+      <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3 text-center">
         <Icon src={iconUrl(ASSETS.mouseChase.mouseRun)} size={110} alt="" />
         <p className="font-game text-[1.35rem] text-ink">밤마다 마굿간에 쥐가 들어와요. 건초 더미를 올라 쥐를 쫓아내요!</p>
         <ul className="font-game flex flex-col gap-1 text-left text-[1.1rem] text-ink-soft">
@@ -108,7 +108,6 @@ export function MouseChaseOverlay(): React.ReactElement {
         </ul>
         <p className="font-game text-[1.15rem] text-ink">내 최고 기록 {best}칸</p>
         <GameButton tone="gold" big onClick={start}>
-          <KeyHint label="Enter" />
           쫓아내러 가기
         </GameButton>
       </div>
