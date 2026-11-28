@@ -92,7 +92,6 @@ export function MouseChaseOverlay(): React.ReactElement {
       // 창 안의 [닫기] 하나만 (아래 빨간 [닫기]는 숨긴다)
       <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay} hideClose>
         <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
-          <Icon src={iconUrl(topRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
           <p className="font-game text-[1.8rem] text-ink">
             쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
           </p>
@@ -102,14 +101,15 @@ export function MouseChaseOverlay(): React.ReactElement {
             <p className="font-game text-[1.1rem] text-ink-soft">내 최고 기록 {best}칸</p>
           )}
           <ChaseRanking />
-          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게) */}
-          <div className="flex items-center justify-center gap-3">
+          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게),
+              랭킹과 조금 띄우고, [닫기] 는 시작 화면의 [닫기] 와 같은 빨강 */}
+          <div className="mt-3 flex items-center justify-center gap-3">
             {useGameStore.getState().canChaseMouse() && (
               <GameButton tone="leaf" onClick={start}>
                 한 번 더 (남은 기회 {left}번)
               </GameButton>
             )}
-            <GameButton tone="gold" onClick={closeOverlay}>
+            <GameButton tone="berry" onClick={closeOverlay}>
               닫기
             </GameButton>
           </div>
