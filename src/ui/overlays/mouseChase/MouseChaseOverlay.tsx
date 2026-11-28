@@ -108,7 +108,7 @@ export function MouseChaseOverlay(): React.ReactElement {
         </ul>
         {/* 내 최고 기록: 잘 보이게 네모 틀 안에 */}
         <div className="font-game rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-7 py-2 text-[1.6rem] text-ink">
-          내 최고 기록 <span className="text-[2.1rem] tabular-nums">{best}칸</span>
+          내 최고 기록 : <span className="tabular-nums text-berry">{best}칸</span>
         </div>
         <GameButton tone="gold" big onClick={start}>
           쫓아내러 가기
