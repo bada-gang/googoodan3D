@@ -189,6 +189,17 @@ export const ART_PROMPTS: Record<string, string> = {
     'the view through a high loft window of a farm barn: the leafy round tops of tall green trees across the lower half, ' +
     'bright blue sky with a few soft white clouds filling the upper half. Calm, simple shapes, no buildings, no people, no animals, no window frame',
 
+  /* ---- 마굿간 밤 미니 게임 '쥐를 쫓아라!' ---- */
+  [ASSETS.mouseChase.wall]:
+    'the inside wall of a cozy wooden barn at night: vertical wooden planks in calm deep blue moonlit tones (#2b3352 to #3a456b) with soft lighter wood grain, a few gentle pale moonlight streaks, simple and dark enough for bright game objects to stand out',
+  [ASSETS.mouseChase.bale]:
+    'one rectangular golden hay bale (#e3b04b) seen from the front at a slight angle from above, wrapped around by two thin plain brown twine lines that simply go straight around the bale, NO bows, NO knots, NO ribbons, a few loose straws, chunky and toy-like, wider than tall',
+  [ASSETS.mouseChase.mouseRun]:
+    'one cute small gray mouse (#9a9ca6) running happily to the right, side view, big round pink ears, a tiny pink nose, big shiny eyes, a long curvy pink tail, cheeky playful expression, friendly not scary',
+  [ASSETS.mouseChase.mouseScared]:
+    'one cute small gray mouse (#9a9ca6) jumping up in surprise, front view, big round pink ears standing up, wide surprised eyes, tiny paws raised, long curvy pink tail, a small comic surprise mark above its head, funny not scary',
+  [ASSETS.mouseChase.cheese]: 'one small wedge of yellow cheese (#f6c453) with a few round holes',
+
   /* ---- 연출 ---- */
   [ASSETS.particles.star]: 'one small glowing golden yellow star',
   [ASSETS.particles.sparkle]: 'one four-pointed white and pale-gold twinkle sparkle',

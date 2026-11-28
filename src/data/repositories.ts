@@ -32,6 +32,8 @@ export interface PlayerRepository {
   /** 선생님이 학생을 다른 반으로 옮긴다 */
   setClass(playerId: string, classId: string | null): Promise<void>;
   touchLastPlayed(playerId: string): Promise<void>;
+  /** 마굿간 쥐 쫓기 최고 기록을 이름 문서에 적는다 (반 랭킹용) */
+  setMouseChaseBest(playerId: string, best: number): Promise<void>;
   deleteProfile(playerId: string): Promise<void>;
 }
 

@@ -27,6 +27,8 @@ import { BarnProps, Lanterns } from './BarnProps';
 import { BakedShadows, StaticShadow } from '../../rendering/bakedShadows';
 import { BARN_SHADOW, BARN_SHADOW_BOUNDS } from './barnLayout';
 
+import { NightMouse } from './NightMouse';
+
 export { BARN_VIEW } from './barnLayout';
 
 export function BarnWorld(): React.ReactElement {
@@ -72,6 +74,8 @@ export function BarnWorld(): React.ReactElement {
         <BarnProps />
       </StaticShadow>
       <Lanterns />
+      {/* 밤에 들어온 쥐: 누르면 미니 게임 '쥐를 쫓아라!' */}
+      <NightMouse />
       <BakedShadows bounds={BARN_SHADOW_BOUNDS} color={BARN_SHADOW.color} opacity={BARN_SHADOW.opacity} />
     </group>
   );

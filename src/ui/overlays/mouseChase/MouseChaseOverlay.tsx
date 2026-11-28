@@ -1,0 +1,233 @@
+/**
+ * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작 → 게임 → 결과(+반 랭킹).
+ * 마굿간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
+ * 규칙은 chaseGame.ts, 그리기는 drawChase.ts, 숫자는 config/mouseChase, 저장은 state/game/mouseChaseSlice.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { ASSETS } from '@/config/assets';
+import { MOUSE_CHASE } from '@/config/mouseChase';
+import { CURRENCY } from '@/config/strings';
+import { useGameStore } from '@/state/gameStore';
+import type { MouseChaseResult } from '@/state/game/mouseChaseSlice';
+import { useUiStore } from '@/state/uiStore';
+import { characterOf } from '@/types/game';
+import { audio } from '@/audio/sfx';
+import { iconUrl, realImageUrl } from '../../common/icons';
+import { GameButton, Icon, OverlayShell } from '../../common/ui';
+import { askMath, awardCorrect } from '../../mathFlow';
+import { ChaseGame } from './chaseGame';
+import { ChaseRanking } from './ChaseRanking';
+import { drawChase, type ChaseCamera, type ChaseImages } from './drawChase';
+
+type Screen = 'intro' | 'play' | 'result';
+
+/** 끝난 뒤 결과 화면으로 넘어가기까지 (미끄러지는 모습을 보여 준다) */
+const RESULT_DELAY_MS = 900;
+
+function loadImage(key: string): HTMLImageElement | null {
+  const url = realImageUrl(key);
+  if (!url) return null;
+  const image = new Image();
+  image.src = url;
+  return image;
+}
+
+export function MouseChaseOverlay(): React.ReactElement {
+  const closeOverlay = useUiStore((s) => s.closeOverlay);
+  const pushToast = useUiStore((s) => s.pushToast);
+  const best = useGameStore((s) => s.mouseChase.best);
+  const [screen, setScreen] = useState<Screen>('intro');
+  const [score, setScore] = useState(0);
+  const [result, setResult] = useState<MouseChaseResult | null>(null);
+
+  const start = () => {
+    if (!useGameStore.getState().startMouseChase()) {
+      pushToast({ text: '오늘 밤에는 이미 쥐를 쫓았어요. 다음 밤에 또 와요', tone: 'info' });
+      closeOverlay();
+      return;
+    }
+    setScreen('play');
+  };
+
+  const finish = (finalScore: number) => {
+    const outcome = useGameStore.getState().finishMouseChase(finalScore);
+    if (outcome.newRecord) audio.play('fanfare');
+    setScore(finalScore);
+    setResult(outcome);
+    setScreen('result');
+  };
+
+  if (screen === 'play') return <ChasePlay onEnd={finish} />;
+
+  if (screen === 'result' && result) {
+    return (
+      <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
+        <div className="flex w-[min(460px,86vw)] flex-col items-center gap-3">
+          <Icon src={iconUrl(result.newRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
+          <p className="font-game text-[1.8rem] text-ink">쥐를 {score}칸 쫓았어요!</p>
+          {result.newRecord ? (
+            <p className="font-game rounded-xl bg-gold/30 px-4 py-1.5 text-[1.25rem] text-ink">
+              최고 기록! 상금 {MOUSE_CHASE.recordReward}
+              {CURRENCY}
+            </p>
+          ) : (
+            <p className="font-game text-[1.1rem] text-ink-soft">최고 기록 {best}칸</p>
+          )}
+          <ChaseRanking />
+          <GameButton tone="gold" big onClick={closeOverlay}>
+            닫기
+          </GameButton>
+        </div>
+      </OverlayShell>
+    );
+  }
+
+  return (
+    <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
+      <div className="flex w-[min(460px,86vw)] flex-col items-center gap-3 text-center">
+        <Icon src={iconUrl(ASSETS.mouseChase.mouseRun)} size={110} alt="" />
+        <p className="font-game text-[1.35rem] text-ink">밤마다 마굿간에 쥐가 들어와요. 건초 더미를 올라 쥐를 쫓아내요!</p>
+        <ul className="font-game flex flex-col gap-1 text-left text-[1.1rem] text-ink-soft">
+          <li>· 다음 건초가 같은 쪽이면 [올라가기], 반대쪽이면 [방향 바꾸기]</li>
+          <li>· 시간 막대가 다 줄기 전에 계속 올라가요</li>
+          <li>· {MOUSE_CHASE.questionEvery}칸마다 곱셈 문제! 한 번에 맞히면 시간이 가득 차요</li>
+          <li>
+            · 최고 기록을 넘기면 상금 {MOUSE_CHASE.recordReward}
+            {CURRENCY} (밤마다 한 번)
+          </li>
+        </ul>
+        <p className="font-game text-[1.15rem] text-ink">내 최고 기록 {best}칸</p>
+        <GameButton tone="gold" big onClick={start}>
+          쫓아내러 가기
+        </GameButton>
+      </div>
+    </OverlayShell>
+  );
+}
+
+/** 게임 화면: 캔버스 + 시간 막대 · 칸 수 + 버튼 두 개 */
+function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactElement {
+  const characterId = useGameStore((s) => characterOf(s.profile));
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const scoreText = useRef<HTMLSpanElement>(null);
+  const game = useRef(new ChaseGame());
+  const ended = useRef(false);
+
+  const now = () => performance.now() / 1000;
+
+  const tap = (turn: boolean) => {
+    const g = game.current;
+    const result = g.tap(turn, now());
+    if (result === 'step') audio.play('step', 'wood');
+    if (result === 'slip') audio.play('wrong');
+    if (result === 'quiz') {
+      audio.play('step', 'wood');
+      void askMath('MINIGAME', '쥐가 멈췄어요! 한 번에 맞히면 쥐가 깜짝 놀라요').then((outcome) => {
+        const perfect = outcome.correct && outcome.wrongAttempts === 0;
+        g.answer(perfect, now());
+        if (outcome.correct) awardCorrect('MINIGAME', outcome);
+      });
+    }
+  };
+
+  // 키보드 (←: 방향 바꾸기, →: 올라가기)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft') tap(true);
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') tap(false);
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 그리기 · 시간 흐름
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const g = el.getContext('2d');
+    if (!g) return;
+    const images: ChaseImages = {
+      wall: loadImage(ASSETS.mouseChase.wall),
+      bale: loadImage(ASSETS.mouseChase.bale),
+      mouseRun: loadImage(ASSETS.mouseChase.mouseRun),
+      mouseScared: loadImage(ASSETS.mouseChase.mouseScared),
+      cheese: loadImage(ASSETS.mouseChase.cheese),
+      player: loadImage(ASSETS.portraits[characterId]),
+    };
+    const first = game.current.columns;
+    const camera: ChaseCamera = { index: 0, column: (first[0] + first[4]) / 2 };
+    // 개발 중에만: 콘솔에서 게임 상태를 볼 수 있게 (시험용)
+    if (import.meta.env.DEV) (window as unknown as { __googooChase?: ChaseGame }).__googooChase = game.current;
+    // 태블릿을 생각해 화면 배율은 1.5배까지만
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let last = now();
+    let frame = 0;
+    const loop = () => {
+      const t = now();
+      const dt = Math.min(0.05, t - last);
+      last = t;
+      const state = game.current;
+      if (state.tick(dt, t)) audio.play('wrong');
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
+        el.width = Math.round(w * dpr);
+        el.height = Math.round(h * dpr);
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChase(g, w, h, state, camera, images, t, dt);
+      if (bar.current) {
+        bar.current.style.width = `${state.time}%`;
+        bar.current.style.background = state.time > 30 ? '#8ed486' : '#f2756a';
+      }
+      if (scoreText.current) scoreText.current.textContent = `${state.score}칸`;
+      if (state.phase === 'over' && !ended.current) {
+        ended.current = true;
+        window.setTimeout(() => onEnd(state.score), RESULT_DELAY_MS);
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [characterId, onEnd]);
+
+  return (
+    <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-[rgba(14,18,34,0.7)] p-[2%]">
+      <div className="relative flex h-full max-h-[760px] w-[min(520px,94vw)] flex-col gap-3">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border-4 border-[var(--color-ink)]">
+          <canvas ref={canvas} className="block h-full w-full" />
+          {/* 시간 막대 · 칸 수 */}
+          <div className="absolute inset-x-4 top-4 h-4 overflow-hidden rounded-full border-2 border-[var(--color-ink)] bg-black/40">
+            <div ref={bar} className="h-full rounded-full" style={{ width: '100%', background: '#8ed486' }} />
+          </div>
+          <span ref={scoreText} className="font-game absolute top-10 left-5 text-[2rem] text-white drop-shadow">
+            0칸
+          </span>
+        </div>
+        {/* 버튼: 손가락을 대는 순간 반응하게 (onPointerDown) */}
+        <div className="flex gap-3">
+          {[
+            { turn: true, label: '방향 바꾸기' },
+            { turn: false, label: '올라가기' },
+          ].map(({ turn, label }) => (
+            <button
+              key={label}
+              type="button"
+              onPointerDown={(event) => {
+                event.preventDefault();
+                tap(turn);
+              }}
+              className="btn-game btn-gold font-game min-h-[84px] flex-1 text-[1.6rem] select-none active:translate-y-[3px]"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

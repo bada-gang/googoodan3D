@@ -87,6 +87,14 @@ export class LocalPlayerRepository implements PlayerRepository {
     writeJson(KEYS.profiles, profiles);
   }
 
+  async setMouseChaseBest(playerId: string, best: number): Promise<void> {
+    const profiles = readJson<PlayerProfile[]>(KEYS.profiles, []);
+    const target = profiles.find((p) => p.id === playerId);
+    if (!target) return;
+    target.mouseChaseBest = best;
+    writeJson(KEYS.profiles, profiles);
+  }
+
   async deleteProfile(playerId: string): Promise<void> {
     const profiles = readJson<PlayerProfile[]>(KEYS.profiles, []);
     writeJson(

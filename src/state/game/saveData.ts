@@ -51,6 +51,7 @@ export function createInitialSave(profile: PlayerProfile): GameSaveData {
     fishDex: {},
     fishingDay: { date: null, casts: 0 },
     equippedRod: null,
+    mouseChase: { best: 0, night: null },
   };
 }
 
@@ -116,5 +117,7 @@ export function migrate(save: GameSaveData, profile: PlayerProfile): GameSaveDat
     fishingDay: save.fishingDay ?? base.fishingDay,
     // 낚싯대가 생기기 전 저장본에는 없다
     equippedRod: isRodId(save.equippedRod) ? save.equippedRod : null,
+    // 쥐 쫓기가 생기기 전 저장본에는 없다
+    mouseChase: save.mouseChase ?? base.mouseChase,
   };
 }

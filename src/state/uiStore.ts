@@ -17,7 +17,9 @@ export type OverlayKind =
   | 'decorate'
   | 'settings'
   | 'chest'
-  | 'levelUp';
+  | 'levelUp'
+  /** 마굿간 밤 미니 게임 '쥐를 쫓아라!' (ui/overlays/mouseChase) */
+  | 'mouseChase';
 
 export interface ActiveMathRequest {
   requestId: string;

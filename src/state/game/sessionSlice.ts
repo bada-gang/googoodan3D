@@ -75,6 +75,7 @@ export const createSessionSlice: GameSlice<SessionSlice> = (set, get) => ({
       fishDex: save.fishDex,
       fishingDay: save.fishingDay,
       equippedRod: save.equippedRod,
+      mouseChase: save.mouseChase,
       stats: savedStats ?? createEmptyLearningStats(),
       recentQuestions: [],
       questionCounter: 0,
@@ -107,6 +108,7 @@ export const createSessionSlice: GameSlice<SessionSlice> = (set, get) => ({
       fishDex: s.fishDex,
       fishingDay: s.fishingDay,
       equippedRod: s.equippedRod,
+      mouseChase: s.mouseChase,
     };
   },
 });

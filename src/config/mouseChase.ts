@@ -1,0 +1,32 @@
+/**
+ * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 규칙 숫자. (2026-11 사용자 요청)
+ *
+ * 밤마다 한 번: 마굿간에 쥐가 들어온다. 지그재그로 쌓인 건초 더미를 올라 쥐를 쫓는다.
+ * 다음 칸이 같은 쪽이면 '올라가기', 반대쪽이면 '방향 바꾸기'. 틀리게 누르거나 시간이 다 되면 끝.
+ * 20칸마다 곱셈 문제 하나. 보상은 기록 경쟁뿐 — 최고 기록을 넘기면 상금.
+ * 게임 화면은 ui/overlays/mouseChase, 밤 계산은 config/dayNight 의 nightIndex.
+ */
+export const MOUSE_CHASE = {
+  /** 이름 */
+  name: '쥐를 쫓아라!',
+  /** 몇 칸마다 곱셈 문제를 낼지 */
+  questionEvery: 20,
+  /** 최고 기록을 넘겼을 때 상금 */
+  recordReward: 100,
+  /** 시간 막대 (0~100) */
+  time: {
+    start: 100,
+    /** 1초에 줄어드는 양: base + 지금 칸 수 × perStep (올라갈수록 빨라진다) */
+    drainBase: 9,
+    drainPerStep: 0.22,
+    /** 한 칸 오를 때 차는 양 */
+    refillPerStep: 7,
+    /** 문제를 한 번에 맞히면 가득, 아니면 이만큼 줄어든다 (그래도 이 아래로는 안 내려간다) */
+    wrongPenalty: 25,
+    wrongFloor: 20,
+  },
+  /** 다음 칸이 방향을 바꿀 확률 */
+  turnChance: 0.35,
+  /** 결과 화면 랭킹에 보여 줄 등수 */
+  rankingShow: 5,
+} as const;

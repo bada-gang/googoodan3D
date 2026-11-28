@@ -89,6 +89,7 @@ export function createResilientBundle(
     rename: (id, name) => run((b) => b.player.rename(id, name)),
     setClass: (id, classId) => run((b) => b.player.setClass(id, classId)),
     touchLastPlayed: (id) => run((b) => b.player.touchLastPlayed(id)),
+    setMouseChaseBest: (id, best) => run((b) => b.player.setMouseChaseBest(id, best)),
     deleteProfile: (id) => run((b) => b.player.deleteProfile(id)),
   };
 

@@ -42,6 +42,7 @@ function saveSnapshot(state: GameState): unknown[] {
     state.fishDex,
     state.fishingDay,
     state.equippedRod,
+    state.mouseChase,
   ];
 }
 

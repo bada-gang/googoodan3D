@@ -153,6 +153,14 @@ export const ASSETS = {
     star: 'particle_star',
     sparkle: 'particle_sparkle',
   },
+  /** 마굿간 밤 미니 게임 '쥐를 쫓아라!' (ui/overlays/mouseChase). wall 은 위아래로 이어지는 배경, 나머지는 투명 배경 그림 */
+  mouseChase: {
+    wall: 'mc_barn_wall',
+    bale: 'mc_hay_bale',
+    mouseRun: 'mc_mouse_run',
+    mouseScared: 'mc_mouse_scared',
+    cheese: 'mc_cheese',
+  },
 } as const;
 
 export function avatarTextureKey(id: AvatarId): string {
@@ -223,6 +231,9 @@ export const ASSET_MANIFEST: AssetSpec[] = [
     img(key, `environment/${id}.webp`, 'background'),
   ),
   ...Object.entries(ASSETS.particles).map(([id, key]) => img(key, `particles/${id}.png`, 'particle')),
+  ...Object.values(ASSETS.mouseChase).map((key) =>
+    img(key, `minigame/${key}.png`, key === ASSETS.mouseChase.wall ? 'texture' : 'icon'),
+  ),
 
   // 3D 모델 원본 그림에서 만드는 아이콘
   // 코드로 만드는 가구(정글짐 · 그네)는 모델이 없어 가게 그림을 따로 그린다

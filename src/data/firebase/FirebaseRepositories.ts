@@ -96,6 +96,10 @@ export class FirebasePlayerRepository implements PlayerRepository {
     await updateDoc(doc(firestore(), PLAYERS, playerId), { classId });
   }
 
+  async setMouseChaseBest(playerId: string, best: number): Promise<void> {
+    await updateDoc(doc(firestore(), PLAYERS, playerId), { mouseChaseBest: best });
+  }
+
   async touchLastPlayed(playerId: string): Promise<void> {
     await updateDoc(doc(firestore(), PLAYERS, playerId), {
       lastPlayedAt: new Date().toISOString(),
