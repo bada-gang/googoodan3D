@@ -29,7 +29,7 @@ export function ChaseRanking(): React.ReactElement {
   return (
     // 표는 너무 길지 않게 (가운데에 좁게). 글씨는 크게 (사용자 요청)
     <div className="mx-auto w-full max-w-[360px]">
-      <p className="font-game mb-2 text-center text-[1.6rem] text-ink">전체 랭킹</p>
+      <p className="font-game mb-2 text-center text-[1.6rem] text-ink">&lt;전체 랭킹&gt;</p>
       {rows.length === 0 ? (
         <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>
       ) : (
