@@ -11,14 +11,13 @@ import { useMouseChaseAvailable } from '../../../gameplay/useMouseChaseAvailable
 import { BARN } from './penLayout';
 
 const TEXT = '쥐가 들어왔다!';
-/**
- * 마굿간 문 앞 위. 마당 카메라에서 마굿간 문은 화면 위쪽 끝이라, 너무 높으면 말풍선이 화면 밖으로 잘린다 —
- * 우리 안(문에서 2~6m 앞)에 서 있을 때 말풍선이 통째로 보이는 높이 · 자리로 맞췄다
- */
-const POSITION: [number, number, number] = [BARN.x, 2.0, BARN.z + 2.8];
-/** 판 크기 (m) */
-const WIDTH = 2.4;
-const HEIGHT = 1.2;
+/** 판 크기 (m) — 문을 가리지 않게 작게 */
+const WIDTH = 1.4;
+const HEIGHT = 0.7;
+/** 마굿간 문 손잡이: 두 문짝 가운데, 높이는 건물(3.4m)의 약 21% (모델 원본 그림에서 잼). z 는 문 앞으로 살짝 띄워 문 장식에 파묻히지 않게 */
+const HANDLE = { y: 0.72, z: BARN.z + 2.1 };
+/** 말풍선 꼬리 끝이 손잡이 바로 위에 오게: 꼬리 끝은 판 가운데에서 아래로 판 높이의 46% */
+const POSITION: [number, number, number] = [BARN.x, HANDLE.y + 0.08 + HEIGHT * 0.46, HANDLE.z];
 
 function drawBubble(): HTMLCanvasElement {
   const w = 512;
@@ -82,7 +81,7 @@ export function BarnMouseBubble(): React.ReactElement | null {
   // 살짝 위아래로 떠다닌다
   const group = useRef<Group>(null);
   useFrame(() => {
-    if (group.current) group.current.position.y = POSITION[1] + Math.sin(performance.now() / 450) * 0.08;
+    if (group.current) group.current.position.y = POSITION[1] + Math.sin(performance.now() / 450) * 0.04;
   });
 
   if (!available || !texture) return null;
