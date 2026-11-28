@@ -100,13 +100,12 @@ export function MouseChaseOverlay(): React.ReactElement {
     <OverlayShell
       title={MOUSE_CHASE.name}
       onClose={closeOverlay}
-      // '쫓아내러 가기'는 아래 [닫기] 와 같은 줄에
+      // '쫓아내러 가기'는 아래 [닫기] 와 같은 줄에, 둘을 가운데로
+      centerFooter
       footer={
-        <div className="flex justify-end">
-          <GameButton tone="gold" big onClick={start}>
-            쫓아내러 가기
-          </GameButton>
-        </div>
+        <GameButton tone="gold" big onClick={start}>
+          쫓아내러 가기
+        </GameButton>
       }
     >
       <div className="mx-auto flex w-[min(620px,90vw)] flex-col items-center gap-4 text-center">

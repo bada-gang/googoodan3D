@@ -127,6 +127,8 @@ export interface OverlayShellProps {
   /** 넓은 목록형 오버레이 */
   wide?: boolean;
   footer?: ReactNode;
+  /** 아래 줄(footer 와 [닫기])을 가운데로 모은다. 없으면 footer 는 왼쪽, [닫기]는 오른쪽 끝 */
+  centerFooter?: boolean;
 }
 
 /** 게임 세계 안의 안내판처럼 보이는 오버레이 (명세 53, 55) */
@@ -136,6 +138,7 @@ export function OverlayShell({
   children,
   wide,
   footer,
+  centerFooter = false,
 }: OverlayShellProps): React.ReactElement {
   return (
     <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center p-[2%]">
@@ -152,8 +155,8 @@ export function OverlayShell({
       >
         <SignTitle>{title}</SignTitle>
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-1 py-2">{children}</div>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <div className="flex-1">{footer}</div>
+        <div className={['mt-3 flex items-center gap-3', centerFooter ? 'justify-center' : 'justify-between'].join(' ')}>
+          <div className={centerFooter ? '' : 'flex-1'}>{footer}</div>
           <GameButton tone="berry" onClick={onClose}>
             닫기
           </GameButton>
