@@ -126,7 +126,7 @@ export function MouseChaseOverlay(): React.ReactElement {
             <span style={{ color: TURN_COLOR }}>[방향 바꾸기]</span>
           </li>
           <li>· 시간 막대가 다 줄기 전에 계속 올라가요</li>
-          <li>· {MOUSE_CHASE.questionEvery}칸마다 곱셈 문제! 한 번에 맞히면 시간이 가득 차요</li>
+          <li>· {MOUSE_CHASE.questionEvery}칸마다 문제! 한 번에 맞히면 시간이 가득 차요</li>
         </ul>
         {/* 내 최고 기록: 잘 보이게 네모 틀 안에 */}
         <div className="font-game rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-7 py-2 text-[1.6rem] text-ink">
