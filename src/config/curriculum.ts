@@ -12,6 +12,7 @@ export type Table = (typeof TABLES)[number];
 /**
  * 곱셈구구 말고 고를 수 있는 문제 묶음. 곱셈구구 단과 함께 여러 개를 고를 수 있다.
  * 문제 범위는 math/problemSets.ts 에 있다.
+ * 이름표(div1 · div2 …)는 저장된 학생 선택 · 기록과 이어져 있어 바꾸지 않는다. 내용이 바뀌면 이름(LABEL)만 바꾼다.
  */
 export const PROBLEM_SETS = ['div1', 'div2', 'div2r', 'sub'] as const;
 
@@ -19,7 +20,9 @@ export type ProblemSet = (typeof PROBLEM_SETS)[number];
 
 /** 학생 화면 · 교사 화면에 보이는 묶음 이름 */
 export const PROBLEM_SET_LABEL: Record<ProblemSet, string> = {
-  div1: '한 자리 ÷ 한 자리',
+  // 2026-11: 예전 '한 자리 ÷ 한 자리'(8 ÷ 2) 대신 구구단을 거꾸로 써서 푸는 나눗셈 (사용자 요청)
+  div1: '구구단으로 푸는 나눗셈',
+  // 2026-11: 구구단을 거꾸로 써서는 못 푸는 것(몫이 두 자리)만 (사용자 요청)
   div2: '두 자리 ÷ 한 자리',
   div2r: '나머지가 있는 나눗셈',
   sub: '받아내림 뺄셈',
@@ -27,8 +30,8 @@ export const PROBLEM_SET_LABEL: Record<ProblemSet, string> = {
 
 /** 묶음 버튼 아래 작은 예시 */
 export const PROBLEM_SET_EXAMPLE: Record<ProblemSet, string> = {
-  div1: '8 ÷ 2',
-  div2: '42 ÷ 6',
+  div1: '42 ÷ 6',
+  div2: '84 ÷ 4',
   div2r: '45 ÷ 6 = 7 … 3',
   sub: '43 − 7',
 };

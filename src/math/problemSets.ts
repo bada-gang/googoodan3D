@@ -1,9 +1,10 @@
 /**
  * 곱셈구구 말고 고를 수 있는 문제 묶음: 문제 범위 · 선택지(헷갈리기 쉬운 오답) · 힌트.
  *
- *  - div1  한 자리 ÷ 한 자리, 나누어떨어지는 것 (÷1 과 같은 수 나누기 포함, 23문제)
- *  - div2  두 자리 ÷ 한 자리, 나누어떨어지는 것 (나누는 수 2~9, 몫이 10을 넘기도 한다)
- *  - div2r 두 자리 ÷ 한 자리, 나머지가 있는 것 (답은 "몫 … 나머지", 몫이 한 자리 수인 문제를 90%)
+ *  - div1  구구단으로 푸는 나눗셈: 2~9단 × 1~9 를 거꾸로 (나누는 수 2~9, 몫 1~9, 72문제)
+ *          (2026-11 전까지는 '한 자리 ÷ 한 자리' 23문제였는데 17개가 ÷1 · 같은 수 나누기라 바꿨다)
+ *  - div2  두 자리 ÷ 한 자리, 나누어떨어지고 몫이 두 자리인 것 — 구구단을 거꾸로 써서는 못 푸는 것만 (84 ÷ 4 = 21, 106문제)
+ *  - div2r 두 자리 ÷ 한 자리, 나머지가 있는 것 (답은 "몫 … 나머지", 몫이 한 자리 수인 문제를 85%)
  *  - sub   받아내림이 있는 두 자리 − 한 자리 (일의 자리끼리 뺄 수 없는 것만)
  */
 import { REMAINDER_ONE_DIGIT_RATIO } from '@/config/balance';
@@ -37,14 +38,16 @@ export function setPool(set: ProblemSet): SetCandidate[] {
   const list: SetCandidate[] = [];
   const add = (left: number, right: number) => list.push({ key: keyOf(OP[set], left, right), left, right });
   if (set === 'div1') {
-    for (let divisor = 1; divisor <= 9; divisor += 1)
-      for (let dividend = divisor; dividend <= 9; dividend += divisor) add(dividend, divisor);
-  } else if (set === 'div2' || set === 'div2r') {
+    // 구구단 거꾸로: (나누는 수 × 몫) ÷ 나누는 수
     for (let divisor = 2; divisor <= 9; divisor += 1)
-      for (let dividend = 10; dividend <= 99; dividend += 1) {
-        const exact = dividend % divisor === 0;
-        if (exact === (set === 'div2')) add(dividend, divisor);
-      }
+      for (let quotient = 1; quotient <= 9; quotient += 1) add(divisor * quotient, divisor);
+  } else if (set === 'div2') {
+    // 몫이 두 자리 (구구단 범위를 넘는다)
+    for (let divisor = 2; divisor <= 9; divisor += 1)
+      for (let quotient = 10; divisor * quotient <= 99; quotient += 1) add(divisor * quotient, divisor);
+  } else if (set === 'div2r') {
+    for (let divisor = 2; divisor <= 9; divisor += 1)
+      for (let dividend = 10; dividend <= 99; dividend += 1) if (dividend % divisor !== 0) add(dividend, divisor);
   } else {
     for (let minuend = 10; minuend <= 99; minuend += 1)
       for (let subtrahend = (minuend % 10) + 1; subtrahend <= 9; subtrahend += 1) add(minuend, subtrahend);
@@ -57,7 +60,7 @@ const subPools = new Map<ProblemSet, SetCandidate[][]>();
 
 /**
  * 이번 문제를 고를 범위. 보통은 묶음 전체.
- * 나머지가 있는 나눗셈은 몫이 한 자리 수인 문제를 90%, 두 자리 수인 문제를 10% 낸다.
+ * 나머지가 있는 나눗셈은 몫이 한 자리 수인 문제를 85%, 두 자리 수인 문제를 15% 낸다 (config/balance REMAINDER_ONE_DIGIT_RATIO).
  */
 export function drawPool(set: ProblemSet): SetCandidate[] {
   if (set !== 'div2r') return setPool(set);
