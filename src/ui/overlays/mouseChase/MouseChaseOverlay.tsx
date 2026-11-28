@@ -94,19 +94,22 @@ export function MouseChaseOverlay(): React.ReactElement {
 
   return (
     <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
-      <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3 text-center">
+      <div className="mx-auto flex w-[min(580px,88vw)] flex-col items-center gap-4 text-center">
         <Icon src={iconUrl(ASSETS.mouseChase.mouseRun)} size={110} alt="" />
-        <p className="font-game text-[1.35rem] text-ink">밤마다 마굿간에 쥐가 들어와요. 건초 더미를 올라 쥐를 쫓아내요!</p>
-        <ul className="font-game flex flex-col gap-1 text-left text-[1.1rem] text-ink-soft">
+        <p className="font-game text-[1.7rem] leading-snug text-ink">
+          밤마다 마굿간에 쥐가 들어와요.
+          <br />
+          건초 더미를 올라 쥐를 쫓아내요!
+        </p>
+        <ul className="font-game flex flex-col gap-1.5 text-left text-[1.4rem] leading-snug text-ink-soft">
           <li>· 다음 건초가 같은 쪽이면 [올라가기], 반대쪽이면 [방향 바꾸기]</li>
           <li>· 시간 막대가 다 줄기 전에 계속 올라가요</li>
           <li>· {MOUSE_CHASE.questionEvery}칸마다 곱셈 문제! 한 번에 맞히면 시간이 가득 차요</li>
-          <li>
-            · 최고 기록을 넘기면 상금 {MOUSE_CHASE.recordReward}
-            {CURRENCY} (밤마다 한 번)
-          </li>
         </ul>
-        <p className="font-game text-[1.15rem] text-ink">내 최고 기록 {best}칸</p>
+        {/* 내 최고 기록: 잘 보이게 네모 틀 안에 */}
+        <div className="font-game rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-7 py-2 text-[1.6rem] text-ink">
+          내 최고 기록 <span className="text-[2.1rem] tabular-nums">{best}칸</span>
+        </div>
         <GameButton tone="gold" big onClick={start}>
           쫓아내러 가기
         </GameButton>
