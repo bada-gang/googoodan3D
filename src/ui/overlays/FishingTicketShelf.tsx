@@ -49,7 +49,7 @@ export function FishingTicketShelf(): React.ReactElement {
         <ItemCard
           icon={TICKET_ICON}
           name="낚시 티켓"
-          sub={`오늘 낚시 ${casts}번 더`}
+          sub={`오늘 낚시 ${casts}번 더!`}
           price={bought ? undefined : price}
           disabled={bought || money < price}
           actionLabel={bought ? '오늘 샀어요' : '사기'}
