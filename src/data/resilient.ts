@@ -12,6 +12,7 @@
 import type {
   ClassRepository,
   GameStateRepository,
+  LeaderboardRepository,
   LearningRepository,
   PlayerRepository,
   RepositoryBundle,
@@ -89,7 +90,6 @@ export function createResilientBundle(
     rename: (id, name) => run((b) => b.player.rename(id, name)),
     setClass: (id, classId) => run((b) => b.player.setClass(id, classId)),
     touchLastPlayed: (id) => run((b) => b.player.touchLastPlayed(id)),
-    setMouseChaseBest: (id, best) => run((b) => b.player.setMouseChaseBest(id, best)),
     deleteProfile: (id) => run((b) => b.player.deleteProfile(id)),
   };
 
@@ -112,5 +112,14 @@ export function createResilientBundle(
     saveStats: (id, stats) => run((b) => b.learning.saveStats(id, stats), 'learning.saveStats'),
   };
 
-  return { player, classes, gameState, learning };
+  /**
+   * 랭킹은 갈아타기 없이 그대로 부른다. 랭킹 문서 규칙을 서버에 올리기 전이면 거부(permission-denied)가 나는데,
+   * 그 때문에 학생 저장까지 이 기기로 내려가면 안 된다. 오류는 부른 쪽(결과 화면 · 기록 세우기)이 받는다.
+   */
+  const leaderboard: LeaderboardRepository = {
+    loadMouseChase: () => direct((b) => b.leaderboard.loadMouseChase()),
+    submitMouseChase: (entry) => direct((b) => b.leaderboard.submitMouseChase(entry)),
+  };
+
+  return { player, classes, gameState, learning, leaderboard };
 }

@@ -11,6 +11,7 @@
  */
 import type { AvatarId, CharacterId, ClassRoom, GameSaveData, PlayerProfile } from '@/types/game';
 import type { LearningStats } from '@/types/learning';
+import type { BoardEntry, Leaderboard } from './leaderboard';
 
 export interface PlayerRepository {
   /**
@@ -32,8 +33,6 @@ export interface PlayerRepository {
   /** 선생님이 학생을 다른 반으로 옮긴다 */
   setClass(playerId: string, classId: string | null): Promise<void>;
   touchLastPlayed(playerId: string): Promise<void>;
-  /** 마굿간 쥐 쫓기 최고 기록을 이름 문서에 적는다 (반 랭킹용) */
-  setMouseChaseBest(playerId: string, best: number): Promise<void>;
   deleteProfile(playerId: string): Promise<void>;
 }
 
@@ -59,9 +58,17 @@ export interface LearningRepository {
   saveStats(playerId: string, stats: LearningStats): Promise<void>;
 }
 
+/** 미니 게임 랭킹 문서 (data/leaderboard). 문서 하나만 읽고, 순위가 바뀔 때만 고쳐 쓴다 */
+export interface LeaderboardRepository {
+  loadMouseChase(): Promise<Leaderboard>;
+  /** 새 최고 기록을 넣는다 (순위 안에 들 때만 실제로 쓴다). 넣은 뒤의 랭킹을 돌려준다 */
+  submitMouseChase(entry: BoardEntry): Promise<Leaderboard>;
+}
+
 export interface RepositoryBundle {
   player: PlayerRepository;
   classes: ClassRepository;
   gameState: GameStateRepository;
   learning: LearningRepository;
+  leaderboard: LeaderboardRepository;
 }

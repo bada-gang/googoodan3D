@@ -20,6 +20,7 @@ import {
   getDoc,
   getDocs,
   query,
+  runTransaction,
   setDoc,
   updateDoc,
   where,
@@ -29,12 +30,14 @@ import type { LearningStats } from '@/types/learning';
 import type {
   ClassRepository,
   GameStateRepository,
+  LeaderboardRepository,
   LearningRepository,
   PlayerRepository,
   RepositoryBundle,
 } from '../repositories';
 import { firestore } from './app';
-import { CLASSES, PLAYERS, SAVES, STATS } from './collections';
+import { CLASSES, LEADERBOARDS, PLAYERS, SAVES, STATS } from './collections';
+import { emptyLeaderboard, mergeEntry, type BoardEntry, type Leaderboard } from '../leaderboard';
 
 function newPlayerId(): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -96,9 +99,6 @@ export class FirebasePlayerRepository implements PlayerRepository {
     await updateDoc(doc(firestore(), PLAYERS, playerId), { classId });
   }
 
-  async setMouseChaseBest(playerId: string, best: number): Promise<void> {
-    await updateDoc(doc(firestore(), PLAYERS, playerId), { mouseChaseBest: best });
-  }
 
   async touchLastPlayed(playerId: string): Promise<void> {
     await updateDoc(doc(firestore(), PLAYERS, playerId), {
@@ -175,11 +175,34 @@ export class FirebaseClassRepository implements ClassRepository {
   }
 }
 
+/** 랭킹 문서 하나 (leaderboards3d/mouseChase). 기록은 트랜잭션으로 읽고 고쳐 써 두 학생이 동시에 써도 지워지지 않는다 */
+export class FirebaseLeaderboardRepository implements LeaderboardRepository {
+  private ref() {
+    return doc(firestore(), LEADERBOARDS, 'mouseChase');
+  }
+
+  async loadMouseChase(): Promise<Leaderboard> {
+    const snapshot = await getDoc(this.ref());
+    return snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
+  }
+
+  async submitMouseChase(entry: BoardEntry): Promise<Leaderboard> {
+    return runTransaction(firestore(), async (tx) => {
+      const snapshot = await tx.get(this.ref());
+      const current = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
+      const { board, changed } = mergeEntry(current, entry);
+      if (changed) tx.set(this.ref(), board);
+      return board;
+    });
+  }
+}
+
 export function createFirebaseRepositories(): RepositoryBundle {
   return {
     player: new FirebasePlayerRepository(),
     classes: new FirebaseClassRepository(),
     gameState: new FirebaseGameStateRepository(),
     learning: new FirebaseLearningRepository(),
+    leaderboard: new FirebaseLeaderboardRepository(),
   };
 }

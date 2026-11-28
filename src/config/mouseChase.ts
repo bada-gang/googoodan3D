@@ -27,6 +27,5 @@ export const MOUSE_CHASE = {
   },
   /** 다음 칸이 방향을 바꿀 확률 */
   turnChance: 0.35,
-  /** 결과 화면 랭킹에 보여 줄 등수 */
-  rankingShow: 5,
+  // 랭킹에 적는 등수(학교 10 · 반 5)는 data/leaderboard 의 SCHOOL_TOP · CLASS_TOP
 } as const;

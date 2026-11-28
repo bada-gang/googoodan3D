@@ -69,8 +69,6 @@ export interface PlayerProfile {
    * 선생님이 첫 학급을 만들 때 그 반으로 옮겨진다.
    */
   classId?: string | null;
-  /** 마굿간 밤 미니 게임 '쥐를 쫓아라!' 최고 기록 (칸). 반 랭킹이 이 이름 문서에서 읽는다. 한 번도 안 했으면 없다 */
-  mouseChaseBest?: number;
 }
 
 /** characterId 가 없는 프로필(교사가 미리 만든 이름 등)은 남자아이로 시작한다. */

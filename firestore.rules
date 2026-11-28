@@ -38,6 +38,10 @@ service cloud.firestore {
     match /classes3d/{classId} {
       allow read, write: if signedIn();
     }
+    // 미니 게임 랭킹 문서 (학교 · 반 순위를 문서 하나에, data/leaderboard)
+    match /leaderboards3d/{boardId} {
+      allow read, write: if signedIn();
+    }
 
     // 그 밖의 경로(옛 2D 판 players · saves · stats 포함)는 모두 막는다
     match /{document=**} {

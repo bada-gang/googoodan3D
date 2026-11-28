@@ -7,11 +7,13 @@ import type { LearningStats } from '@/types/learning';
 import type {
   ClassRepository,
   GameStateRepository,
+  LeaderboardRepository,
   LearningRepository,
   PlayerRepository,
   RepositoryBundle,
 } from '../repositories';
 import { KEYS, readJson, removeRaw, writeJson } from './storage';
+import { emptyLeaderboard, mergeEntry, type BoardEntry, type Leaderboard } from '../leaderboard';
 
 function newId(prefix: string): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -84,14 +86,6 @@ export class LocalPlayerRepository implements PlayerRepository {
     const target = profiles.find((p) => p.id === playerId);
     if (!target) return;
     target.lastPlayedAt = new Date().toISOString();
-    writeJson(KEYS.profiles, profiles);
-  }
-
-  async setMouseChaseBest(playerId: string, best: number): Promise<void> {
-    const profiles = readJson<PlayerProfile[]>(KEYS.profiles, []);
-    const target = profiles.find((p) => p.id === playerId);
-    if (!target) return;
-    target.mouseChaseBest = best;
     writeJson(KEYS.profiles, profiles);
   }
 
@@ -172,11 +166,27 @@ export class LocalClassRepository implements ClassRepository {
   }
 }
 
+/** 이 기기 저장 랭킹 (오프라인 시험 · 서버가 막혔을 때) */
+export class LocalLeaderboardRepository implements LeaderboardRepository {
+  async loadMouseChase(): Promise<Leaderboard> {
+    return readJson<Leaderboard>(LEADERBOARD_KEY, emptyLeaderboard());
+  }
+
+  async submitMouseChase(entry: BoardEntry): Promise<Leaderboard> {
+    const { board, changed } = mergeEntry(await this.loadMouseChase(), entry);
+    if (changed) writeJson(LEADERBOARD_KEY, board);
+    return board;
+  }
+}
+
+const LEADERBOARD_KEY = 'googoo3d.leaderboard.mouseChase';
+
 export function createLocalRepositories(): RepositoryBundle {
   return {
     player: new LocalPlayerRepository(),
     classes: new LocalClassRepository(),
     gameState: new LocalGameStateRepository(),
     learning: new LocalLearningRepository(),
+    leaderboard: new LocalLeaderboardRepository(),
   };
 }

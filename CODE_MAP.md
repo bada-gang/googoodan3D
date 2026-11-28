@@ -142,7 +142,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 농장 가게 · 만물상(`FurnitureShopOverlay.tsx`) · 가방 · 꾸미기 · 설정 창 | `src/ui/overlays/` 의 같은 이름 파일 |
 | 만물상의 잡화 칸: 낚싯대 사기 · 고르기 / 낚시 티켓(하루 한 번, 값 · 횟수는 `config/fishing` 의 `FISHING.ticket`) | `src/ui/overlays/RodShelf.tsx` / `FishingTicketShelf.tsx` |
 | 낚시 창 (막대 멈추기 · 잡은 물고기 카드) · 물고기 도감(가방 안) | `src/ui/overlays/FishingOverlay.tsx` · `InventoryOverlay.tsx` |
-| 마굿간 밤 미니 게임 "쥐를 쫓아라!": 숫자 `config/mouseChase.ts` / 저장(밤마다 한 번 · 최고 기록 · 상금) `state/game/mouseChaseSlice.ts` / 규칙 `ui/overlays/mouseChase/chaseGame.ts` / 그리기 `drawChase.ts` / 화면 `MouseChaseOverlay.tsx` / 반 랭킹 `ChaseRanking.tsx` / 밤 알림 `MouseChaseNotice.tsx` / 마굿간의 쥐 `world/scenes/barn/NightMouse.tsx` | 몇 번째 밤인지는 `config/dayNight.ts` 의 `nightIndex` |
+| 마굿간 밤 미니 게임 "쥐를 쫓아라!": 숫자 `config/mouseChase.ts` / 저장(밤마다 한 번 · 최고 기록 · 상금) `state/game/mouseChaseSlice.ts` / 규칙 `ui/overlays/mouseChase/chaseGame.ts` / 그리기 `drawChase.ts` / 화면 `MouseChaseOverlay.tsx` / 랭킹(우리 반 1~5등 · 우리 학교 1~10등, 랭킹 문서 하나: `src/data/leaderboard.ts`, 서버 `leaderboards3d/mouseChase`) `ChaseRanking.tsx` / 밤 알림 `MouseChaseNotice.tsx` / 마굿간의 쥐 `world/scenes/barn/NightMouse.tsx` | 몇 번째 밤인지는 `config/dayNight.ts` 의 `nightIndex` |
 | 알림(토스트) | `src/ui/overlays/ToastLayer.tsx` |
 | 공통 버튼 · 창 틀 | `src/ui/common/ui.tsx` |
 | 아이콘 고르기 | `src/ui/common/icons.ts` |

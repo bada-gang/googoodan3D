@@ -1,11 +1,13 @@
 /**
  * 마굿간 밤 미니 게임 '쥐를 쫓아라!' (저장되는 것): 최고 기록과 마지막으로 한 밤.
  * 밤마다 한 번 — 시작하는 순간 그 밤은 쓴 것으로 친다 (중간에 나가도 다시 못 한다).
- * 최고 기록을 넘기면 상금을 주고, 반 랭킹용으로 이름 문서에도 기록을 적는다. 규칙 숫자는 config/mouseChase.
+ * 최고 기록을 넘기면 상금을 주고, 랭킹 문서(data/leaderboard)에 넣는다 — 순위 안에 들 때만 실제로 쓴다. 규칙 숫자는 config/mouseChase.
+ * 랭킹 문서는 저장하지 않는 상태(mouseChaseBoard)로 들고 있어 결과 화면이 서버를 또 읽지 않게 한다.
  */
 import { isNightNow, nightIndex } from '@/config/dayNight';
 import { MOUSE_CHASE } from '@/config/mouseChase';
 import { repositories } from '@/data';
+import type { Leaderboard } from '@/data/leaderboard';
 import type { MouseChaseRecord } from '@/types/game';
 import type { GameSlice } from './types';
 
@@ -20,6 +22,12 @@ export interface MouseChaseResult {
 
 export interface MouseChaseSlice {
   mouseChase: MouseChaseRecord;
+  /** 이번 판 랭킹 문서 (저장하지 않는다). 아직 안 읽었으면 null */
+  mouseChaseBoard: Leaderboard | null;
+  /** 새 기록을 랭킹 문서에 넣는 중 (끝나면 mouseChaseBoard 가 채워진다) */
+  mouseChaseBoardPending: boolean;
+  /** 랭킹 문서 읽기 (결과 화면). 이미 있거나 넣는 중이면 다시 읽지 않는다 */
+  loadMouseChaseBoard: () => Promise<void>;
   /** 지금 할 수 있는지: 밤이고, 이번 밤에 아직 안 했다 */
   canChaseMouse: () => boolean;
   /** 이번 밤을 쓴 것으로 적는다. 못 하면 false */
@@ -30,12 +38,25 @@ export interface MouseChaseSlice {
 
 export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => ({
   mouseChase: { best: 0, night: null },
+  mouseChaseBoard: null,
+  mouseChaseBoardPending: false,
+
+  loadMouseChaseBoard: async () => {
+    if (get().mouseChaseBoard || get().mouseChaseBoardPending) return;
+    set({ mouseChaseBoardPending: true });
+    try {
+      set({ mouseChaseBoard: await repositories().leaderboard.loadMouseChase() });
+    } finally {
+      set({ mouseChaseBoardPending: false });
+    }
+  },
 
   canChaseMouse: () => isNightNow() && get().mouseChase.night !== nightIndex(),
 
   startMouseChase: () => {
     if (!get().canChaseMouse()) return false;
-    set((s) => ({ mouseChase: { ...s.mouseChase, night: nightIndex() } }));
+    // 랭킹은 판마다 새로 본다 (다른 친구들이 그 사이에 기록을 세웠을 수 있다)
+    set((s) => ({ mouseChase: { ...s.mouseChase, night: nightIndex() }, mouseChaseBoard: null }));
     return true;
   },
 
@@ -43,17 +64,24 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
     const previousBest = get().mouseChase.best;
     if (score <= previousBest) return { newRecord: false, previousBest, reward: 0 };
     const reward = MOUSE_CHASE.recordReward;
-    set((s) => ({
-      mouseChase: { ...s.mouseChase, best: score },
-      profile: s.profile ? { ...s.profile, mouseChaseBest: score } : s.profile,
-    }));
+    set((s) => ({ mouseChase: { ...s.mouseChase, best: score } }));
     get().addMoney(reward);
-    // 반 랭킹은 이름 문서에서 읽는다. 실패해도 게임은 그대로 (다음에 기록을 넘길 때 다시 적힌다)
+    // 랭킹 문서에 넣는다 (순위 안에 들 때만 실제로 쓴다). 넣은 뒤의 랭킹을 그대로 결과 화면에 쓴다.
+    // 실패해도 게임은 그대로 — 다음에 기록을 넘길 때 다시 넣는다
     const profile = get().profile;
     if (profile) {
-      void repositories()
-        .player.setMouseChaseBest(profile.id, score)
-        .catch((error) => console.warn('[mouseChase] 랭킹 기록 저장 실패', error));
+      set({ mouseChaseBoardPending: true });
+      repositories()
+        .leaderboard.submitMouseChase({
+          playerId: profile.id,
+          name: profile.displayName,
+          avatarId: profile.avatarId,
+          classId: profile.classId ?? null,
+          best: score,
+        })
+        .then((board) => set({ mouseChaseBoard: board }))
+        .catch((error: unknown) => console.warn('[mouseChase] 랭킹 기록 저장 실패', error))
+        .finally(() => set({ mouseChaseBoardPending: false }));
     }
     return { newRecord: true, previousBest, reward };
   },
