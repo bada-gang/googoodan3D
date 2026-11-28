@@ -23,6 +23,8 @@ export type SfxName =
   | 'fanfare'
   /** 낚시 막대를 초록 칸에서 멈췄을 때 손맛: 묵직한 '쿵' + 밝은 '팅' (합성음) */
   | 'reel'
+  /** 미니 게임 시작 카운트다운 '삐' (variant 'go' 는 시작! 높은 '삐-') */
+  | 'countdown'
   | 'tap';
 
 /**
@@ -232,6 +234,13 @@ class AudioEngine {
         [67, 72, 76, 79, 84].forEach((note, i) =>
           this.tone({ freq: midiToFreq(note), start: now + i * 0.085, duration: 0.3, gain: 0.6 }),
         );
+        break;
+      case 'countdown':
+        if (variant === 'go') {
+          this.tone({ freq: midiToFreq(84), start: now, duration: 0.42, gain: 0.7, type: 'square' });
+        } else {
+          this.tone({ freq: midiToFreq(72), start: now, duration: 0.16, gain: 0.6, type: 'square' });
+        }
         break;
       case 'reel':
         // 낚싯대 끝이 확 당겨지는 묵직한 '쿵' (낮은 음이 더 낮게 미끄러진다)

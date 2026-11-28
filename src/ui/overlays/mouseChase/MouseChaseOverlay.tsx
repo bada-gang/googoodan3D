@@ -28,6 +28,9 @@ type Screen = 'intro' | 'play' | 'result';
 const UP_COLOR = '#3f8f3c';
 const TURN_COLOR = '#2f6fb3';
 
+/** 시작 카운트다운: 3 · 2 · 1 · 시작! 한 칸 길이 (ms) */
+const COUNT_STEP_MS = 800;
+
 /** 끝난 뒤 결과 화면으로 넘어가기까지 (미끄러지는 모습을 보여 준다) */
 const RESULT_DELAY_MS = 900;
 
@@ -152,9 +155,39 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
   const game = useRef(new ChaseGame());
   const ended = useRef(false);
 
+  // 시작 카운트다운 3 · 2 · 1 · 시작! (그동안 누르기는 무시). 끝나도 첫 번째로 누를 때까지 시간 막대는 줄지 않는다 (chaseGame 'ready')
+  const [count, setCount] = useState<number | null>(3);
+  const counting = useRef(true);
+  useEffect(() => {
+    // 미니 게임 배경음 (끝나면 마을 배경음으로 돌아간다)
+    audio.setBgmTrack('minigame');
+    audio.startBgm();
+    let n = 3;
+    audio.play('countdown');
+    const id = window.setInterval(() => {
+      n -= 1;
+      if (n > 0) {
+        setCount(n);
+        audio.play('countdown');
+      } else if (n === 0) {
+        setCount(0);
+        counting.current = false;
+        audio.play('countdown', 'go');
+      } else {
+        setCount(null);
+        window.clearInterval(id);
+      }
+    }, COUNT_STEP_MS);
+    return () => {
+      window.clearInterval(id);
+      audio.setBgmTrack('village');
+    };
+  }, []);
+
   const now = () => performance.now() / 1000;
 
   const tap = (turn: boolean) => {
+    if (counting.current) return;
     const g = game.current;
     const result = g.tap(turn, now());
     if (result === 'step') audio.play('step', 'wood');
@@ -245,6 +278,14 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
           <span ref={scoreText} className="font-game absolute top-10 left-5 text-[2rem] text-white drop-shadow">
             0칸
           </span>
+          {/* 카운트다운: 숫자가 크게 튀어나온다 (key 로 숫자마다 다시 튀게) */}
+          {count !== null && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25">
+              <span key={count} className="font-game animate-pop-in text-[7rem] leading-none text-white drop-shadow-[0_6px_0_rgba(74,58,47,0.9)]">
+                {count > 0 ? count : '시작!'}
+              </span>
+            </div>
+          )}
         </div>
         {/* 버튼: 손가락을 대는 순간 반응하게 (onPointerDown) */}
         <div className="flex gap-3">
