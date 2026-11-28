@@ -48,6 +48,9 @@ function drawSprite(g: CanvasRenderingContext2D, image: Sprite, x: number, y: nu
   g.restore();
 }
 
+/** 화면 확대 (2026-11 사용자 요청: 20% 더 가까이). 건초 · 캐릭터 · 쥐 · 벽 무늬가 함께 커진다 */
+const ZOOM = 1.2;
+
 export function drawChase(
   g: CanvasRenderingContext2D,
   w: number,
@@ -58,9 +61,9 @@ export function drawChase(
   now: number,
   dt: number,
 ): void {
-  // 칸 크기: 화면 너비에 맞춘다 (한 줄에 6칸쯤). 건초 그림은 원래 비율로 그리고 (납작하게 누르지 않는다),
+  // 칸 크기: 화면 너비에 맞춘다 (한 줄에 6.5칸 ÷ ZOOM 쯤). 건초 그림은 원래 비율로 그리고 (납작하게 누르지 않는다),
   // 칸끼리 위아래로 겹쳐 계단처럼 쌓인 모습이 되게 한다
-  const baleW = w / 6.5;
+  const baleW = (w / 6.5) * ZOOM;
   const baleH = baleW * 0.62;
   const stepX = baleW * 0.92;
   const stepY = baleW * 0.44;
@@ -91,7 +94,7 @@ export function drawChase(
       if (pattern) wallPattern = { image: images.wall, pattern };
     }
     if (wallPattern) {
-      const tile = w * 0.75;
+      const tile = w * 0.75 * ZOOM;
       const scale = tile / images.wall.naturalWidth;
       const scroll = ((camera.index * stepY * 0.45) % tile + tile) % tile;
       g.save();
