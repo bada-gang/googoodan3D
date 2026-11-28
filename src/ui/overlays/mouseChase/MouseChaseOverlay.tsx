@@ -43,6 +43,11 @@ export function MouseChaseOverlay(): React.ReactElement {
   const closeOverlay = useUiStore((s) => s.closeOverlay);
   const pushToast = useUiStore((s) => s.pushToast);
   const best = useGameStore((s) => s.mouseChase.best);
+  const topRecord = useGameStore((s) => s.mouseChaseTopRecord);
+  // 전체 1등 기록이 확인되는 순간 팡파레
+  useEffect(() => {
+    if (topRecord) audio.play('fanfare');
+  }, [topRecord]);
   const [screen, setScreen] = useState<Screen>('intro');
   const [score, setScore] = useState(0);
   const [result, setResult] = useState<MouseChaseResult | null>(null);
@@ -58,7 +63,6 @@ export function MouseChaseOverlay(): React.ReactElement {
 
   const finish = (finalScore: number) => {
     const outcome = useGameStore.getState().finishMouseChase(finalScore);
-    if (outcome.newRecord) audio.play('fanfare');
     setScore(finalScore);
     setResult(outcome);
     setScreen('result');
@@ -76,18 +80,19 @@ export function MouseChaseOverlay(): React.ReactElement {
   if (screen === 'play') return <ChasePlay onEnd={finish} />;
 
   if (screen === 'result' && result) {
+    // 전체 1등 기록을 새로 세웠는지는 랭킹에 넣은 뒤에 안다 (null: 확인 중)
     return (
       // 창 안의 [닫기] 하나만 (아래 빨간 [닫기]는 숨긴다)
       <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay} hideClose>
         <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
-          <Icon src={iconUrl(result.newRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
+          <Icon src={iconUrl(topRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
           <p className="font-game text-[1.8rem] text-ink">
             쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
           </p>
-          {result.newRecord ? (
+          {topRecord ? (
             <p className="font-game text-[1.4rem] text-leaf-dark">최고 기록 달성! 메달을 받았어요.</p>
           ) : (
-            <p className="font-game text-[1.1rem] text-ink-soft">최고 기록 {best}칸</p>
+            <p className="font-game text-[1.1rem] text-ink-soft">내 최고 기록 {best}칸</p>
           )}
           <ChaseRanking />
           <GameButton tone="gold" big onClick={closeOverlay}>

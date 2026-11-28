@@ -322,7 +322,7 @@ export const SELLABLE_NAME: Record<SellableId, string> = {
   milk: '우유',
   honey: '벌꿀',
   ...fishRecord((fish) => FISH[fish].name),
-  medal: '쥐 쫓기 메달',
+  medal: '사냥꾼 메달',
 };
 
 export const SELLABLE_ORDER: SellableId[] = [

@@ -11,7 +11,7 @@
  */
 import type { AvatarId, CharacterId, ClassRoom, GameSaveData, PlayerProfile } from '@/types/game';
 import type { LearningStats } from '@/types/learning';
-import type { BoardEntry, Leaderboard } from './leaderboard';
+import type { BoardEntry, Leaderboard, SubmitResult } from './leaderboard';
 
 export interface PlayerRepository {
   /**
@@ -61,8 +61,8 @@ export interface LearningRepository {
 /** 미니 게임 랭킹 문서 (data/leaderboard). 문서 하나만 읽고, 순위가 바뀔 때만 고쳐 쓴다 */
 export interface LeaderboardRepository {
   loadMouseChase(): Promise<Leaderboard>;
-  /** 새 최고 기록을 넣는다 (순위 안에 들 때만 실제로 쓴다). 넣은 뒤의 랭킹을 돌려준다 */
-  submitMouseChase(entry: BoardEntry): Promise<Leaderboard>;
+  /** 새 최고 기록을 넣는다 (순위 안에 들 때만 실제로 쓴다). 넣은 뒤의 랭킹과 넣기 전 1등 기록을 돌려준다 */
+  submitMouseChase(entry: BoardEntry): Promise<SubmitResult>;
 }
 
 export interface RepositoryBundle {

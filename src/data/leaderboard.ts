@@ -29,6 +29,17 @@ export function emptyLeaderboard(): Leaderboard {
   return { top: [] };
 }
 
+/** 지금 1등 기록 (아무도 없으면 0) */
+export function topBest(board: Leaderboard): number {
+  return board.top?.[0]?.best ?? 0;
+}
+
+/** 넣은 결과: 넣은 뒤의 랭킹과, 넣기 전 1등 기록 (전체 1등 기록을 새로 세웠는지 가린다) */
+export interface SubmitResult {
+  board: Leaderboard;
+  previousTop: number;
+}
+
 /** 새 기록을 넣는다. 순위가 바뀌었을 때만 changed (그때만 문서를 다시 쓴다) */
 export function mergeEntry(board: Leaderboard, entry: BoardEntry): { board: Leaderboard; changed: boolean } {
   const list = board.top ?? [];

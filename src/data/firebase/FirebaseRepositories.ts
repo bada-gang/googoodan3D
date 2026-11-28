@@ -37,7 +37,7 @@ import type {
 } from '../repositories';
 import { firestore } from './app';
 import { CLASSES, LEADERBOARDS, PLAYERS, SAVES, STATS } from './collections';
-import { emptyLeaderboard, mergeEntry, type BoardEntry, type Leaderboard } from '../leaderboard';
+import { emptyLeaderboard, mergeEntry, topBest, type BoardEntry, type Leaderboard, type SubmitResult } from '../leaderboard';
 
 function newPlayerId(): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -186,13 +186,13 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
     return snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
   }
 
-  async submitMouseChase(entry: BoardEntry): Promise<Leaderboard> {
+  async submitMouseChase(entry: BoardEntry): Promise<SubmitResult> {
     return runTransaction(firestore(), async (tx) => {
       const snapshot = await tx.get(this.ref());
       const current = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
       const { board, changed } = mergeEntry(current, entry);
       if (changed) tx.set(this.ref(), board);
-      return board;
+      return { board, previousTop: topBest(current) };
     });
   }
 }

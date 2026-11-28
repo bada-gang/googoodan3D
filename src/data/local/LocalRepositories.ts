@@ -13,7 +13,7 @@ import type {
   RepositoryBundle,
 } from '../repositories';
 import { KEYS, readJson, removeRaw, writeJson } from './storage';
-import { emptyLeaderboard, mergeEntry, type BoardEntry, type Leaderboard } from '../leaderboard';
+import { emptyLeaderboard, mergeEntry, topBest, type BoardEntry, type Leaderboard, type SubmitResult } from '../leaderboard';
 
 function newId(prefix: string): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -172,10 +172,11 @@ export class LocalLeaderboardRepository implements LeaderboardRepository {
     return readJson<Leaderboard>(LEADERBOARD_KEY, emptyLeaderboard());
   }
 
-  async submitMouseChase(entry: BoardEntry): Promise<Leaderboard> {
-    const { board, changed } = mergeEntry(await this.loadMouseChase(), entry);
+  async submitMouseChase(entry: BoardEntry): Promise<SubmitResult> {
+    const current = await this.loadMouseChase();
+    const { board, changed } = mergeEntry(current, entry);
     if (changed) writeJson(LEADERBOARD_KEY, board);
-    return board;
+    return { board, previousTop: topBest(current) };
   }
 }
 
