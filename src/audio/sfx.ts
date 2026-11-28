@@ -25,6 +25,8 @@ export type SfxName =
   | 'reel'
   /** 미니 게임 시작 카운트다운 '삐' (variant 'go' 는 시작! 높은 '삐-') */
   | 'countdown'
+  /** 쥐 쫓기 한 칸 오르기: 짧고 밝은 '퐁', 오를수록 음계가 올라간다 (variant 는 칸 번호) */
+  | 'climb'
   | 'tap';
 
 /**
@@ -235,6 +237,13 @@ class AudioEngine {
           this.tone({ freq: midiToFreq(note), start: now + i * 0.085, duration: 0.3, gain: 0.6 }),
         );
         break;
+      case 'climb': {
+        // 도 레 미 솔 라 높은도 … (5음 음계) 를 칸마다 하나씩 올라가고 8칸마다 처음으로
+        const scale = [72, 74, 76, 79, 81, 84, 86, 88];
+        const note = scale[Number(variant ?? 0) % scale.length];
+        this.tone({ freq: midiToFreq(note), start: now, duration: 0.09, gain: 0.5, type: 'triangle', glideTo: midiToFreq(note + 2) });
+        break;
+      }
       case 'countdown':
         if (variant === 'go') {
           this.tone({ freq: midiToFreq(84), start: now, duration: 0.42, gain: 0.7, type: 'square' });
@@ -283,16 +292,17 @@ class AudioEngine {
       wave: 'triangle',
     },
     minigame: {
-      // Am - F - G - Am. 단조라 조금 조급한 느낌이 난다.
+      // Am - F - G - E. 빠른 단조 아르페지오로 긴박하게, 마지막 E 화음이 '곧 무슨 일이' 하는 느낌.
+      // 2026-11 사용자 요청: 덜 시끄럽게 — 톱니파(sawtooth) 대신 부드러운 세모파, 소리도 줄임
       pattern: [
-        [57, 60, 64, 60],
-        [53, 57, 60, 57],
-        [55, 59, 62, 59],
-        [57, 64, 60, 64],
+        [57, 60, 64, 69],
+        [53, 57, 60, 65],
+        [55, 59, 62, 67],
+        [52, 56, 59, 64],
       ],
-      beat: 0.19,
-      gain: 0.075,
-      wave: 'sawtooth',
+      beat: 0.16,
+      gain: 0.05,
+      wave: 'triangle',
     },
   };
 
