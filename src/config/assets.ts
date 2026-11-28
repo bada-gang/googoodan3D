@@ -161,7 +161,6 @@ export const ASSETS = {
     bale: 'mc_hay_bale',
     mouseRun: 'mc_mouse_run',
     mouseScared: 'mc_mouse_scared',
-    cheese: 'mc_cheese',
   },
 } as const;
 

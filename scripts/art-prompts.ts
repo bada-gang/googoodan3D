@@ -200,7 +200,6 @@ export const ART_PROMPTS: Record<string, string> = {
     'one cute small gray mouse (#9a9ca6) running happily to the right, side view, big round pink ears, a tiny pink nose, big shiny eyes, a long curvy pink tail, cheeky playful expression, friendly not scary',
   [ASSETS.mouseChase.mouseScared]:
     'one cute small gray mouse (#9a9ca6) jumping up in surprise, front view, big round pink ears standing up, wide surprised eyes, tiny paws raised, long curvy pink tail, a small comic surprise mark above its head, funny not scary',
-  [ASSETS.mouseChase.cheese]: 'one small wedge of yellow cheese (#f6c453) with a few round holes',
 
   /* ---- 연출 ---- */
   [ASSETS.particles.star]: 'one small glowing golden yellow star',

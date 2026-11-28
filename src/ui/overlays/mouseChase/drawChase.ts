@@ -10,7 +10,6 @@ export interface ChaseImages {
   bale: HTMLImageElement | null;
   mouseRun: HTMLImageElement | null;
   mouseScared: HTMLImageElement | null;
-  cheese: HTMLImageElement | null;
   /** 내 캐릭터: 옆모습(3D 모델을 찍은 그림, characterSprite)이 준비되기 전에는 고르기 그림 */
   player: HTMLImageElement | HTMLCanvasElement | null;
 }
@@ -23,8 +22,6 @@ export interface ChaseCamera {
 
 /** 쥐는 캐릭터보다 이만큼 앞 칸에서 달아난다 */
 const MOUSE_AHEAD = 3;
-/** 치즈 부스러기를 놓는 칸 간격 */
-const CHEESE_EVERY = 7;
 
 let wallPattern: { image: HTMLImageElement; pattern: CanvasPattern } | null = null;
 
@@ -119,10 +116,6 @@ export function drawChase(
     } else {
       g.fillStyle = '#d9a441';
       g.fillRect(x - baleW / 2 + 2, y - baleH * 0.25, baleW - 4, baleH * 0.9);
-    }
-    // 쥐가 흘리고 간 치즈 부스러기 (아직 안 지나간 칸)
-    if (i > game.index && i % CHEESE_EVERY === 0 && i !== game.index + MOUSE_AHEAD && ready(images.cheese)) {
-      drawSprite(g, images.cheese, x + baleW * 0.18, y - baleH * 0.05, baleH * 0.55);
     }
   }
 

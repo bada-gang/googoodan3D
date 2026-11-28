@@ -191,7 +191,6 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       bale: loadImage(ASSETS.mouseChase.bale),
       mouseRun: loadImage(ASSETS.mouseChase.mouseRun),
       mouseScared: loadImage(ASSETS.mouseChase.mouseScared),
-      cheese: loadImage(ASSETS.mouseChase.cheese),
       // 옆모습을 찍을 때까지는 고르기 그림 (정면)
       player: loadImage(ASSETS.portraits[characterId]),
     };
