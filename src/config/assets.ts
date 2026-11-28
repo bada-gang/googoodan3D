@@ -39,6 +39,8 @@ export const ASSETS = {
     wool: 'crop_wool',
     milk: 'crop_milk',
     honey: 'crop_honey',
+    /** 쥐를 쫓아라! 최고 기록 메달 */
+    medal: 'crop_medal',
     // 물고기 (시장 연못에서 낚는다. config/fishing)
     minnow: 'fish_minnow',
     paleChub: 'fish_pale_chub',

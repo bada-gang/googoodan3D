@@ -176,7 +176,9 @@ export type FishId =
   | 'coinPouch'
   | 'mermaidComb'
   | 'crown';
-export type SellableId = FruitId | ProduceId | FishId;
+/** 미니 게임에서 받는 것: 쥐를 쫓아라! 최고 기록 메달 (config/mouseChase) */
+export type TrophyId = 'medal';
+export type SellableId = FruitId | ProduceId | FishId | TrophyId;
 
 /** 쓰면 없어지는 소모품. 농장 가게에서 산다. */
 export type SupplyId = 'water' | 'feed';

@@ -6,7 +6,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ASSETS } from '@/config/assets';
 import { MOUSE_CHASE } from '@/config/mouseChase';
-import { CURRENCY } from '@/config/strings';
 import { useGameStore } from '@/state/gameStore';
 import type { MouseChaseResult } from '@/state/game/mouseChaseSlice';
 import { useUiStore } from '@/state/uiStore';
@@ -86,10 +85,7 @@ export function MouseChaseOverlay(): React.ReactElement {
             쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
           </p>
           {result.newRecord ? (
-            <p className="font-game text-[1.4rem] text-leaf-dark">
-              최고 기록 달성! 상금 {MOUSE_CHASE.recordReward}
-              {CURRENCY}을 받았다!
-            </p>
+            <p className="font-game text-[1.4rem] text-leaf-dark">최고 기록 달성! 메달을 받았어요.</p>
           ) : (
             <p className="font-game text-[1.1rem] text-ink-soft">최고 기록 {best}칸</p>
           )}

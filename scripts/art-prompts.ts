@@ -88,6 +88,8 @@ export const ART_PROMPTS: Record<string, string> = {
   // 2026-11 추가: 귤 · 키위 · 벌꿀
   [ASSETS.crops.tangerine]: 'one small round bright orange mandarin tangerine (#f59a2a), slightly flattened, with a softly dimpled peel and two small glossy green leaves on a short stem',
   [ASSETS.crops.kiwi]: 'one whole oval kiwi fruit with fuzzy brown skin (#8a6a3c) next to one kiwi cut in half showing bright green juicy flesh (#8cc63f) with a pale cream center and a ring of tiny black seeds',
+  // 쥐를 쫓아라! 최고 기록 메달
+  [ASSETS.crops.medal]: 'one shiny round gold medal (#f6c453) with a small cute gray mouse face and a tiny hay bale embossed on it, hanging from a short red-and-white striped ribbon, a few small sparkles',
   [ASSETS.crops.honey]: 'a round glass honey jar full of glowing golden honey (#f2b632) with a red-and-white checkered cloth lid tied with a string, and a wooden honey dipper leaning against it with a drip of honey',
 
   /* ---- 물고기: 옆모습, 머리가 왼쪽 ---- */

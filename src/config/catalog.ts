@@ -3,6 +3,7 @@
  * 가구 · 마당 장식 · 벽지 · 바닥재는 decor.ts (여기서 다시 내보낸다).
  */
 import { FISH, FISH_ORDER } from './fishing';
+import { MOUSE_CHASE } from './mouseChase';
 import type {
   AnimalSpeciesId,
   FishId,
@@ -300,6 +301,8 @@ export const SELL_PRICE: Record<SellableId, number> = {
   milk: ANIMAL_SPECIES.cow.producePrice,
   honey: ANIMAL_SPECIES.bee.producePrice,
   ...fishRecord((fish) => FISH[fish].price),
+  // 쥐를 쫓아라! 최고 기록 메달
+  medal: MOUSE_CHASE.medalPrice,
 };
 
 export const SELLABLE_NAME: Record<SellableId, string> = {
@@ -319,6 +322,7 @@ export const SELLABLE_NAME: Record<SellableId, string> = {
   milk: '우유',
   honey: '벌꿀',
   ...fishRecord((fish) => FISH[fish].name),
+  medal: '쥐 쫓기 메달',
 };
 
 export const SELLABLE_ORDER: SellableId[] = [
@@ -338,6 +342,7 @@ export const SELLABLE_ORDER: SellableId[] = [
   'milk',
   'honey',
   ...FISH_ORDER,
+  'medal',
 ];
 
 /** 물고기마다 값 하나씩 (SELL_PRICE · SELLABLE_NAME 에 물고기를 채운다) */

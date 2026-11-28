@@ -27,7 +27,8 @@ export function ChaseRanking(): React.ReactElement {
 
   const rows = board.top ?? [];
   return (
-    <div className="w-full">
+    // 표는 너무 길지 않게 (가운데에 좁게)
+    <div className="mx-auto w-full max-w-[300px]">
       <p className="font-game mb-2 text-center text-[1.3rem] text-ink">전체 랭킹</p>
       {rows.length === 0 ? (
         <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>
