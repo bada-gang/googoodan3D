@@ -76,7 +76,7 @@ export function cycleNow(at: number = Date.now()): number {
 
 /**
  * 몇 번째 밤인가 (벽시계로 세는 한 바퀴 번호). 반 전체가 같은 번호를 본다.
- * '밤마다 한 번' 하는 일(마굿간 쥐 쫓기, config/mouseChase)이 이 번호로 이미 했는지 가린다.
+ * 밤마다 정해진 번수만 하는 일(마굿간 쥐 쫓기 3번, config/mouseChase)이 이 번호로 이번 밤에 몇 번 했는지 센다.
  * ?daytime= 으로 시간을 멈춰 둔 개발 화면에서는 늘 0.
  */
 export function nightIndex(at: number = Date.now()): number {

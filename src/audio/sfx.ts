@@ -25,8 +25,7 @@ export type SfxName =
   | 'reel'
   /** 미니 게임 시작 카운트다운 '삐' (variant 'go' 는 시작! 높은 '삐-') */
   | 'countdown'
-  /** 쥐 쫓기 한 칸 오르기: 짧고 밝은 '퐁', 오를수록 음계가 올라간다 (variant 는 칸 번호) */
-  | 'climb'
+
   | 'tap';
 
 /**
@@ -237,13 +236,6 @@ class AudioEngine {
           this.tone({ freq: midiToFreq(note), start: now + i * 0.085, duration: 0.3, gain: 0.6 }),
         );
         break;
-      case 'climb': {
-        // 도 레 미 솔 라 높은도 … (5음 음계) 를 칸마다 하나씩 올라가고 8칸마다 처음으로
-        const scale = [72, 74, 76, 79, 81, 84, 86, 88];
-        const note = scale[Number(variant ?? 0) % scale.length];
-        this.tone({ freq: midiToFreq(note), start: now, duration: 0.09, gain: 0.5, type: 'triangle', glideTo: midiToFreq(note + 2) });
-        break;
-      }
       case 'countdown':
         if (variant === 'go') {
           this.tone({ freq: midiToFreq(84), start: now, duration: 0.42, gain: 0.7, type: 'square' });

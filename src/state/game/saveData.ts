@@ -51,7 +51,7 @@ export function createInitialSave(profile: PlayerProfile): GameSaveData {
     fishDex: {},
     fishingDay: { date: null, casts: 0 },
     equippedRod: null,
-    mouseChase: { best: 0, night: null },
+    mouseChase: { best: 0, night: null, plays: 0 },
   };
 }
 

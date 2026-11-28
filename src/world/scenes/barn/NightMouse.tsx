@@ -1,6 +1,6 @@
 /**
  * 밤에 마굿간에 들어온 쥐. 다가가 누르면 미니 게임 '쥐를 쫓아라!'가 열린다 (ui/overlays/mouseChase).
- * 밤이고 이번 밤에 아직 안 했을 때만 보인다 (state/game/mouseChaseSlice 의 canChaseMouse).
+ * 밤이고 이번 밤 기회(3번)가 남았을 때만 보인다 (state/game/mouseChaseSlice 의 canChaseMouse).
  * 쥐 그림 한 장을 카메라 쪽으로 기울인 판에 입혀 깡충거린다 (그리기 1번). 위에 "찍찍.." 말풍선 (그리기 1번).
  */
 import { useRef } from 'react';

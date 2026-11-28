@@ -47,9 +47,9 @@ export function MouseChaseOverlay(): React.ReactElement {
   const pushToast = useUiStore((s) => s.pushToast);
   const best = useGameStore((s) => s.mouseChase.best);
   const topRecord = useGameStore((s) => s.mouseChaseTopRecord);
-  // 전체 1등 기록이 확인되는 순간 팡파레
+  // 전체 1등 기록이 확인되는 순간 팡파레 (전설의 연어를 낚았을 때와 같은 곡)
   useEffect(() => {
-    if (topRecord) audio.play('fanfare');
+    if (topRecord) audio.play('fanfare', 'salmon');
   }, [topRecord]);
   const [screen, setScreen] = useState<Screen>('intro');
   const [score, setScore] = useState(0);
@@ -57,7 +57,7 @@ export function MouseChaseOverlay(): React.ReactElement {
 
   const start = () => {
     if (!useGameStore.getState().startMouseChase()) {
-      pushToast({ text: '오늘 밤에는 이미 쥐를 쫓았어요. 다음 밤에 또 와요', tone: 'info' });
+      pushToast({ text: '오늘 밤 기회를 다 썼어요. 다음 밤에 또 와요', tone: 'info' });
       closeOverlay();
       return;
     }
@@ -190,11 +190,11 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     if (counting.current) return;
     const g = game.current;
     const result = g.tap(turn, now());
-    // 오르는 소리: 칸마다 음이 올라간다 ('climb')
-    if (result === 'step') audio.play('climb', String(g.score));
+    // 오르는 소리: 발소리(나무) — 사용자가 들어 보고 이것으로 정함
+    if (result === 'step') audio.play('step', 'wood');
     if (result === 'slip') audio.play('wrong');
     if (result === 'quiz') {
-      audio.play('climb', String(g.score));
+      audio.play('step', 'wood');
       void askMath('MINIGAME', '쥐가 멈췄어요! 한 번에 맞히면 쥐가 깜짝 놀라요').then((outcome) => {
         const perfect = outcome.correct && outcome.wrongAttempts === 0;
         g.answer(perfect, now());

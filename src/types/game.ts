@@ -287,4 +287,6 @@ export interface MouseChaseRecord {
   best: number;
   /** 마지막으로 한 밤. 한 번도 안 했으면 null */
   night: number | null;
+  /** 그 밤에 시작한 판 수 (밤마다 MOUSE_CHASE.playsPerNight 번까지). 예전 저장에는 없다 — 없으면 1 */
+  plays?: number;
 }

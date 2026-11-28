@@ -1,19 +1,21 @@
 /**
  * 마굿간 밤 미니 게임 '쥐를 쫓아라!' (저장되는 것): 최고 기록과 마지막으로 한 밤.
- * 밤마다 한 번 — 시작하는 순간 그 밤은 쓴 것으로 친다 (중간에 나가도 다시 못 한다).
+ * 밤마다 MOUSE_CHASE.playsPerNight 번까지 — 시작하는 순간 한 번 쓴 것으로 친다 (중간에 나가도 돌려주지 않는다).
+ * 다 못 하고 아침이 되면 그 밤 기회는 끝 (밤 번호가 바뀌면 다시 0부터 센다).
  * 내 최고 기록을 넘기면 랭킹 문서(data/leaderboard)에 넣는다 — 순위 안에 들 때만 실제로 쓴다.
  * 메달(가방, 팔면 100원)과 "최고 기록 달성!"은 전체 1등 기록을 새로 세웠을 때만 (사용자 요청) — 랭킹 문서에 넣어 봐야 알 수 있다.
  * 규칙 숫자는 config/mouseChase.
  * 랭킹 문서는 저장하지 않는 상태(mouseChaseBoard)로 들고 있어 결과 화면이 서버를 또 읽지 않게 한다.
  */
 import { isNightNow, nightIndex } from '@/config/dayNight';
+import { MOUSE_CHASE } from '@/config/mouseChase';
 import { repositories } from '@/data';
 import type { Leaderboard } from '@/data/leaderboard';
 import type { MouseChaseRecord } from '@/types/game';
 import type { GameSlice } from './types';
 
 /**
- * 시험 서버(npm run dev:offline, 5174)에서는 밤마다 한 번 제한 없이 몇 번이든 할 수 있다 (사용자 요청 — 시험하기 편하게).
+ * 시험 서버(npm run dev:offline, 5174)에서는 밤마다 판 수 제한 없이 몇 번이든 할 수 있다 (사용자 요청 — 시험하기 편하게).
  * 서버가 막혀 이 기기 저장으로 내려간 실제 수업은 해당하지 않는다 (빌드 모드로만 가린다). 밤이어야 하는 것은 같다 (?daytime=night)
  */
 const UNLIMITED_ON_TEST_SERVER = import.meta.env.MODE === 'offline';
@@ -35,9 +37,11 @@ export interface MouseChaseSlice {
   mouseChaseTopRecord: boolean | null;
   /** 랭킹 문서 읽기 (결과 화면). 이미 있거나 넣는 중이면 다시 읽지 않는다 */
   loadMouseChaseBoard: () => Promise<void>;
-  /** 지금 할 수 있는지: 밤이고, 이번 밤에 아직 안 했다 */
+  /** 이번 밤에 시작한 판 수 (다른 밤이면 0) */
+  mouseChasePlaysTonight: () => number;
+  /** 지금 할 수 있는지: 밤이고, 이번 밤 기회가 남았다 */
   canChaseMouse: () => boolean;
-  /** 이번 밤을 쓴 것으로 적는다. 못 하면 false */
+  /** 이번 밤 기회를 하나 쓴 것으로 적는다. 못 하면 false */
   startMouseChase: () => boolean;
   /** 끝: 기록을 견주고 상금을 준다 */
   finishMouseChase: (score: number) => MouseChaseResult;
@@ -59,12 +63,23 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
     }
   },
 
-  canChaseMouse: () => isNightNow() && (UNLIMITED_ON_TEST_SERVER || get().mouseChase.night !== nightIndex()),
+  mouseChasePlaysTonight: () => {
+    const { night, plays } = get().mouseChase;
+    return night === nightIndex() ? (plays ?? 1) : 0;
+  },
+
+  canChaseMouse: () =>
+    isNightNow() && (UNLIMITED_ON_TEST_SERVER || get().mouseChasePlaysTonight() < MOUSE_CHASE.playsPerNight),
 
   startMouseChase: () => {
     if (!get().canChaseMouse()) return false;
     // 랭킹은 판마다 새로 본다 (다른 친구들이 그 사이에 기록을 세웠을 수 있다)
-    set((s) => ({ mouseChase: { ...s.mouseChase, night: nightIndex() }, mouseChaseBoard: null, mouseChaseTopRecord: false }));
+    const plays = get().mouseChasePlaysTonight() + 1;
+    set((s) => ({
+      mouseChase: { ...s.mouseChase, night: nightIndex(), plays },
+      mouseChaseBoard: null,
+      mouseChaseTopRecord: false,
+    }));
     return true;
   },
 
