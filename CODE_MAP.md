@@ -147,7 +147,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 공통 버튼 · 창 틀 | `src/ui/common/ui.tsx` |
 | 아이콘 고르기 | `src/ui/common/icons.ts` |
 | 전체화면 | `src/ui/fullscreen.ts` |
-| 효과음 · 배경음 · 음량 | `src/audio/sfx.ts` |
+| 효과음 · 배경음(마을 "Apple Cider", 쥐를 쫓아라! "Chase!" — 둘 다 파일, `npm run audio -- bgm_minigame` 처럼 하나만 다시 만들 수 있음) · 음량 | `src/audio/sfx.ts` |
 | 3D ↔ UI 사이 이벤트 종류 | `src/bridge/events.ts` |
 
 ## 새로 더할 때

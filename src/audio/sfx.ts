@@ -3,7 +3,7 @@
  *
  * - 효과음: 소리를 켤 때(unlock) 미리 불러 둔다. 아직 못 불러왔거나 파일이 없으면 예전 합성음으로 대신한다.
  * - 배경음악: 3분짜리 곡을 통째로 풀면 메모리를 70MB 넘게 먹어서 태블릿에 무겁다.
- *   <audio> 로 조금씩 읽으며(스트리밍) 반복한다. 미니게임 트랙은 아직 합성음.
+ *   <audio> 로 조금씩 읽으며(스트리밍) 반복한다. 트랙(마을 · 미니 게임)마다 파일이 하나씩.
  * - 탭이 가려지면 배경음악을 멈췄다가 돌아오면 다시 튼다.
  */
 
@@ -86,9 +86,6 @@ class AudioEngine {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private bgmGain: GainNode | null = null;
-  private bgmTimer: number | null = null;
-  private bgmStep = 0;
-  private bgmNextTime = 0;
   private sfxEnabled = true;
   private bgmEnabled = true;
   private track: BgmTrack = 'village';
@@ -96,7 +93,10 @@ class AudioEngine {
   private buffers = new Map<string, AudioBuffer>();
   private loading = false;
   private bgmPlaying = false;
+  /** 지금 트는 배경음악 */
   private music: HTMLAudioElement | null = null;
+  /** 트랙마다 한 번 만든 <audio> (다시 만들지 않는다) */
+  private musics = new Map<BgmTrack, HTMLAudioElement>();
 
   /** 사용자 입력 이후에 호출해야 브라우저 정책상 소리가 난다. */
   unlock(): void {
@@ -264,48 +264,22 @@ class AudioEngine {
   /* --------------------------------- BGM --------------------------------- */
 
   /**
-   * 배경음 트랙.
-   * village: 편안하고 반복해도 지치지 않는 루프
-   * minigame: 빠르고 조금 긴장되는 단조 루프 (요청 5)
+   * 배경음악 파일 (scripts/build-audio.ts 로 줄인 것). 둘 다 OpenGameArt CC0.
+   * village: 마을 "Apple Cider" — 멈출 때는 일시정지만 해서 다시 틀면 이어서 나온다
+   * minigame: 쥐를 쫓아라! "Chase!" (2026-11 사용자가 후보 중 고름) — 판마다 처음부터
    */
-  private static readonly TRACKS: Record<
-    BgmTrack,
-    { pattern: number[][]; beat: number; gain: number; wave: OscillatorType }
-  > = {
-    village: {
-      pattern: [
-        [60, 64, 67, 72],
-        [57, 60, 64, 69],
-        [53, 57, 60, 65],
-        [55, 59, 62, 67],
-      ],
-      beat: 0.42,
-      gain: 0.07,
-      wave: 'triangle',
-    },
-    minigame: {
-      // Am - F - G - E. 빠른 단조 아르페지오로 긴박하게, 마지막 E 화음이 '곧 무슨 일이' 하는 느낌.
-      // 2026-11 사용자 요청: 덜 시끄럽게 — 톱니파(sawtooth) 대신 부드러운 세모파, 소리도 줄임
-      pattern: [
-        [57, 60, 64, 69],
-        [53, 57, 60, 65],
-        [55, 59, 62, 67],
-        [52, 56, 59, 64],
-      ],
-      beat: 0.16,
-      gain: 0.05,
-      wave: 'triangle',
-    },
+  private static readonly MUSIC: Record<BgmTrack, { file: string; restart: boolean }> = {
+    village: { file: 'bgm_village.mp3', restart: false },
+    minigame: { file: 'bgm_minigame.mp3', restart: true },
   };
 
   /** 지금 트랙을 바꾼다. 같은 트랙이면 아무 일도 하지 않는다. */
   setBgmTrack(track: BgmTrack): void {
     if (this.track === track) return;
+    const playing = this.bgmPlaying;
+    if (playing) this.stopBgm();
     this.track = track;
-    if (this.bgmPlaying) {
-      this.stopBgm();
-      this.startBgm();
-    }
+    if (playing) this.startBgm();
   }
 
   startBgm(): void {
@@ -313,78 +287,29 @@ class AudioEngine {
     this.unlock();
     if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
     this.bgmPlaying = true;
-    if (this.track === 'village') {
-      this.startMusic();
-      return;
-    }
-    this.bgmGain.gain.value = AudioEngine.TRACKS[this.track].gain;
-    this.bgmNextTime = this.ctx.currentTime + 0.1;
-    this.bgmStep = 0;
-    this.bgmTimer = window.setInterval(() => this.scheduleBgm(), 120);
-  }
-
-  /** 마을 배경음악 파일. 처음 한 번 만들고, 멈출 때는 일시정지만 한다 (다시 틀면 이어서) */
-  private startMusic(): void {
-    if (!this.ctx || !this.bgmGain) return;
-    if (!this.music) {
-      const element = new Audio(`${AUDIO_URL}bgm_village.mp3`);
+    const { file, restart } = AudioEngine.MUSIC[this.track];
+    let element = this.musics.get(this.track);
+    if (!element) {
+      element = new Audio(`${AUDIO_URL}${file}`);
       element.loop = true;
       element.preload = 'auto';
       // 아이패드는 <audio> 의 volume 을 무시해서, 크기는 WebAudio 쪽에서 줄인다
       this.ctx.createMediaElementSource(element).connect(this.bgmGain);
-      this.music = element;
+      this.musics.set(this.track, element);
     }
+    if (restart) element.currentTime = 0;
+    this.music = element;
     // 툭 튀어나오지 않게 1초 동안 커진다
     const now = this.ctx.currentTime;
     this.bgmGain.gain.cancelScheduledValues(now);
     this.bgmGain.gain.setValueAtTime(0.0001, now);
     this.bgmGain.gain.exponentialRampToValueAtTime(MUSIC_GAIN, now + 1);
-    void this.music.play().catch(() => undefined);
+    void element.play().catch(() => undefined);
   }
 
   stopBgm(): void {
     this.bgmPlaying = false;
-    if (this.bgmTimer !== null) {
-      window.clearInterval(this.bgmTimer);
-      this.bgmTimer = null;
-    }
     this.music?.pause();
-  }
-
-  private scheduleBgm(): void {
-    if (!this.ctx || !this.bgmGain) return;
-    const { pattern, beat, wave } = AudioEngine.TRACKS[this.track];
-    while (this.bgmNextTime < this.ctx.currentTime + 0.6) {
-      const chord = pattern[Math.floor(this.bgmStep / 4) % pattern.length];
-      const note = chord[this.bgmStep % 4];
-      this.bgmNote(midiToFreq(note + 12), this.bgmNextTime, beat * 1.6, 0.5, wave);
-      if (this.bgmStep % 4 === 0) {
-        this.bgmNote(midiToFreq(chord[0] - 12), this.bgmNextTime, beat * 3.4, 0.42, wave);
-      }
-      this.bgmNextTime += beat;
-      this.bgmStep += 1;
-    }
-  }
-
-  private bgmNote(
-    freq: number,
-    start: number,
-    duration: number,
-    gain: number,
-    wave: OscillatorType = 'triangle',
-  ): void {
-    if (!this.ctx || !this.bgmGain) return;
-    const osc = this.ctx.createOscillator();
-    const env = this.ctx.createGain();
-    osc.type = wave;
-    osc.frequency.value = freq;
-    env.gain.setValueAtTime(0.0001, start);
-    env.gain.exponentialRampToValueAtTime(gain, start + 0.08);
-    env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(env);
-    env.connect(this.bgmGain);
-    osc.start(start);
-    osc.stop(start + duration + 0.1);
   }
 }
 

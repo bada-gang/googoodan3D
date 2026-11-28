@@ -66,6 +66,8 @@ const CLIPS: Clip[] = [
   { out: 'animal_cow', from: 'cow_mudchute.ogg', start: 0.5 },
   // 배경음악 (OpenGameArt, Zane Little Music, CC0)
   { out: 'bgm_village', from: 'apple_cider.ogg', music: true },
+  // 미니 게임 '쥐를 쫓아라!' 배경음악. 사용자가 후보 중 고름 (OpenGameArt, Wolfgang_ "Chase!", CC0)
+  { out: 'bgm_minigame', from: 'chase/Chase.mp3', music: true },
 ];
 
 function build(clip: Clip): void {
@@ -106,5 +108,8 @@ function build(clip: Clip): void {
 
 if (!existsSync(FFMPEG)) throw new Error(`ffmpeg 가 없습니다: ${FFMPEG} (환경 변수 FFMPEG 로 지정)`);
 mkdirSync(OUT_DIR, { recursive: true });
-for (const clip of CLIPS) build(clip);
-console.log(`소리 ${CLIPS.length}개를 만들었습니다 → ${OUT_DIR}`);
+// npm run audio -- bgm_minigame : 그 소리만 다시 만든다
+const only = process.argv.slice(2);
+const picked = only.length ? CLIPS.filter((c) => only.includes(c.out)) : CLIPS;
+for (const clip of picked) build(clip);
+console.log(`소리 ${picked.length}개를 만들었습니다 → ${OUT_DIR}`);
