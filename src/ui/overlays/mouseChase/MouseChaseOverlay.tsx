@@ -102,14 +102,14 @@ export function MouseChaseOverlay(): React.ReactElement {
             <p className="font-game text-[1.1rem] text-ink-soft">내 최고 기록 {best}칸</p>
           )}
           <ChaseRanking />
-          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다 */}
+          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게) */}
           <div className="flex items-center justify-center gap-3">
             {useGameStore.getState().canChaseMouse() && (
-              <GameButton tone="leaf" big onClick={start}>
+              <GameButton tone="leaf" onClick={start}>
                 한 번 더 (남은 기회 {left}번)
               </GameButton>
             )}
-            <GameButton tone="gold" big onClick={closeOverlay}>
+            <GameButton tone="gold" onClick={closeOverlay}>
               닫기
             </GameButton>
           </div>

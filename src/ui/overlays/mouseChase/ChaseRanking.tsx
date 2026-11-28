@@ -27,9 +27,9 @@ export function ChaseRanking(): React.ReactElement {
 
   const rows = board.top ?? [];
   return (
-    // 표는 너무 길지 않게 (가운데에 좁게)
-    <div className="mx-auto w-full max-w-[300px]">
-      <p className="font-game mb-2 text-center text-[1.3rem] text-ink">전체 랭킹</p>
+    // 표는 너무 길지 않게 (가운데에 좁게). 글씨는 크게 (사용자 요청)
+    <div className="mx-auto w-full max-w-[360px]">
+      <p className="font-game mb-2 text-center text-[1.6rem] text-ink">전체 랭킹</p>
       {rows.length === 0 ? (
         <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>
       ) : (
@@ -38,14 +38,14 @@ export function ChaseRanking(): React.ReactElement {
             <li
               key={row.playerId}
               className={[
-                'flex items-center gap-3 rounded-xl border-2 px-3 py-1',
+                'flex items-center gap-3 rounded-xl border-2 px-3 py-1.5',
                 row.playerId === profile?.id ? 'border-gold bg-gold/25' : 'border-ink/15 bg-white/60',
               ].join(' ')}
             >
-              <span className="font-game w-7 text-center text-[1.15rem] text-ink">{i + 1}</span>
-              <Icon src={avatarIcon(row.avatarId)} size={30} alt="" />
-              <span className="font-game flex-1 truncate text-[1.05rem] text-ink">{row.name}</span>
-              <span className="font-game text-[1.05rem] tabular-nums text-ink">{row.best}칸</span>
+              <span className="font-game w-8 text-center text-[1.55rem] text-ink">{i + 1}</span>
+              <Icon src={avatarIcon(row.avatarId)} size={40} alt="" />
+              <span className="font-game flex-1 truncate text-[1.45rem] text-ink">{row.name}</span>
+              <span className="font-game text-[1.45rem] tabular-nums text-ink">{row.best}칸</span>
             </li>
           ))}
         </ol>
