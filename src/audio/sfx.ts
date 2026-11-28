@@ -12,6 +12,8 @@ export type BgmTrack = 'village' | 'minigame';
 
 export type SfxName =
   | 'step'
+  /** 쥐를 쫓아라! 건초 더미 오르기: 나무 발소리와 같은 파일을 크게 (배경음악에 묻히지 않게, 사용자 요청) */
+  | 'climb'
   | 'correct'
   | 'wrong'
   | 'coin'
@@ -43,6 +45,7 @@ const SFX_FILES: Record<string, string[]> = {
   door: ['door'],
   'step:grass': ['step_grass_0', 'step_grass_1', 'step_grass_2'],
   'step:wood': ['step_wood_0', 'step_wood_1', 'step_wood_2'],
+  climb: ['step_wood_0', 'step_wood_1', 'step_wood_2'],
   'animal:chicken': ['animal_chicken'],
   'animal:goat': ['animal_goat'],
   'animal:sheep': ['animal_sheep'],
@@ -55,6 +58,8 @@ const SFX_FILES: Record<string, string[]> = {
 /** 파일마다 크기 (음원은 모두 같은 크기로 맞춰 두었다. 발소리 · 울음은 작게) */
 const SFX_FILE_GAIN: Record<string, number> = {
   step: 0.3,
+  // 걷는 발소리(0.3)는 작아서 미니 게임 배경음악에 묻혔다 — 오르는 소리는 크게
+  climb: 1,
   animal: 0.55,
   // 정답 소리는 자주 나서 조금 작게 (기본보다 15% 작게)
   correct: 0.68,
@@ -252,6 +257,7 @@ class AudioEngine {
         this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 0.6 });
         break;
       case 'step':
+      case 'climb':
         this.tone({ freq: 140 + Math.random() * 30, start: now, duration: 0.05, gain: 0.18, type: 'sine' });
         break;
       case 'tap':

@@ -207,11 +207,11 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     if (counting.current) return;
     const g = game.current;
     const result = g.tap(turn, now());
-    // 오르는 소리: 발소리(나무) — 사용자가 들어 보고 이것으로 정함
-    if (result === 'step') audio.play('step', 'wood');
+    // 오르는 소리: 나무 발소리 (사용자가 들어 보고 정함). 걷는 발소리보다 크게 (audio climb)
+    if (result === 'step') audio.play('climb');
     if (result === 'slip') audio.play('wrong');
     if (result === 'quiz') {
-      audio.play('step', 'wood');
+      audio.play('climb');
       void askMath('MINIGAME', '쥐가 멈췄어요! 한 번에 맞히면 쥐가 깜짝 놀라요').then((outcome) => {
         const perfect = outcome.correct && outcome.wrongAttempts === 0;
         g.answer(perfect, now());
