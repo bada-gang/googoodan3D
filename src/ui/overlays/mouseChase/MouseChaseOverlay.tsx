@@ -22,6 +22,10 @@ import { drawChase, type ChaseCamera, type ChaseImages } from './drawChase';
 
 type Screen = 'intro' | 'play' | 'result';
 
+/** 설명 속 버튼 이름 색: 올라가기는 초록, 방향 바꾸기는 파랑 */
+const UP_COLOR = '#3f8f3c';
+const TURN_COLOR = '#2f6fb3';
+
 /** 끝난 뒤 결과 화면으로 넘어가기까지 (미끄러지는 모습을 보여 준다) */
 const RESULT_DELAY_MS = 900;
 
@@ -93,10 +97,21 @@ export function MouseChaseOverlay(): React.ReactElement {
   }
 
   return (
-    <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
-      <div className="mx-auto flex w-[min(580px,88vw)] flex-col items-center gap-4 text-center">
+    <OverlayShell
+      title={MOUSE_CHASE.name}
+      onClose={closeOverlay}
+      // '쫓아내러 가기'는 아래 [닫기] 와 같은 줄에
+      footer={
+        <div className="flex justify-end">
+          <GameButton tone="gold" big onClick={start}>
+            쫓아내러 가기
+          </GameButton>
+        </div>
+      }
+    >
+      <div className="mx-auto flex w-[min(620px,90vw)] flex-col items-center gap-4 text-center">
         {/* 쥐 그림과 이야기를 흰 상자 안에 */}
-        <div className="flex w-full flex-col items-center gap-2 rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-6 py-4">
+        <div className="flex w-fit flex-col items-center gap-2 rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-8 py-4">
           <Icon src={iconUrl(ASSETS.mouseChase.mouseRun)} size={110} alt="" />
           <p className="font-game text-[1.7rem] leading-snug text-ink">
             밤마다 마굿간에 쥐가 들어와요.
@@ -104,18 +119,19 @@ export function MouseChaseOverlay(): React.ReactElement {
             건초 더미를 올라 쥐를 쫓아내요!
           </p>
         </div>
-        <ul className="font-game flex flex-col gap-1.5 text-left text-[1.4rem] leading-snug text-ink-soft">
-          <li>· 다음 건초가 같은 쪽이면 [올라가기], 반대쪽이면 [방향 바꾸기]</li>
+        {/* 설명은 한 줄씩 (줄바꿈 없이). 두 버튼 이름은 색을 달리한다 */}
+        <ul className="font-game flex flex-col gap-1.5 text-left text-[1.6rem] leading-snug whitespace-nowrap text-ink-soft">
+          <li>
+            · 같은 쪽이면 <span style={{ color: UP_COLOR }}>[올라가기]</span>, 반대쪽이면{' '}
+            <span style={{ color: TURN_COLOR }}>[방향 바꾸기]</span>
+          </li>
           <li>· 시간 막대가 다 줄기 전에 계속 올라가요</li>
           <li>· {MOUSE_CHASE.questionEvery}칸마다 곱셈 문제! 한 번에 맞히면 시간이 가득 차요</li>
         </ul>
         {/* 내 최고 기록: 잘 보이게 네모 틀 안에 */}
         <div className="font-game rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-7 py-2 text-[1.6rem] text-ink">
-          내 최고 기록 : <span className="tabular-nums text-leaf-dark">{best}칸</span>
+          내 최고 기록 : <span className="tabular-nums text-berry">{best}칸</span>
         </div>
-        <GameButton tone="gold" big onClick={start}>
-          쫓아내러 가기
-        </GameButton>
       </div>
     </OverlayShell>
   );
