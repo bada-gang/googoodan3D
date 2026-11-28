@@ -125,7 +125,8 @@ export function MouseChaseOverlay(): React.ReactElement {
       // '쫓아내러 가기'는 아래 [닫기] 와 같은 줄에, 둘을 가운데로
       centerFooter
       footer={
-        <GameButton tone="gold" big onClick={start}>
+        // 아래 [닫기] 와 같은 크기
+        <GameButton tone="gold" onClick={start}>
           쫓아내러 가기
         </GameButton>
       }
