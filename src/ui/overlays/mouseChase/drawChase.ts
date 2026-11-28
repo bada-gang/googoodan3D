@@ -11,7 +11,8 @@ export interface ChaseImages {
   mouseRun: HTMLImageElement | null;
   mouseScared: HTMLImageElement | null;
   cheese: HTMLImageElement | null;
-  player: HTMLImageElement | null;
+  /** 내 캐릭터: 옆모습(3D 모델을 찍은 그림, characterSprite)이 준비되기 전에는 고르기 그림 */
+  player: HTMLImageElement | HTMLCanvasElement | null;
 }
 
 /** 화면 따라가기 (그리기 사이에 이어진다) */
@@ -27,13 +28,21 @@ const CHEESE_EVERY = 7;
 
 let wallPattern: { image: HTMLImageElement; pattern: CanvasPattern } | null = null;
 
-function ready(image: HTMLImageElement | null): image is HTMLImageElement {
-  return !!image && image.complete && image.naturalWidth > 0;
+type Sprite = HTMLImageElement | HTMLCanvasElement;
+
+function ready<T extends Sprite>(image: T | null): image is T {
+  if (!image) return false;
+  return image instanceof HTMLCanvasElement ? image.width > 0 : image.complete && image.naturalWidth > 0;
+}
+
+function sizeOf(image: Sprite): { w: number; h: number } {
+  return image instanceof HTMLCanvasElement ? { w: image.width, h: image.height } : { w: image.naturalWidth, h: image.naturalHeight };
 }
 
 /** 그림을 가운데 아래 기준으로 (발이 칸 위에 닿게). flip 이면 좌우를 뒤집는다 */
-function drawSprite(g: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, height: number, flip = false, tilt = 0): void {
-  const width = (height * image.naturalWidth) / image.naturalHeight;
+function drawSprite(g: CanvasRenderingContext2D, image: Sprite, x: number, y: number, height: number, flip = false, tilt = 0): void {
+  const { w, h } = sizeOf(image);
+  const width = (height * w) / h;
   g.save();
   g.translate(x, y);
   if (tilt) g.rotate(tilt);

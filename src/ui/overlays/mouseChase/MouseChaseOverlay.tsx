@@ -16,7 +16,10 @@ import { iconUrl, realImageUrl } from '../../common/icons';
 import { GameButton, Icon, OverlayShell } from '../../common/ui';
 import { askMath, awardCorrect } from '../../mathFlow';
 import { KeyHint, useKeys } from '../../common/keyboard';
+import { MODELS } from '@/config/models';
+import { modelUrl } from '@/config/modelReady';
 import { ChaseGame } from './chaseGame';
+import { sideSprite } from './characterSprite';
 import { ChaseRanking } from './ChaseRanking';
 import { drawChase, type ChaseCamera, type ChaseImages } from './drawChase';
 
@@ -75,14 +78,17 @@ export function MouseChaseOverlay(): React.ReactElement {
 
   if (screen === 'result' && result) {
     return (
-      <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay}>
+      // 창 안의 [닫기] 하나만 (아래 빨간 [닫기]는 숨긴다)
+      <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay} hideClose>
         <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
           <Icon src={iconUrl(result.newRecord ? ASSETS.mouseChase.mouseScared : ASSETS.mouseChase.mouseRun)} size={96} alt="" />
-          <p className="font-game text-[1.8rem] text-ink">쥐를 {score}칸 쫓았어요!</p>
+          <p className="font-game text-[1.8rem] text-ink">
+            쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
+          </p>
           {result.newRecord ? (
-            <p className="font-game rounded-xl bg-gold/30 px-4 py-1.5 text-[1.25rem] text-ink">
-              최고 기록! 상금 {MOUSE_CHASE.recordReward}
-              {CURRENCY}
+            <p className="font-game text-[1.4rem] text-leaf-dark">
+              최고 기록 달성! 상금 {MOUSE_CHASE.recordReward}
+              {CURRENCY}을 받았다!
             </p>
           ) : (
             <p className="font-game text-[1.1rem] text-ink-soft">최고 기록 {best}칸</p>
@@ -185,8 +191,11 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       mouseRun: loadImage(ASSETS.mouseChase.mouseRun),
       mouseScared: loadImage(ASSETS.mouseChase.mouseScared),
       cheese: loadImage(ASSETS.mouseChase.cheese),
+      // 옆모습을 찍을 때까지는 고르기 그림 (정면)
       player: loadImage(ASSETS.portraits[characterId]),
     };
+    const modelFile = modelUrl(MODELS.characters[characterId]);
+    if (modelFile) void sideSprite(modelFile).then((shot) => shot && (images.player = shot));
     const first = game.current.columns;
     const camera: ChaseCamera = { index: 0, column: (first[0] + first[4]) / 2 };
     // 개발 중에만: 콘솔에서 게임 상태를 볼 수 있게 (시험용)
