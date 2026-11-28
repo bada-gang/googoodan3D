@@ -11,6 +11,12 @@ import type { Leaderboard } from '@/data/leaderboard';
 import type { MouseChaseRecord } from '@/types/game';
 import type { GameSlice } from './types';
 
+/**
+ * 시험 서버(npm run dev:offline, 5174)에서는 밤마다 한 번 제한 없이 몇 번이든 할 수 있다 (사용자 요청 — 시험하기 편하게).
+ * 서버가 막혀 이 기기 저장으로 내려간 실제 수업은 해당하지 않는다 (빌드 모드로만 가린다). 밤이어야 하는 것은 같다 (?daytime=night)
+ */
+const UNLIMITED_ON_TEST_SERVER = import.meta.env.MODE === 'offline';
+
 export interface MouseChaseResult {
   /** 최고 기록을 넘겼는지 */
   newRecord: boolean;
@@ -51,7 +57,7 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
     }
   },
 
-  canChaseMouse: () => isNightNow() && get().mouseChase.night !== nightIndex(),
+  canChaseMouse: () => isNightNow() && (UNLIMITED_ON_TEST_SERVER || get().mouseChase.night !== nightIndex()),
 
   startMouseChase: () => {
     if (!get().canChaseMouse()) return false;

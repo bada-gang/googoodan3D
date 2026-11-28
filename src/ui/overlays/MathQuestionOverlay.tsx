@@ -14,6 +14,7 @@ import { useUiStore } from '@/state/uiStore';
 import { cancelMath, completeMath, retryWithNewQuestion, submitAnswer } from '../mathFlow';
 import { starIcon } from '../common/icons';
 import { GameButton, Icon } from '../common/ui';
+import { KeyHint, useKeys } from '../common/keyboard';
 
 type Phase = 'asking' | 'correct' | 'failed';
 
@@ -48,6 +49,27 @@ export function MathQuestionOverlay(): React.ReactElement | null {
   const locked = cooling > 0;
 
   const hint = useMemo(() => (request ? hintFor(request.question) : ''), [request]);
+
+  // 쥐 쫓기 게임 중 문제만 PC 키보드로: 1~4 로 답 고르기, 두 번 틀린 뒤 Enter 로 새 문제 (ui/common/keyboard).
+  // 다른 문제는 키보드를 쓰지 않는다 (사용자 요청)
+  const inChase = useUiStore((s) => s.overlay === 'mouseChase');
+  useKeys(
+    {
+      ...Object.fromEntries(
+        (request?.question.choices ?? []).flatMap((choice, i) => {
+          const choose = () => pick(choice);
+          return [
+            [`Digit${i + 1}`, choose],
+            [`Numpad${i + 1}`, choose],
+          ];
+        }),
+      ),
+      Enter: () => {
+        if (phase === 'failed' && !locked) retryWithNewQuestion();
+      },
+    },
+    inChase && !!request,
+  );
 
   if (!request) return null;
   const { question, title } = request;
@@ -109,7 +131,7 @@ export function MathQuestionOverlay(): React.ReactElement | null {
 
         {phase === 'asking' && (
           <div className="grid w-full grid-cols-2 gap-4">
-            {question.choices.map((choice) => {
+            {question.choices.map((choice, index) => {
               const isWrong = wrongChoices.includes(choice);
               return (
                 <button
@@ -124,6 +146,7 @@ export function MathQuestionOverlay(): React.ReactElement | null {
                     shaking === choice ? 'animate-shake-soft' : '',
                   ].join(' ')}
                 >
+                  {inChase && <KeyHint label={String(index + 1)} />}
                   {choice}
                 </button>
               );

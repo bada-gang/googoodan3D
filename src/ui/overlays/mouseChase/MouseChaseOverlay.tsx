@@ -15,6 +15,7 @@ import { audio } from '@/audio/sfx';
 import { iconUrl, realImageUrl } from '../../common/icons';
 import { GameButton, Icon, OverlayShell } from '../../common/ui';
 import { askMath, awardCorrect } from '../../mathFlow';
+import { KeyHint, useKeys } from '../../common/keyboard';
 import { ChaseGame } from './chaseGame';
 import { ChaseRanking } from './ChaseRanking';
 import { drawChase, type ChaseCamera, type ChaseImages } from './drawChase';
@@ -57,6 +58,15 @@ export function MouseChaseOverlay(): React.ReactElement {
     setScreen('result');
   };
 
+  // PC 키보드: 시작 · 결과 화면에서 Enter · 스페이스 (결과는 닫기, Esc 는 OverlayShell)
+  useKeys(
+    {
+      Enter: () => (screen === 'intro' ? start() : closeOverlay()),
+      Space: () => (screen === 'intro' ? start() : closeOverlay()),
+    },
+    screen !== 'play' && !useUiStore.getState().math,
+  );
+
   if (screen === 'play') return <ChasePlay onEnd={finish} />;
 
   if (screen === 'result' && result) {
@@ -98,6 +108,7 @@ export function MouseChaseOverlay(): React.ReactElement {
         </ul>
         <p className="font-game text-[1.15rem] text-ink">내 최고 기록 {best}칸</p>
         <GameButton tone="gold" big onClick={start}>
+          <KeyHint label="Enter" />
           쫓아내러 가기
         </GameButton>
       </div>
@@ -131,18 +142,16 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     }
   };
 
-  // 키보드 (←: 방향 바꾸기, →: 올라가기)
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft') tap(true);
-      else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') tap(false);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // PC 키보드: 왼쪽 버튼(방향 바꾸기) ← · A, 오른쪽 버튼(올라가기) → · D · ↑ · W.
+  // 누르고 있어 반복되는 키는 무시한다 (한 번에 여러 칸 올라가다 미끄러지지 않게, ui/common/keyboard)
+  useKeys({
+    ArrowLeft: () => tap(true),
+    KeyA: () => tap(true),
+    ArrowRight: () => tap(false),
+    KeyD: () => tap(false),
+    ArrowUp: () => tap(false),
+    KeyW: () => tap(false),
+  });
 
   // 그리기 · 시간 흐름
   useEffect(() => {
@@ -211,9 +220,9 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
         {/* 버튼: 손가락을 대는 순간 반응하게 (onPointerDown) */}
         <div className="flex gap-3">
           {[
-            { turn: true, label: '방향 바꾸기' },
-            { turn: false, label: '올라가기' },
-          ].map(({ turn, label }) => (
+            { turn: true, label: '방향 바꾸기', key: '← A' },
+            { turn: false, label: '올라가기', key: '→ D' },
+          ].map(({ turn, label, key }) => (
             <button
               key={label}
               type="button"
@@ -223,6 +232,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
               }}
               className="btn-game btn-gold font-game min-h-[84px] flex-1 text-[1.6rem] select-none active:translate-y-[3px]"
             >
+              <KeyHint label={key} />
               {label}
             </button>
           ))}
