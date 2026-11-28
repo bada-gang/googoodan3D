@@ -30,6 +30,8 @@ export interface GameButtonProps {
   glow?: boolean;
   className?: string;
   ariaLabel?: string;
+  /** 누를 때 '딸깍' 소리를 내지 않는다 (그 순간 다른 소리가 나는 버튼: 낚시 '멈추기!') */
+  silent?: boolean;
 }
 
 export function GameButton({
@@ -41,6 +43,7 @@ export function GameButton({
   glow,
   className = '',
   ariaLabel,
+  silent = false,
 }: GameButtonProps): React.ReactElement {
   return (
     <button
@@ -49,7 +52,7 @@ export function GameButton({
       disabled={disabled}
       onClick={() => {
         if (disabled) return;
-        audio.play('tap');
+        if (!silent) audio.play('tap');
         onClick?.();
       }}
       className={[

@@ -235,10 +235,11 @@ class AudioEngine {
         break;
       case 'reel':
         // 낚싯대 끝이 확 당겨지는 묵직한 '쿵' (낮은 음이 더 낮게 미끄러진다)
-        this.tone({ freq: 150, start: now, duration: 0.2, gain: 0.95, type: 'sine', glideTo: 55 });
+        // (사용자 요청으로 처음보다 1.5배 크게)
+        this.tone({ freq: 150, start: now, duration: 0.2, gain: 1.45, type: 'sine', glideTo: 55 });
         // 걸렸다! 밝은 두 음 '팅-팅'
-        this.tone({ freq: midiToFreq(84), start: now + 0.05, duration: 0.12, gain: 0.45 });
-        this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 0.4 });
+        this.tone({ freq: midiToFreq(84), start: now + 0.05, duration: 0.12, gain: 0.68 });
+        this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 0.6 });
         break;
       case 'step':
         this.tone({ freq: 140 + Math.random() * 30, start: now, duration: 0.05, gain: 0.18, type: 'sine' });

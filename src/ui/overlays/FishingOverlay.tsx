@@ -128,7 +128,8 @@ function BiteGame(): React.ReactElement {
           />
         </div>
         {/* 누르기는 위의 화면 전체 onPointerDown 이 받는다 (버튼은 어디를 누르면 되는지 보여 주는 표시) */}
-        <GameButton tone="gold" big glow={!stopped} className="min-w-[220px]">
+        {/* 딸깍 소리는 내지 않는다: 멈추는 순간의 '쿵-팅'과 겹친다 */}
+        <GameButton tone="gold" big glow={!stopped} silent className="min-w-[220px]">
           {stopped ? (stopped.hit ? '잡았다!' : '앗!') : '멈추기!'}
         </GameButton>
         </div>
