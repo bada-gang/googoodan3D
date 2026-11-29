@@ -25,10 +25,13 @@ const DUCK: Part[] = [
   { ball: [0.22, 0.44, -0.07], radius: 0.022, color: EYE, segments: 6 },
 ];
 
+/** 오리 크기 배율 (2026-11 사용자 요청: 처음 크기의 50%) */
+const DUCK_SCALE = 0.5;
+
 /** 연못 안 두 자리: x · z (m), 머리 방향(라디안), 크기, 둥실 박자 */
 const SPOTS = [
-  { x: -0.3, z: 0.12, yaw: 0.5, scale: 1, phase: 0 },
-  { x: 0.36, z: -0.18, yaw: 2.4, scale: 0.85, phase: 1.7 },
+  { x: -0.3, z: 0.12, yaw: 0.5, scale: 1 * DUCK_SCALE, phase: 0 },
+  { x: 0.36, z: -0.18, yaw: 2.4, scale: 0.85 * DUCK_SCALE, phase: 1.7 },
 ];
 
 /** 둥실거림 시각 (모든 연못이 같이 쓴다) */
@@ -56,7 +59,7 @@ function ducks(): { geometry: BufferGeometry; material: MeshStandardMaterial } {
     shader.uniforms.uDuckTime = time;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float phase;\nuniform float uDuckTime;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin(uDuckTime * 2.2 + phase) * 0.02;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin(uDuckTime * 2.2 + phase) * 0.012;');
   };
   shared = { geometry, material };
   return shared;
