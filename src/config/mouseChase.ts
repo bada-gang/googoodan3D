@@ -14,7 +14,7 @@ export const MOUSE_CHASE = {
   /** 몇 칸마다 문제를 낼지 (학생이 고른 단 · 문제 묶음에서) */
   questionEvery: 20,
   /** 최고 기록을 넘기면 받는 메달(가방에 들어간다)의 파는 값 (config/catalog SELL_PRICE.medal) */
-  medalPrice: 100,
+  medalPrice: 1000, // 2026-11 사용자 요청: 100 → 1,000원
   /** 시간 막대 (0~100) */
   time: {
     start: 100,
