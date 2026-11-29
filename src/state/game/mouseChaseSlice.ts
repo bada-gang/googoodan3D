@@ -4,6 +4,7 @@
  * 다 못 하고 아침이 되면 그 밤 기회는 끝 (밤 번호가 바뀌면 다시 0부터 센다).
  * 내 최고 기록을 넘기면 랭킹 문서(data/leaderboard)에 넣는다 — 순위 안에 들 때만 실제로 쓴다.
  * 메달(가방, 팔면 1,000원)과 "최고 기록 달성!"은 전체 1등 기록을 새로 세웠을 때만 (사용자 요청) — 랭킹 문서에 넣어 봐야 알 수 있다.
+ * 메달은 하룻밤에 한 번만 (사용자 요청: 일부러 기록을 조금씩 여러 번 넘겨 메달을 모으지 않게). 그 밤에 또 1등 기록을 세우면 "최고 기록 달성!"만.
  * 규칙 숫자는 config/mouseChase.
  * 랭킹 문서는 저장하지 않는 상태(mouseChaseBoard)로 들고 있어 결과 화면이 서버를 또 읽지 않게 한다.
  */
@@ -33,8 +34,10 @@ export interface MouseChaseSlice {
   mouseChaseBoard: Leaderboard | null;
   /** 새 기록을 랭킹 문서에 넣는 중 (끝나면 mouseChaseBoard 가 채워진다) */
   mouseChaseBoardPending: boolean;
-  /** 이번 판에 전체 1등 기록을 새로 세웠는지 (메달). 랭킹에 넣는 중이면 null */
+  /** 이번 판에 전체 1등 기록을 새로 세웠는지. 랭킹에 넣는 중이면 null */
   mouseChaseTopRecord: boolean | null;
+  /** 이번 판에 메달을 받았는지 (1등 기록이어도 이번 밤에 이미 받았으면 false) */
+  mouseChaseMedal: boolean;
   /** 랭킹 문서 읽기 (결과 화면). 이미 있거나 넣는 중이면 다시 읽지 않는다 */
   loadMouseChaseBoard: () => Promise<void>;
   /** 이번 밤에 시작한 판 수 (다른 밤이면 0) */
@@ -52,6 +55,7 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
   mouseChaseBoard: null,
   mouseChaseBoardPending: false,
   mouseChaseTopRecord: false,
+  mouseChaseMedal: false,
 
   loadMouseChaseBoard: async () => {
     if (get().mouseChaseBoard || get().mouseChaseBoardPending) return;
@@ -79,6 +83,7 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
       mouseChase: { ...s.mouseChase, night: nightIndex(), plays },
       mouseChaseBoard: null,
       mouseChaseTopRecord: false,
+      mouseChaseMedal: false,
     }));
     return true;
   },
@@ -101,10 +106,15 @@ export const createMouseChaseSlice: GameSlice<MouseChaseSlice> = (set, get) => (
           best: score,
         })
         .then(({ board, previousTop }) => {
-          // 전체 1등 기록을 새로 세웠으면 메달 (팔면 MOUSE_CHASE.medalPrice 원)
+          // 전체 1등 기록을 새로 세웠으면 메달 (팔면 MOUSE_CHASE.medalPrice 원). 단 하룻밤에 한 번만
           const topRecord = score > previousTop && board.top[0]?.playerId === profile.id;
-          if (topRecord) get().addItem('medal', 1);
-          set({ mouseChaseBoard: board, mouseChaseTopRecord: topRecord });
+          const night = nightIndex();
+          const medal = topRecord && get().mouseChase.medalNight !== night;
+          if (medal) {
+            get().addItem('medal', 1);
+            set((s) => ({ mouseChase: { ...s.mouseChase, medalNight: night } }));
+          }
+          set({ mouseChaseBoard: board, mouseChaseTopRecord: topRecord, mouseChaseMedal: medal });
         })
         .catch((error: unknown) => {
           // 랭킹을 못 보면 1등인지 알 수 없다 — 메달 없음

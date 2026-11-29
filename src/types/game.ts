@@ -289,4 +289,6 @@ export interface MouseChaseRecord {
   night: number | null;
   /** 그 밤에 시작한 판 수 (밤마다 MOUSE_CHASE.playsPerNight 번까지). 예전 저장에는 없다 — 없으면 1 */
   plays?: number;
+  /** 마지막으로 메달을 받은 밤 (메달은 하룻밤에 한 번 — 일부러 기록을 조금씩 여러 번 넘기지 않게). 예전 저장에는 없다 */
+  medalNight?: number | null;
 }

@@ -46,6 +46,8 @@ export function MouseChaseOverlay(): React.ReactElement {
   const pushToast = useUiStore((s) => s.pushToast);
   const best = useGameStore((s) => s.mouseChase.best);
   const topRecord = useGameStore((s) => s.mouseChaseTopRecord);
+  // 메달은 하룻밤에 한 번 (이번 밤에 이미 받았으면 1등 기록이어도 메달 없음)
+  const gotMedal = useGameStore((s) => s.mouseChaseMedal);
   // 전체 1등 기록이 확인되는 순간 팡파레 (전설의 연어를 낚았을 때와 같은 곡)
   useEffect(() => {
     if (topRecord) audio.play('fanfare', 'salmon');
@@ -117,7 +119,9 @@ export function MouseChaseOverlay(): React.ReactElement {
             쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
           </p>
           {topRecord ? (
-            <p className="font-game text-[1.4rem] text-leaf-dark">최고 기록 달성! 메달을 받았어요.</p>
+            <p className="font-game text-center text-[1.4rem] text-leaf-dark">
+              {gotMedal ? '최고 기록 달성! 메달을 받았어요.' : '최고 기록 달성! 메달은 하룻밤에 한 번만 받아요.'}
+            </p>
           ) : (
             <p className="font-game text-[1.4rem] text-ink-soft">내 최고 기록 {best}칸</p>
           )}
