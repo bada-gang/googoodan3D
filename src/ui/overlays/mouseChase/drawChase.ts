@@ -48,6 +48,11 @@ function drawSprite(g: CanvasRenderingContext2D, image: Sprite, x: number, y: nu
   g.restore();
 }
 
+/** 쥐가 깜짝 놀라 있는 시간 (초). 2026-11 사용자 요청: 1.3 → 2/3 */
+const SCARED_SECONDS = 0.87;
+/** 그중 펄쩍 뛰는 시간 (초, 0.6 → 2/3) */
+const SCARED_HOP_SECONDS = 0.4;
+
 /** 화면 확대 (2026-11 사용자 요청: 20% 더 가까이). 건초 · 캐릭터 · 쥐 · 벽 무늬가 함께 커진다 */
 const ZOOM = 1.2;
 
@@ -125,9 +130,9 @@ export function drawChase(
   // 쥐: 몇 칸 앞에서 깡충깡충. 문제를 한 번에 맞히면 깜짝 놀라 펄쩍
   const mouseIndex = game.index + MOUSE_AHEAD;
   const scaredAge = now - game.scaredAt;
-  const scared = game.scaredAt >= 0 && scaredAge < 1.3;
+  const scared = game.scaredAt >= 0 && scaredAge < SCARED_SECONDS;
   const mouseImage = scared ? images.mouseScared : images.mouseRun;
-  const hop = scared ? Math.sin(Math.min(1, scaredAge / 0.6) * Math.PI) * baleH * 1.4 : Math.abs(Math.sin(now * 7)) * baleH * 0.18;
+  const hop = scared ? Math.sin(Math.min(1, scaredAge / SCARED_HOP_SECONDS) * Math.PI) * baleH * 1.4 : Math.abs(Math.sin(now * 7)) * baleH * 0.18;
   const mx = xOf(mouseIndex);
   const my = yOf(mouseIndex) - hop;
   const mouseFacesLeft = game.direction(mouseIndex + 1) === -1;

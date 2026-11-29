@@ -207,7 +207,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     if (counting.current) return;
     const g = game.current;
     const result = g.tap(turn, now());
-    // 오르는 소리: 나무 발소리 (사용자가 들어 보고 정함). 걷는 발소리보다 크게 (audio climb)
+    // 오르는 소리: 마을(풀밭) 발소리 (사용자 요청). 걷는 발소리보다 크게 (audio climb)
     if (result === 'step') audio.play('climb');
     if (result === 'slip') audio.play('wrong');
     if (result === 'quiz') {

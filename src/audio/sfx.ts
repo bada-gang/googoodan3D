@@ -12,7 +12,7 @@ export type BgmTrack = 'village' | 'minigame';
 
 export type SfxName =
   | 'step'
-  /** 쥐를 쫓아라! 건초 더미 오르기: 나무 발소리와 같은 파일을 크게 (배경음악에 묻히지 않게, 사용자 요청) */
+  /** 쥐를 쫓아라! 건초 더미 오르기: 마을(풀밭) 발소리와 같은 파일을 크게 (배경음악에 묻히지 않게, 사용자 요청) */
   | 'climb'
   | 'correct'
   | 'wrong'
@@ -45,7 +45,7 @@ const SFX_FILES: Record<string, string[]> = {
   door: ['door'],
   'step:grass': ['step_grass_0', 'step_grass_1', 'step_grass_2'],
   'step:wood': ['step_wood_0', 'step_wood_1', 'step_wood_2'],
-  climb: ['step_wood_0', 'step_wood_1', 'step_wood_2'],
+  climb: ['step_grass_0', 'step_grass_1', 'step_grass_2'],
   'animal:chicken': ['animal_chicken'],
   'animal:goat': ['animal_goat'],
   'animal:sheep': ['animal_sheep'],
@@ -274,9 +274,10 @@ class AudioEngine {
    * village: 마을 "Apple Cider" — 멈출 때는 일시정지만 해서 다시 틀면 이어서 나온다
    * minigame: 쥐를 쫓아라! "Chase!" (2026-11 사용자가 후보 중 고름) — 판마다 처음부터
    */
-  private static readonly MUSIC: Record<BgmTrack, { file: string; restart: boolean }> = {
-    village: { file: 'bgm_village.mp3', restart: false },
-    minigame: { file: 'bgm_minigame.mp3', restart: true },
+  private static readonly MUSIC: Record<BgmTrack, { file: string; restart: boolean; gain: number }> = {
+    village: { file: 'bgm_village.mp3', restart: false, gain: MUSIC_GAIN },
+    // Chase! 는 곡이 밋밋해 작게 들려서 4dB 크게 (2026-11 사용자 요청, 0.4 × 10^(4/20))
+    minigame: { file: 'bgm_minigame.mp3', restart: true, gain: MUSIC_GAIN * 1.585 },
   };
 
   /** 지금 트랙을 바꾼다. 같은 트랙이면 아무 일도 하지 않는다. */
@@ -293,7 +294,7 @@ class AudioEngine {
     this.unlock();
     if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
     this.bgmPlaying = true;
-    const { file, restart } = AudioEngine.MUSIC[this.track];
+    const { file, restart, gain } = AudioEngine.MUSIC[this.track];
     let element = this.musics.get(this.track);
     if (!element) {
       element = new Audio(`${AUDIO_URL}${file}`);
@@ -309,7 +310,7 @@ class AudioEngine {
     const now = this.ctx.currentTime;
     this.bgmGain.gain.cancelScheduledValues(now);
     this.bgmGain.gain.setValueAtTime(0.0001, now);
-    this.bgmGain.gain.exponentialRampToValueAtTime(MUSIC_GAIN, now + 1);
+    this.bgmGain.gain.exponentialRampToValueAtTime(gain, now + 1);
     void element.play().catch(() => undefined);
   }
 
