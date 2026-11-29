@@ -279,8 +279,8 @@ class AudioEngine {
    */
   private static readonly MUSIC: Record<BgmTrack, { file: string; restart: boolean; gain: number }> = {
     village: { file: 'bgm_village.mp3', restart: false, gain: MUSIC_GAIN },
-    // Chase! 는 곡이 밋밋해 작게 들려서 4dB 크게 (2026-11 사용자 요청, 0.4 × 10^(4/20))
-    minigame: { file: 'bgm_minigame.mp3', restart: true, gain: MUSIC_GAIN * 1.585 },
+    // Chase! 는 곡이 밋밋해 작게 들려서 6dB 크게 (2026-11 사용자 요청 4dB + 2dB, 0.4 × 10^(6/20))
+    minigame: { file: 'bgm_minigame.mp3', restart: true, gain: MUSIC_GAIN * 1.995 },
   };
 
   /**
