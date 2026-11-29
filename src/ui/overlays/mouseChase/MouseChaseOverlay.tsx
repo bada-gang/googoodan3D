@@ -175,8 +175,8 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
   useEffect(() => {
     // 게임 화면이 다 덮는 동안 뒤의 3D 마을은 그리지 않는다 (태블릿이 두 화면을 함께 그리지 않게, uiStore worldPaused)
     useUiStore.getState().setWorldPaused(true);
-    // 미니 게임 배경음 (끝나면 마을 배경음으로 돌아간다)
-    audio.setBgmTrack('minigame');
+    // 미니 게임 배경음: 마을 음악을 1초 동안 줄이고 Chase! 를 1초 동안 키운다 (카운트다운 3.2초 안에 끝난다). 끝나면 마을 배경음으로 돌아간다
+    audio.setBgmTrack('minigame', { out: 1, in: 1 });
     audio.startBgm();
     let n = 3;
     audio.play('countdown');

@@ -101,7 +101,9 @@ class AudioEngine {
   /** 지금 트는 배경음악 */
   private music: HTMLAudioElement | null = null;
   /** 트랙마다 한 번 만든 <audio> (다시 만들지 않는다) */
-  private musics = new Map<BgmTrack, HTMLAudioElement>();
+  private musics = new Map<BgmTrack, { element: HTMLAudioElement; gain: GainNode }>();
+  /** 트랙을 바꾸거나 켜고 끌 때마다 늘린다: 늦게 도착한 예약(페이드 뒤 켜기)이 새 상태를 건드리지 않게 */
+  private bgmSwitch = 0;
 
   /** 사용자 입력 이후에 호출해야 브라우저 정책상 소리가 난다. */
   unlock(): void {
@@ -117,7 +119,8 @@ class AudioEngine {
       this.sfxGain.gain.value = 0.24;
       this.sfxGain.connect(this.ctx.destination);
       this.bgmGain = this.ctx.createGain();
-      this.bgmGain.gain.value = 0.07;
+      // 전체 배경음 (크기는 트랙마다 따로, channel)
+      this.bgmGain.gain.value = 1;
       this.bgmGain.connect(this.ctx.destination);
       this.loadSfx();
       // 탭을 가리면 배경음악을 멈추고, 돌아오면 다시 튼다
@@ -280,13 +283,28 @@ class AudioEngine {
     minigame: { file: 'bgm_minigame.mp3', restart: true, gain: MUSIC_GAIN * 1.585 },
   };
 
-  /** 지금 트랙을 바꾼다. 같은 트랙이면 아무 일도 하지 않는다. */
-  setBgmTrack(track: BgmTrack): void {
+  /**
+   * 지금 트랙을 바꾼다. 같은 트랙이면 아무 일도 하지 않는다.
+   * fade.out 초 동안 앞 곡을 줄인 뒤(0 이면 바로 멈춤), 새 곡을 fade.in 초 동안 키운다 (기본 1초).
+   * 쥐를 쫓아라! 시작: 마을 음악 1초 줄이기 → Chase! 1초 키우기 (사용자 요청 — 3 · 2 · 1 카운트다운 동안)
+   */
+  setBgmTrack(track: BgmTrack, fade: { out?: number; in?: number } = {}): void {
     if (this.track === track) return;
-    const playing = this.bgmPlaying;
-    if (playing) this.stopBgm();
+    const previous = this.track;
     this.track = track;
-    if (playing) this.startBgm();
+    const id = ++this.bgmSwitch;
+    if (!this.bgmPlaying) return;
+    const out = fade.out ?? 0;
+    const fadeIn = fade.in ?? 1;
+    this.fadeOutTrack(previous, out);
+    if (out <= 0) {
+      this.playTrack(track, fadeIn);
+      return;
+    }
+    window.setTimeout(() => {
+      // 그 사이에 또 바뀌었거나 꺼졌으면 켜지 않는다
+      if (id === this.bgmSwitch && this.bgmPlaying) this.playTrack(track, fadeIn);
+    }, out * 1000);
   }
 
   startBgm(): void {
@@ -294,29 +312,70 @@ class AudioEngine {
     this.unlock();
     if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
     this.bgmPlaying = true;
-    const { file, restart, gain } = AudioEngine.MUSIC[this.track];
-    let element = this.musics.get(this.track);
-    if (!element) {
-      element = new Audio(`${AUDIO_URL}${file}`);
-      element.loop = true;
-      element.preload = 'auto';
-      // 아이패드는 <audio> 의 volume 을 무시해서, 크기는 WebAudio 쪽에서 줄인다
-      this.ctx.createMediaElementSource(element).connect(this.bgmGain);
-      this.musics.set(this.track, element);
-    }
-    if (restart) element.currentTime = 0;
-    this.music = element;
-    // 툭 튀어나오지 않게 1초 동안 커진다
-    const now = this.ctx.currentTime;
-    this.bgmGain.gain.cancelScheduledValues(now);
-    this.bgmGain.gain.setValueAtTime(0.0001, now);
-    this.bgmGain.gain.exponentialRampToValueAtTime(gain, now + 1);
-    void element.play().catch(() => undefined);
+    this.bgmSwitch += 1;
+    this.playTrack(this.track, 1);
   }
 
   stopBgm(): void {
     this.bgmPlaying = false;
-    this.music?.pause();
+    this.bgmSwitch += 1;
+    for (const { element } of this.musics.values()) element.pause();
+    this.music = null;
+  }
+
+  /** 트랙의 <audio> 와 크기 조절. 처음 한 번 만들고 다시 쓴다 */
+  private channel(track: BgmTrack): { element: HTMLAudioElement; gain: GainNode } | null {
+    if (!this.ctx || !this.bgmGain) return null;
+    let channel = this.musics.get(track);
+    if (!channel) {
+      const element = new Audio(`${AUDIO_URL}${AudioEngine.MUSIC[track].file}`);
+      element.loop = true;
+      element.preload = 'auto';
+      // 아이패드는 <audio> 의 volume 을 무시해서, 크기는 WebAudio 쪽에서 줄인다 (트랙마다 따로 — 하나는 줄이고 하나는 키울 수 있게)
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      this.ctx.createMediaElementSource(element).connect(gain).connect(this.bgmGain);
+      channel = { element, gain };
+      this.musics.set(track, channel);
+    }
+    return channel;
+  }
+
+  /** 곡을 튼다: 툭 튀어나오지 않게 fadeIn 초 동안 커진다 */
+  private playTrack(track: BgmTrack, fadeIn: number): void {
+    const channel = this.channel(track);
+    if (!channel || !this.ctx) return;
+    const { restart, gain } = AudioEngine.MUSIC[track];
+    if (restart) channel.element.currentTime = 0;
+    this.music = channel.element;
+    const now = this.ctx.currentTime;
+    const level = channel.gain.gain;
+    level.cancelScheduledValues(now);
+    // 고르게 커진다 (지수 곡선은 끝에 가서야 갑자기 커져 페이드로 들리지 않았다)
+    level.setValueAtTime(0, now);
+    level.linearRampToValueAtTime(gain, now + Math.max(0.05, fadeIn));
+    void channel.element.play().catch(() => undefined);
+  }
+
+  /** 곡을 seconds 초 동안 줄이고 멈춘다 (0 이면 바로 멈춤). 멈춘 곳은 그대로라 마을 음악은 다시 틀면 이어서 나온다 */
+  private fadeOutTrack(track: BgmTrack, seconds: number): void {
+    const channel = this.musics.get(track);
+    if (!channel || !this.ctx) return;
+    if (this.music === channel.element) this.music = null;
+    if (seconds <= 0) {
+      channel.element.pause();
+      return;
+    }
+    const now = this.ctx.currentTime;
+    const level = channel.gain.gain;
+    level.cancelScheduledValues(now);
+    // 고르게 줄어든다 (지수 곡선은 처음 0.5초에 거의 다 줄어 2초 페이드로 들리지 않았다)
+    level.setValueAtTime(level.value, now);
+    level.linearRampToValueAtTime(0, now + seconds);
+    // 다 줄어들면 멈춘다 (그 사이에 이 곡을 다시 틀었으면 그대로 둔다)
+    window.setTimeout(() => {
+      if (this.music !== channel.element) channel.element.pause();
+    }, seconds * 1000 + 50);
   }
 }
 
