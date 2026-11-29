@@ -59,6 +59,8 @@ const CLIPS: Clip[] = [
   // 전설의 연어: listener "Win sound effect" / 용왕의 왕관: congusbongus "New thing get!"
   { out: 'fanfare_salmon', from: 'fanfare/win_sound.wav', end: 2.3 },
   { out: 'fanfare_crown', from: 'fanfare/newthingget.ogg', end: 5.05 },
+  // 낚시 '잡았다!' 손맛의 물 '촤악' (OpenGameArt Thimras "Ocean splash", CC0 — 사용자가 후보 중 고름). 끝의 조용한 부분은 자른다
+  { out: 'splash', from: 'splash/cannon_miss.ogg', end: 1.45 },
   // 동물 울음 (위키미디어 공용)
   { out: 'animal_chicken', from: 'chicken_hen_egg.ogg', start: 3.5, end: 5.5 },
   { out: 'animal_sheep', from: 'sheep_bleating.ogg', start: 0.35, end: 1.75 },

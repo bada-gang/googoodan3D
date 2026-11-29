@@ -53,6 +53,8 @@ const SFX_FILES: Record<string, string[]> = {
   // 낚시 대어 팡파레 (variant 는 잡은 것)
   'fanfare:salmon': ['fanfare_salmon'],
   'fanfare:crown': ['fanfare_crown'],
+  // 낚시 손맛(reel) 속 물 '촤악' — reel 은 합성음과 이 파일을 함께 낸다
+  'splash': ['splash'],
 };
 
 /** 파일마다 크기 (음원은 모두 같은 크기로 맞춰 두었다. 발소리 · 울음은 작게) */
@@ -85,6 +87,8 @@ interface ToneOptions {
   type?: OscillatorType;
   gain?: number;
   glideTo?: number;
+  /** 소리가 사라지는 모양: 'exp' 는 처음에 빨리 줄어듦(기본), 'linear' 는 고르게 줄어 더 오래 울림 */
+  fade?: 'exp' | 'linear';
 }
 
 class AudioEngine {
@@ -144,7 +148,7 @@ class AudioEngine {
     else this.stopBgm();
   }
 
-  private tone({ freq, start, duration, type = 'triangle', gain = 1, glideTo }: ToneOptions): void {
+  private tone({ freq, start, duration, type = 'triangle', gain = 1, glideTo, fade = 'exp' }: ToneOptions): void {
     if (!this.ctx || !this.sfxGain) return;
     const osc = this.ctx.createOscillator();
     const env = this.ctx.createGain();
@@ -153,7 +157,8 @@ class AudioEngine {
     if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, start + duration);
     env.gain.setValueAtTime(0.0001, start);
     env.gain.exponentialRampToValueAtTime(gain, start + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    if (fade === 'linear') env.gain.linearRampToValueAtTime(0, start + duration);
+    else env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(env);
     env.connect(this.sfxGain);
     osc.start(start);
@@ -173,6 +178,18 @@ class AudioEngine {
         .then((buffer) => this.buffers.set(name, buffer))
         .catch(() => undefined); // 없으면 합성음으로 대신한다
     }
+  }
+
+  /** 불러온 파일 하나를 delay 초 뒤에 튼다 (합성음과 섞을 때). 아직 못 불러왔으면 아무것도 안 한다 */
+  private playClip(file: string, gain: number, delay = 0): void {
+    const buffer = this.buffers.get(file);
+    if (!this.ctx || !buffer) return;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    const level = this.ctx.createGain();
+    level.gain.value = gain;
+    source.connect(level).connect(this.ctx.destination);
+    source.start(this.ctx.currentTime + delay);
   }
 
   /** 불러온 파일이 있으면 튼다 */
@@ -252,12 +269,15 @@ class AudioEngine {
         }
         break;
       case 'reel':
-        // 낚싯대 끝이 확 당겨지는 묵직한 '쿵' (낮은 음이 더 낮게 미끄러진다)
-        // (사용자 요청으로 처음보다 1.5배 크게)
-        this.tone({ freq: 150, start: now, duration: 0.2, gain: 1.45, type: 'sine', glideTo: 55 });
-        // 걸렸다! 밝은 두 음 '팅-팅'
-        this.tone({ freq: midiToFreq(84), start: now + 0.05, duration: 0.12, gain: 0.68 });
-        this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 0.6 });
+        // 낚싯대 끝이 확 당겨지는 '탁' + 묵직한 '쿵'. 태블릿 작은 스피커는 200Hz 아래를 거의 못 내서
+        // 220 → 90Hz 로 올리고(예전 150 → 55Hz 는 태블릿에서 안 들렸다), 고르게 줄어 0.3초 울린다 (2026-11 사용자: 손맛 소리가 작다)
+        this.tone({ freq: 900, start: now, duration: 0.035, gain: 0.55, type: 'square', glideTo: 300 });
+        this.tone({ freq: 220, start: now, duration: 0.3, gain: 1.45, type: 'sine', glideTo: 90, fade: 'linear' });
+        // 물고기가 물 밖으로 끌려 나오는 물 '촤악' (파일)
+        this.playClip('splash', 0.7, 0.03);
+        // 걸렸다! 밝은 두 음 '팅-팅' (예전보다 2배 크게 = +6dB)
+        this.tone({ freq: midiToFreq(84), start: now + 0.05, duration: 0.12, gain: 1.36 });
+        this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 1.2 });
         break;
       case 'step':
       case 'climb':
