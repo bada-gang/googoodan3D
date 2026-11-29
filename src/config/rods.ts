@@ -30,7 +30,7 @@ export const RODS: RodDef[] = [
   {
     id: 'bamboo',
     name: '튼튼한 대나무 낚싯대',
-    price: 2000,
+    price: 3000,
     ability: '초록 칸이 넓어져요',
     icon: ASSETS.tools.rodBamboo,
     zoneScale: 1.15,
@@ -50,7 +50,7 @@ export const RODS: RodDef[] = [
   {
     id: 'dragon',
     name: '포세이돈의 낚싯대',
-    price: 15000,
+    price: 12000,
     ability: '특별한 것들을 더 잘 낚아요',
     icon: ASSETS.tools.rodDragon,
     zoneScale: 1,

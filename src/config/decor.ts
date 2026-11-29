@@ -140,7 +140,7 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'table_basic', name: '둥근 탁자', category: 'study', shape: 'table', area: 'home', price: 1000, width: 150, height: 100, tint: '#c9955f' },
 
   { id: 'drawer_basic', name: '서랍장', category: 'storage', shape: 'drawer', area: 'home', price: 1300, width: 130, height: 130, tint: '#b8834f' },
-  { id: 'bookshelf_nature', name: '숲 책장', category: 'storage', shape: 'bookshelf', area: 'home', price: 2000, width: 150, height: 210, tint: '#8aa86a' },
+  { id: 'bookshelf_nature', name: '책장', category: 'storage', shape: 'bookshelf', area: 'home', price: 2000, width: 150, height: 210, tint: '#8aa86a' },
   { id: 'toy_box', name: '장난감 상자', category: 'storage', shape: 'toyBox', area: 'home', price: 1100, width: 120, height: 80, tint: '#7fb8e6' },
 
   { id: 'lamp_cozy', name: '포근한 조명', category: 'light', shape: 'lamp', area: 'home', price: 1000, width: 92, height: 190, tint: '#f6d78a' },
@@ -149,10 +149,10 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'plant_nature', name: '큰 화분', category: 'deco', shape: 'plant', area: 'home', price: 500, width: 96, height: 150, tint: '#6fbf6a' },
   { id: 'cushion_cozy', name: '포근한 쿠션', category: 'deco', shape: 'cushion', area: 'home', price: 400, width: 84, height: 70, tint: '#f6c453' },
   { id: 'doll_colorful', name: '토끼 인형', category: 'deco', shape: 'doll', area: 'home', price: 700, width: 76, height: 100, tint: '#f6a8bd' },
-  { id: 'cactus_pot', name: '선인장 화분', category: 'deco', shape: 'cactus', area: 'home', price: 400, width: 70, height: 100, tint: '#7cbf6a' },
+  { id: 'cactus_pot', name: '선인장 화분', category: 'deco', shape: 'cactus', area: 'home', price: 800, width: 70, height: 100, tint: '#7cbf6a' },
   { id: 'big_bear', name: '큰 곰 인형', category: 'deco', shape: 'bear', area: 'home', price: 1000, width: 100, height: 110, tint: '#c99a6a' },
   { id: 'fish_tank', name: '어항', category: 'deco', shape: 'fishTank', area: 'home', price: 1200, width: 110, height: 110, tint: '#8fd3e8' },
-  { id: 'piano', name: '작은 피아노', category: 'deco', shape: 'piano', area: 'home', price: 3000, width: 150, height: 130, tint: '#5a4a6a' },
+  { id: 'piano', name: '피아노', category: 'deco', shape: 'piano', area: 'home', price: 3000, width: 150, height: 130, tint: '#5a4a6a' },
 
   { id: 'frame_nature', name: '숲 액자', category: 'wall', shape: 'frame', area: 'home', price: 500, width: 104, height: 92, tint: '#a3714a' },
   { id: 'clock_colorful', name: '알록달록 시계', category: 'wall', shape: 'clock', area: 'home', price: 600, width: 84, height: 84, tint: '#7fb8e6' },
@@ -162,7 +162,7 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'carpet_colorful', name: '알록달록 카펫', category: 'rug', shape: 'carpet', area: 'home', price: 1000, width: 240, height: 62, tint: '#8fd8c4' },
 
   /* ---- 마당 ---- */
-  // 놀이터: 큰 기구 (정글짐 · 그네는 코드로 만든다). 흔들 목마 · 나무 위 오두막은 2026-11 추가
+  // 놀이터: 큰 기구 (정글짐 · 그네는 코드로 만든다). 흔들 목마 · 나만의 아지트는 2026-11 추가
   { id: 'rocking_horse', name: '흔들 목마', category: 'play', shape: 'rockingHorse', area: 'yard', price: 3000, width: 120, height: 120, tint: '#e8524a' },
   { id: 'sandbox', name: '모래 놀이터', category: 'play', shape: 'sandbox', area: 'yard', price: 5000, width: 210, height: 70, tint: '#e9cf8f' },
   { id: 'seesaw', name: '시소', category: 'play', shape: 'seesaw', area: 'yard', price: 6000, width: 260, height: 90, tint: '#f6d24a' },
@@ -171,21 +171,21 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'jungle_gym', name: '정글짐', category: 'play', shape: 'jungleGym', area: 'yard', price: 10000, width: 200, height: 190, tint: '#e8524a', codeBuilt: true },
   // 2026-11 사용자 요청: 미끄럼틀 · 회전 놀이기구 값을 서로 바꿈 (가게는 싼 것부터 보이게 줄 순서도 바꿈)
   { id: 'slide', name: '미끄럼틀', category: 'play', shape: 'slide', area: 'yard', price: 12000, width: 220, height: 200, tint: '#8fc8ea' },
-  { id: 'treehouse', name: '나무 위 오두막', category: 'play', shape: 'treehouse', area: 'yard', price: 20000, width: 240, height: 300, tint: '#c08a52' },
+  { id: 'treehouse', name: '나만의 아지트', category: 'play', shape: 'treehouse', area: 'yard', price: 16000, width: 240, height: 300, tint: '#c08a52' },
 
-  { id: 'flower_bed', name: '꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 300, width: 110, height: 76, tint: '#f6a8bd' },
+  { id: 'flower_bed', name: '둥근 꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 300, width: 110, height: 76, tint: '#f6a8bd' },
   { id: 'pot_set', name: '물뿌리개 · 화분 세트', category: 'garden', shape: 'potSet', area: 'yard', price: 400, width: 110, height: 70, tint: '#d9825b' },
-  { id: 'flower_bed_long', name: '긴 꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 500, width: 180, height: 60, tint: '#f6a8bd' },
-  { id: 'sunflower_row', name: '해바라기 줄', category: 'garden', shape: 'sunflower', area: 'yard', price: 600, width: 160, height: 170, tint: '#f6c443' },
+  { id: 'flower_bed_long', name: '길쭉한 꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 500, width: 180, height: 60, tint: '#f6a8bd' },
+  { id: 'sunflower_row', name: '대왕 해바라기', category: 'garden', shape: 'sunflower', area: 'yard', price: 800, width: 160, height: 170, tint: '#f6c443' },
   { id: 'birdhouse', name: '새집', category: 'garden', shape: 'birdhouse', area: 'yard', price: 900, width: 70, height: 160, tint: '#f2a65a' },
   { id: 'scarecrow', name: '허수아비', category: 'garden', shape: 'scarecrow', area: 'yard', price: 1200, width: 110, height: 180, tint: '#e3bf68' },
-  { id: 'flower_arch', name: '꽃 넝쿨 아치', category: 'garden', shape: 'arch', area: 'yard', price: 1500, width: 160, height: 200, tint: '#f6a8bd' },
+  { id: 'flower_arch', name: '넝쿨 문', category: 'garden', shape: 'arch', area: 'yard', price: 1500, width: 160, height: 200, tint: '#f6a8bd' },
 
   { id: 'bench_wood', name: '마당 벤치', category: 'yardRest', shape: 'bench', area: 'yard', price: 1200, width: 170, height: 104, tint: '#b57f4a' },
   { id: 'streetlamp', name: '가로등', category: 'yardRest', shape: 'streetlamp', area: 'yard', price: 1500, width: 80, height: 230, tint: '#6a5445' },
   { id: 'mailbox', name: '나무 우체통', category: 'yardRest', shape: 'mailbox', area: 'yard', price: 1000, width: 70, height: 120, tint: '#d65f4f' },
-  { id: 'picnic_mat', name: '피크닉 매트', category: 'yardRest', shape: 'picnic', area: 'yard', price: 1000, width: 200, height: 70, tint: '#e8524a' },
-  { id: 'campfire', name: '캠프파이어', category: 'yardRest', shape: 'campfire', area: 'yard', price: 2000, width: 120, height: 90, tint: '#f2953a' },
+  { id: 'picnic_mat', name: '피크닉 세트', category: 'yardRest', shape: 'picnic', area: 'yard', price: 1000, width: 200, height: 70, tint: '#e8524a' },
+  { id: 'campfire', name: '모닥불', category: 'yardRest', shape: 'campfire', area: 'yard', price: 2000, width: 120, height: 90, tint: '#f2953a' },
   { id: 'tent', name: '텐트', category: 'yardRest', shape: 'tent', area: 'yard', price: 3500, width: 210, height: 160, tint: '#8fd8c4' },
 
   { id: 'fence_wood', name: '나무 울타리', category: 'fence', shape: 'fence', area: 'yard', price: 200, width: 130, height: 92, tint: '#c08a52' },

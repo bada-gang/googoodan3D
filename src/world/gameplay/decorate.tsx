@@ -341,7 +341,7 @@ function PlacedFurniture({ item, wallY }: { item: PlacedItem; wallY: number | un
     >
       <FurnitureBody itemId={item.itemId} castShadow={!size?.walkable} />
       {size?.glow && <NightGlow y={size.glow.y} size={size.glow.size} />}
-      {/* 캠프파이어: 일렁이는 불꽃 그림 판 (props/CampfireFlame) */}
+      {/* 모닥불: 일렁이는 불꽃 그림 판 (props/CampfireFlame) */}
       {size?.flame && <CampfireFlame y={size.flame.y} size={size.flame.size} />}
     </group>
   );

@@ -23,13 +23,13 @@ export interface Furniture3D {
   wall?: boolean;
   /** 밤에 빛나는 등불 자리: 바닥에서 높이(m)와 빛 번짐 크기(m) */
   glow?: { y: number; size: number };
-  /** 일렁이는 불꽃 (캠프파이어): 불꽃 밑동 높이(m)와 크기(m). 그림 판 두 장, world/props/CampfireFlame */
+  /** 일렁이는 불꽃 (모닥불): 불꽃 밑동 높이(m)와 크기(m). 그림 판 두 장, world/props/CampfireFlame */
   flame?: { y: number; size: number };
   /** 위로 걸어 다닐 수 있는 물건 (카펫 · 돌길 · 꽃밭) */
   walkable?: boolean;
   /** 모델 예산 (config/models MODEL_BUDGET). 없으면 medium. 태블릿 프레임을 위해 새 물건은 대부분 small */
   budget?: 'small' | 'medium';
-  /** 가로(x)로만 늘리는 배율. 모델 크기는 그대로 두고 길이만 늘린다 (긴 꽃밭) */
+  /** 가로(x)로만 늘리는 배율. 모델 크기는 그대로 두고 길이만 늘린다 (길쭉한 꽃밭) */
   stretch?: number;
 }
 
@@ -90,7 +90,8 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   rocking_horse: { height: 1.0, radius: 0.55, budget: 'small' },
   treehouse: { height: 3.2, radius: 1.3 },
   pot_set: { height: 0.65, radius: 0.5, budget: 'small' },
-  sunflower_row: { height: 1.7, radius: 0.75, budget: 'small' },
+  // 대왕 해바라기: 1.7m 에서 20% 작게 (사용자 요청)
+  sunflower_row: { height: 1.36, radius: 0.6, budget: 'small' },
   // 아치는 밑으로 걸어서 지나갈 수 있게 부딪히지 않는다 (walkable)
   flower_arch: { height: 2.2, radius: 0.9, walkable: true, budget: 'small' },
   picnic_mat: { width: 1.8, radius: 0.9, walkable: true, budget: 'small' },
