@@ -121,6 +121,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 해 · 그림자 범위 · 환경맵 | `src/world/rendering/lighting.tsx` |
 | 미리 그린 그림자 (건물 · 울타리 · 덤불 · 꾸미기로 놓은 가구 · 밭 나무 · 집 안 창틀/문) | `src/world/rendering/bakedShadows.tsx`, `groundShadow.ts`. 가구는 `DecorateRules.bakeShadows` (집 안 · 마당 켜짐, 집 안 그림자 색은 `homeLayout.ts` 의 `HOME_SHADOW`), 밭 나무는 `farm/FarmPlot.tsx` (흙도 받는다: `PlotBeds.tsx`) |
 | 그림자용 저해상도 사본 | `src/world/rendering/shadowProxies.ts` (만드는 쪽: `scripts/lib/shadowProxy.ts`) |
+| 3D 변환이 놓친 천 체크무늬 다시 칠하기 (피크닉 세트, `config/furniture3d` 의 `checker`) · 옆을 보는 모델 돌리기(`yaw`) | `scripts/lib/checkerPaint.ts` (부르는 곳: `scripts/gen-model.ts` 경량화 단계) |
 | 밤낮 색 · 별 · 밤 불빛 | `src/world/rendering/dayNight.tsx` |
 | 모델 · 질감 불러오기 | `src/world/rendering/assets.tsx` |
 | 같은 모델 여러 개를 한 번에 그리기 (인스턴싱, 움직이지 않는 장식) | `src/world/rendering/InstancedModel.tsx` |

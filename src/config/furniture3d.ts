@@ -28,7 +28,9 @@ export interface Furniture3D {
   /** 위로 걸어 다닐 수 있는 물건 (카펫 · 돌길 · 꽃밭) */
   walkable?: boolean;
   /** 모델 예산 (config/models MODEL_BUDGET). 없으면 medium. 태블릿 프레임을 위해 새 물건은 대부분 small */
-  budget?: 'small' | 'medium';
+  budget?: 'tiny' | 'small' | 'medium';
+  /** 바닥에 깔린 천에 칠할 체크무늬 (models.ts 의 checker, 피크닉 세트) */
+  checker?: { cell: number; maxY: number };
   /** 모델을 y 축으로 돌려 앞(+z, 카메라 쪽)을 맞춘다 (라디안). 옆을 보게 만들어진 모델용 (흔들 목마) */
   yaw?: number;
   /** 가로(x)로만 늘리는 배율. 모델 크기는 그대로 두고 길이만 늘린다 (길쭉한 꽃밭) */
@@ -88,7 +90,7 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   scarecrow: { height: 1.8, radius: 0.5, budget: 'small' },
   mailbox: { height: 1.2, radius: 0.35, budget: 'small' },
   tent: { height: 1.6, radius: 1.2, budget: 'small' },
-  // 2026-11 추가 (마당 8종). 오두막 · 연못은 크게 보여서 medium, 나머지는 small
+  // 2026-11 추가 (마당 8종). 아지트는 크게 보여서 medium (small 로 줄이면 잎이 각졌다), 연못은 small 로 줄여도 그대로라 small
   rocking_horse: { height: 1.0, radius: 0.55, budget: 'small' },
   treehouse: { height: 3.2, radius: 1.3 },
   pot_set: { height: 0.65, radius: 0.5, budget: 'small' },
@@ -96,12 +98,13 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   sunflower_row: { height: 1.36, radius: 0.6, budget: 'small' },
   // 아치는 밑으로 걸어서 지나갈 수 있게 부딪히지 않는다 (walkable)
   flower_arch: { height: 2.2, radius: 0.9, walkable: true, budget: 'small' },
-  picnic_mat: { width: 1.8, radius: 0.9, walkable: true, budget: 'small' },
+  // 매트는 3D 변환에서 체크무늬가 사라져 빨강 · 하양 체크를 다시 칠한다. 납작해서 tiny 로 줄여도 그대로 (비교 사진으로 확인, 사용자 결정)
+  picnic_mat: { width: 1.8, radius: 0.9, walkable: true, budget: 'tiny', checker: { cell: 0.22, maxY: 0.06 } },
   // 불꽃은 모델 위에 그림 판으로 일렁이게, 밤에는 빛 번짐
   // 빛 번짐은 땅에 잘리지 않게 밑이 바닥에 닿는 높이로 (y = size / 2)
   campfire: { height: 0.6, radius: 0.6, glow: { y: 0.8, size: 1.6 }, flame: { y: 0.12, size: 0.75 }, budget: 'small' },
   // 오리는 연못 모델에 붙어 있다 (따로 움직이지 않아 그리기 1번)
-  duck_pond: { width: 2.2, radius: 1.15 },
+  duck_pond: { width: 2.2, radius: 1.15, budget: 'small' },
 };
 
 // catalog 에 가구를 추가하고 여기를 빠뜨리면 바로 알 수 있게 한다

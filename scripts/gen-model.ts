@@ -16,7 +16,7 @@
  * 중간 결과는 art-src/models/ 에 남는다. 원본 그림과 변환 원본이 있으면 그 단계는 건너뛴다.
  *
  * 단계별 도구는 scripts/lib/ 에 있다: hunyuan(3D 변환) · meshTools(법선 · 재질 · 크기 맞추기)
- * · colorAdjust(색 보정) · shadowProxy(그림자 사본) · autorig(캐릭터 뼈대) · codex(그림 생성) · sprite(아이콘).
+ * · colorAdjust(색 보정) · checkerPaint(천 체크무늬) · shadowProxy(그림자 사본) · autorig(캐릭터 뼈대) · codex(그림 생성) · sprite(아이콘).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
@@ -34,6 +34,7 @@ import { adjustColor } from './lib/colorAdjust';
 import { checkServer, convertImageTo3D } from './lib/hunyuan';
 import { matteMaterials, normalize, smoothNormals, triangleCount } from './lib/meshTools';
 import { addShadowProxy } from './lib/shadowProxy';
+import { paintChecker } from './lib/checkerPaint';
 import { processSprite } from './lib/sprite';
 
 const ROOT = process.cwd();
@@ -188,6 +189,11 @@ async function optimize(spec: ModelSpec): Promise<{ before: number; after: numbe
   smoothNormals(document);
   matteMaterials(document);
   if (spec.color) await adjustColor(document, spec.color);
+  if (spec.checker) {
+    const checker = await paintChecker(document, spec.checker);
+    log(spec, 'checker', checker);
+    console.log(`  ${spec.key} 체크무늬: 질감 ${checker.painted.toLocaleString()}칸`);
+  }
   // 뼈대가 있는 캐릭터는 몸이 움직여서 그림자 사본이 따라가지 못한다. 원래 모양으로 그림자를 만든다
   if (!spec.rig) {
     const proxy = addShadowProxy(document);

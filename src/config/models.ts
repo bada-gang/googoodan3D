@@ -131,6 +131,11 @@ export interface ModelSpec {
    */
   color?: { brightness?: number; saturation?: number; warmHue?: number };
   /**
+   * 바닥에 깔린 천(높이 maxY m 아래)에 빨강 · 하양 체크무늬를 칠한다. cell 은 한 칸 크기(m) (scripts/lib/checkerPaint).
+   * 3D 변환이 그림의 체크무늬를 살리지 못했을 때 (피크닉 세트 매트)
+   */
+  checker?: { cell: number; maxY: number };
+  /**
    * 원본 그림으로 이 아이콘을 만든다 (assets.ts 의 thumbnail 키).
    * 상점 · 가방 · 캐릭터 고르기 그림이 실제 3D 모델과 같아 보이게 하려는 것이다.
    */
@@ -213,6 +218,7 @@ export const MODEL_MANIFEST: ModelSpec[] = [
       ...model(furnitureModelKey(item.id), `models/furniture/${item.id}.glb`, size.budget ?? 'medium', size.height ?? 0.1),
       width: size.width,
       yaw: size.yaw,
+      checker: size.checker,
       depth: size.wall ? WALL_ITEM_DEPTH : undefined,
       thumbnail: furnitureTextureKey(item.id),
     };
