@@ -121,6 +121,14 @@ async function ensureConcept(spec: ModelSpec, codexBin: string): Promise<void> {
 /* ------------------------- 1-2. 원본 그림 → 아이콘 ------------------------- */
 
 /**
+ * 아이콘 전용 그림 (art-src/models/<키>.icon.png). 있으면 원본 그림 대신 이것으로 아이콘을 만든다.
+ * 게임에서 코드로 덧붙이는 부분이 있어 3D 원본 그림과 가게 그림이 달라야 할 때 (오리 연못: 3D 는 연못만, 가게 그림은 장난감 오리까지)
+ */
+function iconArtPath(spec: ModelSpec): string {
+  return path.join(MODEL_SOURCE_DIR, `${spec.key}.icon.png`);
+}
+
+/**
  * 원본 그림으로 아이콘을 만든다. 흰 배경을 지우고 여백을 다듬어 256px 로.
  * 아이콘은 이미지 매니페스트(assets.ts)의 thumbnail 이라, 만든 뒤 art-manifest.json 도 갱신한다.
  */
@@ -131,7 +139,8 @@ async function writeThumbnail(spec: ModelSpec): Promise<boolean> {
   const target = path.join(PUBLIC_ASSETS, asset.path);
   if (existsSync(target) && !FORCE && !THUMBNAILS) return false;
   mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, await processSprite(readFileSync(conceptPath(spec)), 256));
+  const source = existsSync(iconArtPath(spec)) ? iconArtPath(spec) : conceptPath(spec);
+  writeFileSync(target, await processSprite(readFileSync(source), 256));
   return true;
 }
 
