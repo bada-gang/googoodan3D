@@ -23,12 +23,14 @@ export interface Furniture3D {
   wall?: boolean;
   /** 밤에 빛나는 등불 자리: 바닥에서 높이(m)와 빛 번짐 크기(m) */
   glow?: { y: number; size: number };
-  /** 일렁이는 불꽃 (모닥불): 불꽃 밑동 높이(m)와 크기(m). 그림 판 두 장, world/props/CampfireFlame */
+  /** 일렁이는 불꽃 (모닥불): 불꽃 밑동 높이(m)와 크기(m). 그림 판 한 장, world/props/CampfireFlame */
   flame?: { y: number; size: number };
   /** 위로 걸어 다닐 수 있는 물건 (카펫 · 돌길 · 꽃밭) */
   walkable?: boolean;
   /** 모델 예산 (config/models MODEL_BUDGET). 없으면 medium. 태블릿 프레임을 위해 새 물건은 대부분 small */
   budget?: 'small' | 'medium';
+  /** 모델을 y 축으로 돌려 앞(+z, 카메라 쪽)을 맞춘다 (라디안). 옆을 보게 만들어진 모델용 (흔들 목마) */
+  yaw?: number;
   /** 가로(x)로만 늘리는 배율. 모델 크기는 그대로 두고 길이만 늘린다 (길쭉한 꽃밭) */
   stretch?: number;
 }
