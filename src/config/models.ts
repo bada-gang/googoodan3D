@@ -212,6 +212,7 @@ export const MODEL_MANIFEST: ModelSpec[] = [
     return {
       ...model(furnitureModelKey(item.id), `models/furniture/${item.id}.glb`, size.budget ?? 'medium', size.height ?? 0.1),
       width: size.width,
+      yaw: size.yaw,
       depth: size.wall ? WALL_ITEM_DEPTH : undefined,
       thumbnail: furnitureTextureKey(item.id),
     };

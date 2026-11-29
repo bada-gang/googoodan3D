@@ -387,9 +387,12 @@ export const MODEL_PROMPTS: Record<string, string> = {
   ),
 
   /* ---- 2026-11 추가: 마당 8종 ---- */
+  // 처음 그림은 몸은 옆을 보고 머리만 앞으로 돌린 모양이었다 (몸 · 머리가 직각) — 몸과 머리가 함께 정면을 보게 (사용자 요청)
   [furnitureModelKey('rocking_horse')]: furniture(
-    'A cute playground spring rocking horse: a chunky cheerful red (#e8524a) toy horse with a yellow mane, a small blue saddle and two round handles, ' +
-      'sitting on ONE thick solid green spring shaped like a short stack of rounded rings, on a round flat base. Simple solid shapes, no thin parts.',
+    'A cute playground spring rocking horse seen from the FRONT: the whole horse faces the viewer straight on, its head and body pointing the same way ' +
+      '(head directly above the chest, body going straight back behind it, NOT turned sideways). A chunky cheerful red (#e8524a) toy horse with a yellow mane, ' +
+      'a small blue saddle and two round handles sticking out on both sides of the head, sitting on ONE thick solid green spring shaped like a short stack of rounded rings, ' +
+      'on a round flat base. Simple solid shapes, no thin parts.',
   ),
   [furnitureModelKey('treehouse')]: item(
     'A cute small treehouse: ONE thick sturdy tree trunk with a big round fluffy green leaf canopy, a small wooden cabin (#c08a52) with a red roof ' +
