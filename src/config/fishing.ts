@@ -39,9 +39,9 @@ const treasure = (def: Omit<FishDef, 'kind'>): FishDef => ({ ...def, kind: 'trea
 
 /*
  * 걸리는 정도(weight)는 합이 100 이라 그대로 % 다 (물고기 90.3, 보물 9.7). 드물수록 값과 막대 난이도를 올린다.
- *  - 낚시는 돈벌이가 되지 않게 값을 낮게 둔다 (사용자 요청). 물고기는 송사리 1원부터 철갑상어 19원까지 1원씩 (2026-11 사용자 요청), 전설의 연어 25원
- *  - 보물은 지도 33 · 진주 55 · 고래수염 66 · 금화 77 · 빗 88 · 왕관 99 (같은 숫자 두 번)
- *  - 한 번 던질 때 평균 약 10.7원 (막대를 놓치는 것까지 치면 그보다 적다)
+ *  - 낚시는 돈벌이가 되지 않게 값을 낮게 둔다 (사용자 요청). 물고기는 송사리 1원부터 철갑상어 19원까지 1원씩 (2026-11 사용자 요청), 전설의 연어 55원
+ *  - 보물 · 전설은 11씩: 오리 장난감 11 · 유리병 22 · 지도 33 · 진주 44 · (전설의 연어 55) · 고래수염 66 · 금화 77 · 머리핀 88 · 왕관 99 (같은 숫자 두 번, 사용자 요청)
+ *  - 한 번 던질 때 평균 약 11.6원 (막대를 놓치는 것까지 치면 그보다 적다)
  * 금붕어는 작지만 드물다 (입질 때 '작은 물고기'로 보여 깜짝 놀라게)
  */
 export const FISH: Record<FishId, FishDef> = {
@@ -65,11 +65,11 @@ export const FISH: Record<FishId, FishDef> = {
   tuna: fish({ id: 'tuna', name: '참치', price: 17, weight: 2.3, size: 'big', speed: 1.3, zone: 0.19, color: '#355c8a' }),
   goldfish: fish({ id: 'goldfish', name: '금붕어', price: 18, weight: 2.1, size: 'small', speed: 1.4, zone: 0.19, color: '#f08a3c' }),
   sturgeon: fish({ id: 'sturgeon', name: '철갑상어', price: 19, weight: 1.8, size: 'big', speed: 1.4, zone: 0.19, color: '#7f8c8e' }),
-  salmon: fish({ id: 'salmon', name: '폭포를 거스르는 전설의 연어', price: 25, weight: 1.3, size: 'legend', speed: 1.4, zone: 0.19, color: '#f2785a' }),
-  rubberDuck: treasure({ id: 'rubberDuck', name: '노란 오리 장난감', price: 1, weight: 3, size: 'thing', speed: 1, zone: 0.26, color: '#f6d24a' }),
-  bottle: treasure({ id: 'bottle', name: '유리병 편지', price: 7, weight: 2, size: 'thing', speed: 1.2, zone: 0.23, color: '#9fd3c7' }),
+  salmon: fish({ id: 'salmon', name: '폭포를 거스르는 전설의 연어', price: 55, weight: 1.3, size: 'legend', speed: 1.4, zone: 0.19, color: '#f2785a' }),
+  rubberDuck: treasure({ id: 'rubberDuck', name: '노란 오리 장난감', price: 11, weight: 3, size: 'thing', speed: 1, zone: 0.26, color: '#f6d24a' }),
+  bottle: treasure({ id: 'bottle', name: '유리병 편지', price: 22, weight: 2, size: 'thing', speed: 1.2, zone: 0.23, color: '#9fd3c7' }),
   treasureMap: treasure({ id: 'treasureMap', name: '보물 지도', price: 33, weight: 1, size: 'thing', speed: 1.3, zone: 0.21, color: '#d9b77a' }),
-  pearl: treasure({ id: 'pearl', name: '대왕 진주 조개', price: 55, weight: 1, size: 'thing', speed: 1.3, zone: 0.19, color: '#f3d9e2' }),
+  pearl: treasure({ id: 'pearl', name: '대왕 진주 조개', price: 44, weight: 1, size: 'thing', speed: 1.3, zone: 0.19, color: '#f3d9e2' }),
   baleen: treasure({ id: 'baleen', name: '흰수염고래의 수염 한 줌', price: 66, weight: 0.7, size: 'legend', speed: 1.3, zone: 0.19, color: '#bfe3f2' }),
   coinPouch: treasure({ id: 'coinPouch', name: '해적왕의 금화 주머니', price: 77, weight: 0.7, size: 'legend', speed: 1.4, zone: 0.19, color: '#c98a4b' }),
   // id 는 저장된 가방 · 도감과 맞아야 해서 옛 이름(mermaidComb, 마법 빗)을 그대로 둔다. 지금은 머리핀이다
@@ -151,7 +151,7 @@ export const FISHING = {
   castsPerDay: 20,
   /**
    * 만물상 잡화의 낚시 티켓: 하루에 한 번 살 수 있고, 그날 던질 횟수를 늘린다.
-   * 값은 낚시로 버는 돈(10번에 평균 약 107원)과 비슷하게 — 낚시가 돈벌이가 되지 않게 (2026-11 사용자 요청: 300 → 100원)
+   * 값은 낚시로 버는 돈(10번에 평균 약 116원)과 비슷하게 — 낚시가 돈벌이가 되지 않게 (2026-11 사용자 요청: 300 → 100원)
    */
   ticket: { price: 100, casts: 10 },
   /** 찌를 던지는 동작 (초) */
