@@ -67,7 +67,7 @@ export function drawChase(
   images: ChaseImages,
   now: number,
   dt: number,
-  /** 가장자리 어둡게 · 달빛을 이 캔버스에 매 프레임 그릴지. ?chasefast 면 따로 한 번만 그린 덮개(drawChaseShade)를 쓴다 */
+  /** 가장자리 어둡게 · 달빛을 이 캔버스에 매 프레임 그릴지. 게임 화면은 위에 겹친 덮개에 한 번만 그리므로 false */
   shadeInCanvas = true,
 ): void {
   // 칸 크기: 화면 너비에 맞춘다 (한 줄에 6.5칸 ÷ ZOOM 쯤). 건초 그림은 원래 비율로 그리고 (납작하게 누르지 않는다),
@@ -176,7 +176,7 @@ export function drawChase(
   if (shadeInCanvas) drawChaseShade(g, w, h);
 }
 
-/** 가장자리 어둡게 + 달빛. 게임 캔버스에 매 프레임, 또는 (?chasefast) 위에 겹친 덮개 캔버스에 크기가 바뀔 때만 한 번 */
+/** 가장자리 어둡게 + 달빛. 게임 화면은 위에 겹친 덮개 캔버스에 크기가 바뀔 때만 한 번 그린다 */
 export function drawChaseShade(g: CanvasRenderingContext2D, w: number, h: number): void {
   const light = lighting(g, w, h);
   g.fillStyle = light.edge;

@@ -1,7 +1,8 @@
 /**
  * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 준비(로딩) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
  * 준비: 그림 풀기 · 캐릭터 뛰는 옆모습 찍기를 게임 전에 끝낸다 (chaseAssets — 게임 중 렉 줄이기).
- * 성능 비교: 주소에 ?chasefast (빠른 그리기), ?fps (게임 화면 오른쪽 위에 fps).
+ * 느린 태블릿을 생각해: 게임 캔버스는 화면 배율 1배, 가장자리 어둡게 · 달빛은 위에 겹친 캔버스에 크기가 바뀔 때만 한 번 (2026-11 사용자 결정).
+ * 성능 확인: 주소에 ?fps (게임 화면 오른쪽 위에 fps).
  * 마굿간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
  * 규칙은 chaseGame.ts, 그리기는 drawChase.ts, 숫자는 config/mouseChase, 저장은 state/game/mouseChaseSlice.
  */
@@ -17,7 +18,6 @@ import { iconUrl } from '../../common/icons';
 import { GameButton, Icon, OverlayShell } from '../../common/ui';
 import { askMath, awardCorrect } from '../../mathFlow';
 import { KeyHint, useKeys } from '../../common/keyboard';
-import { TEST_FLAGS } from '@/world/debug/testFlags';
 import { ChaseGame } from './chaseGame';
 import { chaseImage, chaseSprites, preloadChase, prepareChase } from './chaseAssets';
 import { ChaseRanking } from './ChaseRanking';
@@ -273,11 +273,10 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     const camera: ChaseCamera = { index: 0, column: (first[0] + first[4]) / 2 };
     // 개발 중에만: 콘솔에서 게임 상태를 볼 수 있게 (시험용)
     if (import.meta.env.DEV) (window as unknown as { __googooChase?: ChaseGame }).__googooChase = game.current;
-    // 태블릿을 생각해 화면 배율은 1.5배까지만. ?chasefast 면 1배 (칠할 픽셀이 절반 이하)
-    const fast = TEST_FLAGS.chaseFast;
-    const dpr = fast ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    // 화면 배율 1배 (느린 태블릿에서 매 프레임 칠할 픽셀을 줄인다 — 1.5배보다 절반 이하)
+    const dpr = 1;
     const shadeCanvas = shade.current;
-    const shadeG = fast && shadeCanvas ? shadeCanvas.getContext('2d') : null;
+    const shadeG = shadeCanvas ? shadeCanvas.getContext('2d') : null;
     let fpsFrames = 0;
     let fpsSince = now();
     let last = now();
@@ -293,7 +292,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
         el.width = Math.round(w * dpr);
         el.height = Math.round(h * dpr);
-        // ?chasefast: 가장자리 어둡게 · 달빛은 위에 겹친 캔버스에 크기가 바뀔 때만 한 번 그린다
+        // 가장자리 어둡게 · 달빛은 위에 겹친 캔버스에 크기가 바뀔 때만 한 번 그린다 (매 프레임 화면 전체를 칠하지 않게)
         if (shadeG && shadeCanvas) {
           shadeCanvas.width = el.width;
           shadeCanvas.height = el.height;
@@ -311,7 +310,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       if (SHOW_FPS && fpsText.current) {
         fpsFrames += 1;
         if (t - fpsSince >= 1) {
-          fpsText.current.textContent = `쥐 쫓기 ${Math.round(fpsFrames / (t - fpsSince))} fps${fast ? ' · 빠른 그리기' : ''}`;
+          fpsText.current.textContent = `쥐 쫓기 ${Math.round(fpsFrames / (t - fpsSince))} fps`;
           fpsFrames = 0;
           fpsSince = t;
         }
@@ -332,8 +331,8 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       <div className="relative flex h-full max-h-[760px] w-[min(520px,94vw)] flex-col gap-3">
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border-4 border-[var(--color-ink)]">
           <canvas ref={canvas} className="block h-full w-full" />
-          {/* ?chasefast: 가장자리 어둡게 · 달빛 덮개 (한 번만 그림) */}
-          {TEST_FLAGS.chaseFast && <canvas ref={shade} className="pointer-events-none absolute inset-0 h-full w-full" />}
+          {/* 가장자리 어둡게 · 달빛 덮개 (크기가 바뀔 때만 그림) */}
+          <canvas ref={shade} className="pointer-events-none absolute inset-0 h-full w-full" />
           {SHOW_FPS && (
             <span ref={fpsText} className="absolute top-10 right-5 rounded bg-black/60 px-2 font-mono text-[0.9rem] text-white">
               … fps
