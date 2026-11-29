@@ -65,18 +65,21 @@ export function SpeechBubble({
   /** 위아래로 떠다니는 폭 (m) */
   bob?: number;
 }): React.ReactElement | null {
-  // 글꼴을 불러온 뒤에 그린다 (먼저 그리면 기본 글꼴로 나온다)
-  const [fontReady, setFontReady] = useState(false);
+  // 글꼴을 불러온 뒤에 그린다 (먼저 그리면 기본 글꼴로 나온다).
+  // 한글 웹 글꼴은 글자 묶음별로 나뉘어 있어서, 쓸 글자(text)를 같이 넘겨야 그 글자가 든 묶음까지 받는다
+  // (글자 없이 부르면 다른 화면에서 그 글자를 이미 썼을 때만 Jua 로 나왔다 — 가끔 기본 글꼴이던 까닭)
+  const [readyText, setReadyText] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     document.fonts
-      .load('64px Jua')
+      .load('64px Jua', text)
       .catch(() => undefined)
-      .finally(() => alive && setFontReady(true));
+      .finally(() => alive && setReadyText(text));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [text]);
+  const fontReady = readyText === text;
   const texture = useMemo(() => {
     if (!fontReady) return null;
     const t = new CanvasTexture(drawBubble(text));
