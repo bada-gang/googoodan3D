@@ -180,16 +180,17 @@ class AudioEngine {
     }
   }
 
-  /** 불러온 파일 하나를 delay 초 뒤에 튼다 (합성음과 섞을 때). 아직 못 불러왔으면 아무것도 안 한다 */
-  private playClip(file: string, gain: number, delay = 0): void {
+  /** 불러온 파일 하나를 delay 초 뒤에 튼다 (합성음과 섞을 때). 아직 못 불러왔으면 false */
+  private playClip(file: string, gain: number, delay = 0): boolean {
     const buffer = this.buffers.get(file);
-    if (!this.ctx || !buffer) return;
+    if (!this.ctx || !buffer) return false;
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     const level = this.ctx.createGain();
     level.gain.value = gain;
     source.connect(level).connect(this.ctx.destination);
     source.start(this.ctx.currentTime + delay);
+    return true;
   }
 
   /** 불러온 파일이 있으면 튼다 */
@@ -269,15 +270,11 @@ class AudioEngine {
         }
         break;
       case 'reel':
-        // 낚싯대 끝이 확 당겨지는 '탁' + 묵직한 '쿵'. 태블릿 작은 스피커는 200Hz 아래를 거의 못 내서
-        // 220 → 90Hz 로 올리고(예전 150 → 55Hz 는 태블릿에서 안 들렸다), 고르게 줄어 0.3초 울린다 (2026-11 사용자: 손맛 소리가 작다)
-        this.tone({ freq: 900, start: now, duration: 0.035, gain: 0.55, type: 'square', glideTo: 300 });
-        this.tone({ freq: 220, start: now, duration: 0.3, gain: 1.45, type: 'sine', glideTo: 90, fade: 'linear' });
-        // 물고기가 물 밖으로 끌려 나오는 물 '촤악' (파일)
-        this.playClip('splash', 0.7, 0.03);
-        // 걸렸다! 밝은 두 음 '팅-팅' (예전보다 2배 크게 = +6dB)
-        this.tone({ freq: midiToFreq(84), start: now + 0.05, duration: 0.12, gain: 1.36 });
-        this.tone({ freq: midiToFreq(91), start: now + 0.12, duration: 0.2, gain: 1.2 });
+        // 물고기가 물 밖으로 끌려 나오는 물 '촤악' (파일) 하나만 (2026-11 사용자: '탁' · '쿵' · '팅-팅'은 빼고 이것만 들어 보기).
+        // 아직 파일을 못 불러왔을 때만 예전 '쿵'으로 대신한다 (220 → 90Hz: 태블릿 작은 스피커는 200Hz 아래를 거의 못 낸다)
+        if (!this.playClip('splash', 0.7)) {
+          this.tone({ freq: 220, start: now, duration: 0.3, gain: 1.45, type: 'sine', glideTo: 90, fade: 'linear' });
+        }
         break;
       case 'step':
       case 'climb':
