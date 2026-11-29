@@ -16,7 +16,7 @@ import { characterOf } from '@/types/game';
 import { audio } from '@/audio/sfx';
 import { iconUrl } from '../../common/icons';
 import { GameButton, Icon, OverlayShell } from '../../common/ui';
-import { askMath, awardCorrect } from '../../mathFlow';
+import { askMath } from '../../mathFlow';
 import { KeyHint, useKeys } from '../../common/keyboard';
 import { ChaseGame } from './chaseGame';
 import { chaseImage, chaseSprites, preloadChase, prepareChase } from './chaseAssets';
@@ -237,7 +237,7 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       void askMath('MINIGAME', '쥐가 멈췄어요! 한 번에 맞히면 쥐가 깜짝 놀라요').then((outcome) => {
         const perfect = outcome.correct && outcome.wrongAttempts === 0;
         g.answer(perfect, now());
-        if (outcome.correct) awardCorrect('MINIGAME', outcome);
+        // 경험치는 주지 않는다 (2026-11 사용자 요청 — 미니 게임 보상은 기록 경쟁뿐). 학습 기록은 문제 풀이 쪽(askMath)에서 그대로 남는다
       });
     }
   };
