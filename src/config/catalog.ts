@@ -43,7 +43,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 20,
     fruitId: 'apple',
     fruitName: '사과',
-    fruitPrice: 13,
+    fruitPrice: 17,
     yield: 4,
     unlockLevel: 1,
     growthPerStage: 1,
@@ -56,7 +56,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 40,
     fruitId: 'orange',
     fruitName: '오렌지',
-    fruitPrice: 19,
+    fruitPrice: 25,
     yield: 4,
     unlockLevel: 2,
     growthPerStage: 1,
@@ -70,8 +70,8 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     fruitId: 'peach',
     fruitName: '복숭아',
     // 열매 값은 "문제당 벌이"가 레벨 따라 고르게 오르도록 잡았다 (2026-11 성장 횟수를 모두 1로 바꾼 뒤로는 값만으로 차이가 난다)
-    // 2026-11 사용자 요청: 열매 · 가축 생산물 판매값을 모두 20% 올림 (반올림). 낚시 값은 그대로
-    fruitPrice: 23,
+    // 2026-11 사용자 요청: 열매 · 가축 생산물 판매값을 모두 20% 올림 (반올림), 그 뒤 다시 30% 올림 (반올림). 낚시 값은 그대로
+    fruitPrice: 30,
     yield: 4,
     unlockLevel: 3,
     growthPerStage: 1,
@@ -84,7 +84,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 80,
     fruitId: 'cherry',
     fruitName: '체리',
-    fruitPrice: 26,
+    fruitPrice: 34,
     yield: 4,
     unlockLevel: 4,
     growthPerStage: 1,
@@ -97,7 +97,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 100,
     fruitId: 'grape',
     fruitName: '포도',
-    fruitPrice: 35,
+    fruitPrice: 46,
     yield: 4,
     unlockLevel: 5,
     growthPerStage: 1,
@@ -110,7 +110,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 150,
     fruitId: 'persimmon',
     fruitName: '감',
-    fruitPrice: 40,
+    fruitPrice: 52,
     yield: 4,
     unlockLevel: 6,
     growthPerStage: 1,
@@ -123,7 +123,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 180,
     fruitId: 'banana',
     fruitName: '바나나',
-    fruitPrice: 44,
+    fruitPrice: 57,
     yield: 4,
     unlockLevel: 7,
     growthPerStage: 1,
@@ -136,7 +136,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 210,
     fruitId: 'blueberry',
     fruitName: '블루베리',
-    fruitPrice: 50,
+    fruitPrice: 65,
     yield: 4,
     unlockLevel: 8,
     growthPerStage: 1,
@@ -150,7 +150,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 240,
     fruitId: 'tangerine',
     fruitName: '귤',
-    fruitPrice: 56,
+    fruitPrice: 73,
     yield: 4,
     unlockLevel: 9,
     growthPerStage: 1,
@@ -163,7 +163,7 @@ export const TREE_SPECIES: Record<TreeSpeciesId, TreeSpecies> = {
     seedPrice: 280,
     fruitId: 'kiwi',
     fruitName: '키위',
-    fruitPrice: 62,
+    fruitPrice: 81,
     yield: 4,
     unlockLevel: 10,
     growthPerStage: 1,
@@ -213,7 +213,8 @@ export interface AnimalSpecies {
  * 값은 그 뒤 다시 올렸고, 지금 문제당 벌이는 아래와 같다 (나무는 심기부터 10번 수확까지 24문제 기준).
  *
  *   문제당 벌이 = (생산물값 × 3 − 먹이값 2원 × 돌봄횟수) / (돌봄횟수 + 1)   (한 번에 맞히면 3개)
- *   닭 44 (Lv2 오렌지 25) · 염소 59 (Lv4 체리 35) · 양 77 (Lv6 감 51) · 젖소 107 (Lv8 블루베리 65). 낚시는 약 9 (2026-11 사용자: 농사 · 가축이 낚시보다 확실히 매력 있게)
+ *   닭 70 (Lv2 오렌지 약 50) · 염소 92 (Lv4 체리 약 68) · 양 121 (Lv6 감 약 104) · 젖소 167 (Lv8 블루베리 약 130) · 꿀벌 209 (Lv10 키위 약 162).
+ *   낚시는 약 9 (2026-11 사용자: 농사 · 가축이 낚시보다 확실히 매력 있게). 2026-11 생산물 · 열매 값 30% 인상 뒤 숫자
  */
 export const ANIMAL_SPECIES: Record<AnimalSpeciesId, AnimalSpecies> = {
   chicken: {
@@ -222,7 +223,7 @@ export const ANIMAL_SPECIES: Record<AnimalSpeciesId, AnimalSpecies> = {
     price: 500,
     produceId: 'egg',
     produceName: '달걀',
-    producePrice: 36,
+    producePrice: 47,
     careGoal: 1,
     unlockLevel: 2,
     maxCount: 2,
@@ -233,7 +234,7 @@ export const ANIMAL_SPECIES: Record<AnimalSpeciesId, AnimalSpecies> = {
     price: 820,
     produceId: 'goatMilk',
     produceName: '치즈',
-    producePrice: 48,
+    producePrice: 62,
     careGoal: 1,
     unlockLevel: 4,
     maxCount: 2,
@@ -244,7 +245,7 @@ export const ANIMAL_SPECIES: Record<AnimalSpeciesId, AnimalSpecies> = {
     price: 1150,
     produceId: 'wool',
     produceName: '양털',
-    producePrice: 62,
+    producePrice: 81,
     careGoal: 1,
     unlockLevel: 6,
     maxCount: 2,
@@ -255,19 +256,19 @@ export const ANIMAL_SPECIES: Record<AnimalSpeciesId, AnimalSpecies> = {
     price: 1900,
     produceId: 'milk',
     produceName: '우유',
-    producePrice: 86,
+    producePrice: 112,
     careGoal: 1,
     unlockLevel: 8,
     maxCount: 2,
   },
-  // 꿀벌: 양봉장 자리에 통으로 놓는다 (우리 안을 걷지 않는다). 사는 단위는 통 하나. 벌꿀 90원(3개 270원)은 사용자가 정함, 2026-11 농작물 · 가축 판매값을 모두 20% 올려 108원
+  // 꿀벌: 양봉장 자리에 통으로 놓는다 (우리 안을 걷지 않는다). 사는 단위는 통 하나. 벌꿀 90원(3개 270원)은 사용자가 정함, 2026-11 농작물 · 가축 판매값을 모두 20% 올려 108원, 다시 30% 올려 140원
   bee: {
     id: 'bee',
     name: '꿀벌',
     price: 2300,
     produceId: 'honey',
     produceName: '벌꿀',
-    producePrice: 108,
+    producePrice: 140,
     careGoal: 1,
     unlockLevel: 10,
     // 양봉 통은 우리 왼쪽 울타리 앞에 세로로 3개까지 (yard/apiary 의 HIVE_SLOTS)
