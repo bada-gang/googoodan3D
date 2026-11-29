@@ -157,9 +157,10 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'sandbox', name: '모래 놀이터', category: 'play', shape: 'sandbox', area: 'yard', price: 5000, width: 210, height: 70, tint: '#e9cf8f' },
   { id: 'seesaw', name: '시소', category: 'play', shape: 'seesaw', area: 'yard', price: 6000, width: 260, height: 90, tint: '#f6d24a' },
   { id: 'swing', name: '그네', category: 'play', shape: 'swing', area: 'yard', price: 8000, width: 230, height: 220, tint: '#7fb8e6', codeBuilt: true },
-  { id: 'slide', name: '미끄럼틀', category: 'play', shape: 'slide', area: 'yard', price: 9000, width: 220, height: 200, tint: '#8fc8ea' },
+  { id: 'merry_go_round', name: '회전 놀이기구', category: 'play', shape: 'merryGoRound', area: 'yard', price: 9000, width: 230, height: 130, tint: '#8fd8c4' },
   { id: 'jungle_gym', name: '정글짐', category: 'play', shape: 'jungleGym', area: 'yard', price: 10000, width: 200, height: 190, tint: '#e8524a', codeBuilt: true },
-  { id: 'merry_go_round', name: '회전 놀이기구', category: 'play', shape: 'merryGoRound', area: 'yard', price: 12000, width: 230, height: 130, tint: '#8fd8c4' },
+  // 2026-11 사용자 요청: 미끄럼틀 · 회전 놀이기구 값을 서로 바꿈 (가게는 싼 것부터 보이게 줄 순서도 바꿈)
+  { id: 'slide', name: '미끄럼틀', category: 'play', shape: 'slide', area: 'yard', price: 12000, width: 220, height: 200, tint: '#8fc8ea' },
 
   { id: 'flower_bed', name: '꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 300, width: 110, height: 76, tint: '#f6a8bd' },
   { id: 'flower_bed_long', name: '긴 꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 500, width: 180, height: 60, tint: '#f6a8bd' },
