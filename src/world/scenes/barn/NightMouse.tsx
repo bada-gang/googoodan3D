@@ -2,6 +2,7 @@
  * 밤에 마굿간에 들어온 쥐. 다가가 누르면 미니 게임 '쥐를 쫓아라!'가 열린다 (ui/overlays/mouseChase).
  * 밤이고 이번 밤 기회(3번)가 남았을 때만 보인다 (state/game/mouseChaseSlice 의 canChaseMouse).
  * 쥐 그림 한 장을 카메라 쪽으로 기울인 판에 입혀 깡충거린다 (그리기 1번). 위에 "찍찍.." 말풍선 (그리기 1번).
+ * 발밑에 작은 동그란 그림자 (player/BlobShadow, 그리기 1번 — 사용자 요청).
  */
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -13,12 +14,15 @@ import { ArtTexture } from '../../rendering/assets';
 import { useInteractable } from '../../systems/interaction';
 import { useMouseChaseAvailable } from '../../gameplay/useMouseChaseAvailable';
 import { SpeechBubble } from '../../props/SpeechBubble';
+import { BlobShadow } from '../../player/BlobShadow';
 import { BACK_Z } from './barnLayout';
 
 /** 쥐 자리: 뒷벽 짚더미 옆 빈 바닥 */
 const SPOT = { x: 1.0, z: BACK_Z + 1.4 };
 /** 판 크기 (m) */
 const SIZE = 0.6;
+/** 발밑 그림자 지름 (m) — 쥐 몸통 크기쯤 */
+const SHADOW_SIZE = 0.42;
 /** 고정 카메라(BARN_VIEW)를 바라보게 뒤로 젖히는 각도 */
 const FACE_CAMERA = -0.69;
 
@@ -46,6 +50,8 @@ export function NightMouse(): React.ReactElement | null {
   if (!available) return null;
   return (
     <group position={[SPOT.x, 0, SPOT.z]}>
+      {/* 발밑 그림자 (깡충거려도 바닥에 그대로) */}
+      <BlobShadow size={SHADOW_SIZE} />
       <group ref={body}>
         <mesh position-y={SIZE / 2} rotation-x={FACE_CAMERA}>
           <planeGeometry args={[SIZE, SIZE]} />

@@ -3,6 +3,7 @@
  * 실내에는 실시간으로 그림자를 드리우는 것이 캐릭터뿐이라, 이걸로 바꾸면 해의 그림자 그리기를 통째로 끌 수 있다
  * (rendering/lighting 의 Sun: 실내에서는 castShadow 끔 — 그림자 지도 그리기와 바닥의 그림자 계산이 없어진다).
  * 가구 · 마굿간 물건 그림자는 바닥에 미리 구운 그대로다 (rendering/bakedShadows).
+ * 마굿간 밤 쥐(scenes/barn/NightMouse)도 작게 쓴다 (size).
  */
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
@@ -31,11 +32,11 @@ function blobTexture(): CanvasTexture {
   return texture;
 }
 
-export function BlobShadow(): React.ReactElement {
+export function BlobShadow({ size = SIZE }: { size?: number } = {}): React.ReactElement {
   return (
     // 바닥에서 아주 살짝 띄운다 (바닥과 겹쳐 깜박이지 않게)
     <mesh rotation-x={-Math.PI / 2} position-y={0.015} renderOrder={1}>
-      <planeGeometry args={[SIZE, SIZE]} />
+      <planeGeometry args={[size, size]} />
       <meshBasicMaterial map={blobTexture()} color="#2a1a10" transparent opacity={OPACITY} depthWrite={false} toneMapped={false} />
     </mesh>
   );
