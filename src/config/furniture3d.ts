@@ -28,7 +28,11 @@ export interface Furniture3D {
   /** 위로 걸어 다닐 수 있는 물건 (카펫 · 돌길 · 꽃밭) */
   walkable?: boolean;
   /** 모델 예산 (config/models MODEL_BUDGET). 없으면 medium. 태블릿 프레임을 위해 새 물건은 대부분 small */
-  budget?: 'tiny' | 'small' | 'medium';
+  budget?: 'tiny' | 'small' | 'medium' | 'large';
+  /** 물 위에 띄우는 장난감 오리 (오리 연못): 물 높이(m). world/props/PondDucks */
+  ducks?: { y: number };
+  /** 3D 변환 설정 바꾸기 (models.ts 의 convert, 나만의 아지트) */
+  convert?: { seed?: number; steps?: number; textureSize?: number };
   /** 바닥에 깔린 천에 칠할 체크무늬 (models.ts 의 checker, 피크닉 세트) */
   checker?: { cell: number; maxY: number };
   /** 모델을 y 축으로 돌려 앞(+z, 카메라 쪽)을 맞춘다 (라디안). 옆을 보게 만들어진 모델용 (흔들 목마) */
@@ -90,9 +94,11 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   scarecrow: { height: 1.8, radius: 0.5, budget: 'small' },
   mailbox: { height: 1.2, radius: 0.35, budget: 'small' },
   tent: { height: 1.6, radius: 1.2, budget: 'small' },
-  // 2026-11 추가 (마당 8종). 아지트는 크게 보여서 medium (small 로 줄이면 잎이 각졌다), 연못은 small 로 줄여도 그대로라 small
+  // 2026-11 추가 (마당 8종). 아지트는 medium (small 로 줄이면 잎이 각졌다), 연못은 small 로 줄여도 그대로라 small
   rocking_horse: { height: 1.0, radius: 0.55, budget: 'small' },
-  treehouse: { height: 3.2, radius: 1.3 },
+  // 3D 변환이 구운 색에 얼룩(지붕의 초록 점, 잎 사이 주황 줄)이 있어 여기저기 깨져 보였다 (사용자 요청) — 변환 설정을 바꿔 다시.
+  // large 로 다시 변환해 봤지만 얼룩이 오히려 심해졌고, 색을 대표 색으로 맞추는 정리는 창문 파랑까지 지워서 그만뒀다
+  treehouse: { height: 3.2, radius: 1.3, convert: { seed: 2025, steps: 30, textureSize: 2048 } },
   pot_set: { height: 0.65, radius: 0.5, budget: 'small' },
   // 대왕 해바라기: 1.7m 에서 20% 작게 (사용자 요청)
   sunflower_row: { height: 1.36, radius: 0.6, budget: 'small' },
@@ -103,8 +109,8 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   // 불꽃은 모델 위에 그림 판으로 일렁이게, 밤에는 빛 번짐
   // 빛 번짐은 땅에 잘리지 않게 밑이 바닥에 닿는 높이로 (y = size / 2)
   campfire: { height: 0.6, radius: 0.6, glow: { y: 0.8, size: 1.6 }, flame: { y: 0.12, size: 0.75 }, budget: 'small' },
-  // 오리는 연못 모델에 붙어 있다 (따로 움직이지 않아 그리기 1번)
-  duck_pond: { width: 2.2, radius: 1.15, budget: 'small' },
+  // 오리는 코드로 만든 장난감 오리를 물 위(0.1m)에 띄운다 (연못 모델 + 오리 = 그리기 2번)
+  duck_pond: { width: 2.2, radius: 1.15, budget: 'small', ducks: { y: 0.1 } },
 };
 
 // catalog 에 가구를 추가하고 여기를 빠뜨리면 바로 알 수 있게 한다

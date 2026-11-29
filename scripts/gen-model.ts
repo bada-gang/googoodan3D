@@ -145,7 +145,7 @@ function updateArtManifest(): void {
 /** 변환 서버로 원본 그림을 3D 로 바꿔 변환 원본(art-src/models/*.raw.glb)으로 남긴다 (lib/hunyuan) */
 async function convertTo3D(spec: ModelSpec): Promise<void> {
   const started = Date.now();
-  const glb = await convertImageTo3D(SERVER, readFileSync(conceptPath(spec)), MODEL_BUDGET[spec.budget].triangles);
+  const glb = await convertImageTo3D(SERVER, readFileSync(conceptPath(spec)), MODEL_BUDGET[spec.budget].triangles, spec.convert);
   writeFileSync(rawPath(spec), glb);
   log(spec, 'convert', { seconds: Math.round((Date.now() - started) / 1000), bytes: glb.length });
 }

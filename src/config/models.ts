@@ -136,6 +136,11 @@ export interface ModelSpec {
    */
   checker?: { cell: number; maxY: number };
   /**
+   * 3D 변환 설정 바꾸기 (scripts/lib/hunyuan). 같은 그림도 시작값(seed)이 다르면 결과가 다르다.
+   * 기본: seed 1234 · 다듬기 20번 · 색 그림 1024. 변환 결과에 얼룩 · 깨짐이 많을 때 (나만의 아지트)
+   */
+  convert?: { seed?: number; steps?: number; textureSize?: number };
+  /**
    * 원본 그림으로 이 아이콘을 만든다 (assets.ts 의 thumbnail 키).
    * 상점 · 가방 · 캐릭터 고르기 그림이 실제 3D 모델과 같아 보이게 하려는 것이다.
    */
@@ -219,6 +224,7 @@ export const MODEL_MANIFEST: ModelSpec[] = [
       width: size.width,
       yaw: size.yaw,
       checker: size.checker,
+      convert: size.convert,
       depth: size.wall ? WALL_ITEM_DEPTH : undefined,
       thumbnail: furnitureTextureKey(item.id),
     };

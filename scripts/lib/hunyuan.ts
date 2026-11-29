@@ -69,8 +69,16 @@ function serverSimplifyRatio(targetTriangles: number): number {
   return Math.min(0.5, Math.max(0.002, target / RAW_FACES_ESTIMATE));
 }
 
-/** 그림(PNG 등)을 3D 모델로 바꿔 GLB 를 돌려준다. targetTriangles 는 경량화 목표 면 수 */
-export async function convertImageTo3D(server: string, image: Buffer, targetTriangles: number): Promise<Buffer> {
+/**
+ * 그림(PNG 등)을 3D 모델로 바꿔 GLB 를 돌려준다. targetTriangles 는 경량화 목표 면 수.
+ * options 로 시작값 · 다듬기 횟수 · 색 그림 크기를 바꿀 수 있다 (models.ts 의 convert)
+ */
+export async function convertImageTo3D(
+  server: string,
+  image: Buffer,
+  targetTriangles: number,
+  options: { seed?: number; steps?: number; textureSize?: number } = {},
+): Promise<Buffer> {
   // 서버는 투명 배경을 검정으로 바꾼다. 흰 바탕에 얹어 보낸다.
   const png = await sharp(image)
     .flatten({ background: '#ffffff' })
@@ -82,12 +90,12 @@ export async function convertImageTo3D(server: string, image: Buffer, targetTria
     single_multi_img_input: ['data:image/png;base64,' + png.toString('base64')],
     generate_what: 'make_meshes_and_tex',
     apply_texture: true,
-    seed: 1234,
-    num_inference_steps: 20,
+    seed: options.seed ?? 1234,
+    num_inference_steps: options.steps ?? 20,
     octree_resolution: OCTREE_RESOLUTION,
     // 1 이하는 비율로 받는다 (1 보다 크면 % 로 읽는다)
     mesh_simplify: serverSimplifyRatio(targetTriangles),
-    texture_size: 1024,
+    texture_size: options.textureSize ?? 1024,
     output_format: 'glb',
   });
   const generated = await request('POST', `${server}/generate`, body);

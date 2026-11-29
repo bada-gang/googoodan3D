@@ -28,6 +28,7 @@ import { DRAWN_RUGS, DrawnRug } from '../props/DrawnRug';
 import { CodeFurniture, isCodeFurniture } from '../props/CodeFurniture';
 import { NightGlow } from '../rendering/dayNight';
 import { CampfireFlame } from '../props/CampfireFlame';
+import { PondDucks } from '../props/PondDucks';
 import { StaticShadow } from '../rendering/bakedShadows';
 import { burstStars } from '../effects/effects';
 import { toast } from './gameplay';
@@ -343,6 +344,8 @@ function PlacedFurniture({ item, wallY }: { item: PlacedItem; wallY: number | un
       {size?.glow && <NightGlow y={size.glow.y} size={size.glow.size} />}
       {/* 모닥불: 일렁이는 불꽃 그림 판 (props/CampfireFlame) */}
       {size?.flame && <CampfireFlame y={size.flame.y} size={size.flame.size} />}
+      {/* 오리 연못: 물 위의 장난감 오리 (props/PondDucks) */}
+      {size?.ducks && <PondDucks y={size.ducks.y} />}
     </group>
   );
 }

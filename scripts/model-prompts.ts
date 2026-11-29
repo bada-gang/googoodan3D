@@ -420,9 +420,10 @@ export const MODEL_PROMPTS: Record<string, string> = {
     'A cozy little campfire: a neat ring of round grey stones (#a9a49a) around a small stack of chunky brown logs, ' +
       'with a small bright orange and yellow flame in the middle. Simple solid shapes.',
   ),
+  // 오리는 코드로 만든 장난감 오리를 위에 띄운다 (world/props/PondDucks — 3D 변환한 오리가 조악했다, 사용자 요청). 연못만
   [furnitureModelKey('duck_pond')]: item(
-    'A small round garden pond, low and wide: a ring of smooth grey stones around calm clear blue water (#7cc8e8), ' +
-      'two cute little yellow ducks floating on the water and a few round green lily pads. Simple solid shapes.',
+    'A small round garden pond, low and wide: a neat ring of smooth rounded grey stones (#a9a49a) around calm flat clear blue water (#7cc8e8), ' +
+      'a few round green lily pads lying flat on the water and two small pink flowers between the stones. Nothing else floating, no animals. Simple solid shapes.',
   ),
 
   /* ---- 열매 ---- */

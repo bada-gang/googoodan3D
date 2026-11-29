@@ -108,6 +108,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 창밖 풍경 그림 (집 안 창 · 마굿간 다락 창, 시간에 따라 어두워짐. 그림 키 `ASSETS.environment.homeWindow` · `barnWindow`) | `src/world/props/WindowView.tsx` |
 | 정글짐 · 그네 (3D 모델 대신 코드로 만든 막대, 물건 하나가 그리기 호출 1번) | `src/world/props/CodeFurniture.tsx` (색 다른 부품 합치기: `props/coloredParts.ts`) |
 | 모닥불의 일렁이는 불꽃 (그림 판 1장, `config/furniture3d` 의 `flame`) | `src/world/props/CampfireFlame.tsx` (놓는 곳 `world/gameplay/decorate.tsx`) |
+| 오리 연못의 장난감 오리 (공 모양 부품을 합쳐 두 마리 그리기 1번, 셰이더로 둥실, `config/furniture3d` 의 `ducks`) | `src/world/props/PondDucks.tsx` (부품: `props/coloredParts.ts` 의 Ball) |
 | 놓은 가구 모양 고르기 (카펫 / 코드 가구 / 3D 모델) | `src/world/gameplay/decorate.tsx` 의 `FurnitureBody` |
 | 맵을 둘러싼 숲 벽 (앞줄 3D 나무 · 뒷줄 침엽수 모델, 12m 토막으로 화면 밖 안 그림 · 어두워지는 잔디 숲 바닥, 길 틈) | `src/world/props/ForestWall.tsx` |
 | 표지판 | `src/world/props/SignBoard.tsx` |
