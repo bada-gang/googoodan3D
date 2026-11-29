@@ -1,5 +1,7 @@
 /**
- * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
+ * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 준비(로딩) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
+ * 준비: 그림 풀기 · 캐릭터 뛰는 옆모습 찍기를 게임 전에 끝낸다 (chaseAssets — 게임 중 렉 줄이기).
+ * 성능 비교: 주소에 ?chasefast (빠른 그리기), ?fps (게임 화면 오른쪽 위에 fps).
  * 마굿간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
  * 규칙은 chaseGame.ts, 그리기는 drawChase.ts, 숫자는 config/mouseChase, 저장은 state/game/mouseChaseSlice.
  */
@@ -11,18 +13,20 @@ import type { MouseChaseResult } from '@/state/game/mouseChaseSlice';
 import { useUiStore } from '@/state/uiStore';
 import { characterOf } from '@/types/game';
 import { audio } from '@/audio/sfx';
-import { iconUrl, realImageUrl } from '../../common/icons';
+import { iconUrl } from '../../common/icons';
 import { GameButton, Icon, OverlayShell } from '../../common/ui';
 import { askMath, awardCorrect } from '../../mathFlow';
 import { KeyHint, useKeys } from '../../common/keyboard';
-import { MODELS } from '@/config/models';
-import { modelUrl } from '@/config/modelReady';
+import { TEST_FLAGS } from '@/world/debug/testFlags';
 import { ChaseGame } from './chaseGame';
-import { sideSprite } from './characterSprite';
+import { chaseImage, chaseSprites, preloadChase, prepareChase } from './chaseAssets';
 import { ChaseRanking } from './ChaseRanking';
-import { drawChase, type ChaseCamera, type ChaseImages } from './drawChase';
+import { drawChase, drawChaseShade, type ChaseCamera, type ChaseImages } from './drawChase';
 
-type Screen = 'intro' | 'play' | 'result';
+type Screen = 'intro' | 'loading' | 'play' | 'result';
+
+/** ?fps: 게임 화면에 fps 를 보인다 (빠른 그리기 적용 전후 비교, 2026-11) */
+const SHOW_FPS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
 
 /** 설명 속 버튼 이름 색: 올라가기는 초록, 방향 바꾸기는 파랑 */
 const UP_COLOR = '#3f8f3c';
@@ -33,14 +37,6 @@ const COUNT_STEP_MS = 800;
 
 /** 끝난 뒤 결과 화면으로 넘어가기까지 (미끄러지는 모습을 보여 준다) */
 const RESULT_DELAY_MS = 900;
-
-function loadImage(key: string): HTMLImageElement | null {
-  const url = realImageUrl(key);
-  if (!url) return null;
-  const image = new Image();
-  image.src = url;
-  return image;
-}
 
 export function MouseChaseOverlay(): React.ReactElement {
   const closeOverlay = useUiStore((s) => s.closeOverlay);
@@ -56,6 +52,18 @@ export function MouseChaseOverlay(): React.ReactElement {
   useGameStore((s) => s.mouseChase.plays);
   const left = Math.max(0, MOUSE_CHASE.playsPerNight - useGameStore.getState().mouseChasePlaysTonight());
   const [screen, setScreen] = useState<Screen>('intro');
+  const characterId = useGameStore((s) => characterOf(s.profile));
+  // 시작 화면을 여는 순간 게임 그림 준비를 시작한다 (버튼을 누를 때쯤이면 거의 끝나 있다)
+  useEffect(() => preloadChase(characterId), [characterId]);
+  // 준비가 끝나기 전에 창을 닫으면 게임으로 넘어가지 않는다
+  // (개발 모드는 화면을 붙였다 뗐다 다시 붙이므로, 붙을 때마다 true 로 되돌린다)
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
   const [score, setScore] = useState(0);
   const [result, setResult] = useState<MouseChaseResult | null>(null);
 
@@ -65,7 +73,9 @@ export function MouseChaseOverlay(): React.ReactElement {
       closeOverlay();
       return;
     }
-    setScreen('play');
+    // 준비(로딩) → 게임. 이미 준비돼 있으면 바로 넘어간다
+    setScreen('loading');
+    void prepareChase(characterId).then(() => alive.current && setScreen('play'));
   };
 
   const finish = (finalScore: number) => {
@@ -81,10 +91,17 @@ export function MouseChaseOverlay(): React.ReactElement {
       Enter: () => (screen === 'intro' ? start() : closeOverlay()),
       Space: () => (screen === 'intro' ? start() : closeOverlay()),
     },
-    screen !== 'play' && !useUiStore.getState().math,
+    (screen === 'intro' || screen === 'result') && !useUiStore.getState().math,
   );
 
   if (screen === 'play') return <ChasePlay onEnd={finish} />;
+  if (screen === 'loading') {
+    return (
+      <div className="pointer-events-auto absolute inset-0 z-40 flex items-center justify-center bg-[rgba(14,18,34,0.7)]">
+        <p className="font-game animate-pulse text-[2.2rem] text-white drop-shadow">쥐를 쫓을 준비 중…</p>
+      </div>
+    );
+  }
 
   if (screen === 'result' && result) {
     // 전체 1등 기록을 새로 세웠는지는 랭킹에 넣은 뒤에 안다 (null: 확인 중)
@@ -165,6 +182,8 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
   const characterId = useGameStore((s) => characterOf(s.profile));
   const canvas = useRef<HTMLCanvasElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const shade = useRef<HTMLCanvasElement>(null);
+  const fpsText = useRef<HTMLSpanElement>(null);
   const scoreText = useRef<HTMLSpanElement>(null);
   const game = useRef(new ChaseGame());
   const ended = useRef(false);
@@ -237,22 +256,30 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
     if (!el) return;
     const g = el.getContext('2d');
     if (!g) return;
+    // 그림은 준비 단계에서 이미 풀어 둔 것 (chaseAssets)
     const images: ChaseImages = {
-      wall: loadImage(ASSETS.mouseChase.wall),
-      bale: loadImage(ASSETS.mouseChase.bale),
-      mouseRun: loadImage(ASSETS.mouseChase.mouseRun),
-      mouseScared: loadImage(ASSETS.mouseChase.mouseScared),
-      // 옆모습을 찍을 때까지는 고르기 그림 (정면)
-      player: loadImage(ASSETS.portraits[characterId]),
+      wall: chaseImage(ASSETS.mouseChase.wall),
+      bale: chaseImage(ASSETS.mouseChase.bale),
+      mouseRun: chaseImage(ASSETS.mouseChase.mouseRun),
+      mouseScared: chaseImage(ASSETS.mouseChase.mouseScared),
+      // 뛰는 옆모습을 못 찍었으면 고르기 그림 (정면)
+      player: chaseImage(ASSETS.portraits[characterId]),
+      playerRun: null,
     };
-    const modelFile = modelUrl(MODELS.characters[characterId]);
-    if (modelFile) void sideSprite(modelFile).then((shot) => shot && (images.player = shot));
+    void chaseSprites(characterId).then((sprites) => {
+      if (sprites) images.playerRun = sprites.frames;
+    });
     const first = game.current.columns;
     const camera: ChaseCamera = { index: 0, column: (first[0] + first[4]) / 2 };
     // 개발 중에만: 콘솔에서 게임 상태를 볼 수 있게 (시험용)
     if (import.meta.env.DEV) (window as unknown as { __googooChase?: ChaseGame }).__googooChase = game.current;
-    // 태블릿을 생각해 화면 배율은 1.5배까지만
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // 태블릿을 생각해 화면 배율은 1.5배까지만. ?chasefast 면 1배 (칠할 픽셀이 절반 이하)
+    const fast = TEST_FLAGS.chaseFast;
+    const dpr = fast ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const shadeCanvas = shade.current;
+    const shadeG = fast && shadeCanvas ? shadeCanvas.getContext('2d') : null;
+    let fpsFrames = 0;
+    let fpsSince = now();
     let last = now();
     let frame = 0;
     const loop = () => {
@@ -266,12 +293,28 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
         el.width = Math.round(w * dpr);
         el.height = Math.round(h * dpr);
+        // ?chasefast: 가장자리 어둡게 · 달빛은 위에 겹친 캔버스에 크기가 바뀔 때만 한 번 그린다
+        if (shadeG && shadeCanvas) {
+          shadeCanvas.width = el.width;
+          shadeCanvas.height = el.height;
+          shadeG.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawChaseShade(shadeG, w, h);
+        }
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawChase(g, w, h, state, camera, images, t, dt);
+      drawChase(g, w, h, state, camera, images, t, dt, !shadeG);
+      // 시간 막대: 너비 대신 잘라 보이기 (너비를 바꾸면 매 프레임 화면 배치를 다시 계산한다)
       if (bar.current) {
-        bar.current.style.width = `${state.time}%`;
+        bar.current.style.clipPath = `inset(0 ${100 - state.time}% 0 0)`;
         bar.current.style.background = state.time > 30 ? '#8ed486' : '#f2756a';
+      }
+      if (SHOW_FPS && fpsText.current) {
+        fpsFrames += 1;
+        if (t - fpsSince >= 1) {
+          fpsText.current.textContent = `쥐 쫓기 ${Math.round(fpsFrames / (t - fpsSince))} fps${fast ? ' · 빠른 그리기' : ''}`;
+          fpsFrames = 0;
+          fpsSince = t;
+        }
       }
       if (scoreText.current) scoreText.current.textContent = `${state.score}칸`;
       if (state.phase === 'over' && !ended.current) {
@@ -289,6 +332,13 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
       <div className="relative flex h-full max-h-[760px] w-[min(520px,94vw)] flex-col gap-3">
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border-4 border-[var(--color-ink)]">
           <canvas ref={canvas} className="block h-full w-full" />
+          {/* ?chasefast: 가장자리 어둡게 · 달빛 덮개 (한 번만 그림) */}
+          {TEST_FLAGS.chaseFast && <canvas ref={shade} className="pointer-events-none absolute inset-0 h-full w-full" />}
+          {SHOW_FPS && (
+            <span ref={fpsText} className="absolute top-10 right-5 rounded bg-black/60 px-2 font-mono text-[0.9rem] text-white">
+              … fps
+            </span>
+          )}
           {/* 시간 막대 · 칸 수 */}
           <div className="absolute inset-x-4 top-4 h-4 overflow-hidden rounded-full border-2 border-[var(--color-ink)] bg-black/40">
             <div ref={bar} className="h-full rounded-full" style={{ width: '100%', background: '#8ed486' }} />

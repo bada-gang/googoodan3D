@@ -1,6 +1,6 @@
 /**
  * '쥐를 쫓아라!' 그리기 (캔버스 2D). 규칙은 chaseGame.ts.
- * 3D 장면 위에 띄우는 평면 화면이라 태블릿 부담이 거의 없다 — 그림 몇 장을 그때그때 그린다.
+ * 3D 장면 위에 띄우는 평면 화면 (게임 중에는 3D 를 멈춘다). 그림 몇 장을 매 프레임 그린다 — 화면 전체를 덮는 칠하기(바탕 · 벽 · 어둡게)가 가장 무겁다.
  * 그림(config/assets 의 ASSETS.mouseChase, 캐릭터 고르기 그림)이 아직 없으면 단순한 모양으로 대신한다.
  */
 import type { ChaseGame } from './chaseGame';
@@ -10,8 +10,10 @@ export interface ChaseImages {
   bale: HTMLImageElement | null;
   mouseRun: HTMLImageElement | null;
   mouseScared: HTMLImageElement | null;
-  /** 내 캐릭터: 옆모습(3D 모델을 찍은 그림, characterSprite)이 준비되기 전에는 고르기 그림 */
+  /** 내 캐릭터: 뛰는 옆모습(characterSprite)이 준비되기 전에는 고르기 그림 */
   player: HTMLImageElement | HTMLCanvasElement | null;
+  /** 뛰는 옆모습 [A, B] (오른쪽을 봄). 한 칸 오를 때마다 번갈아 그린다 */
+  playerRun: HTMLCanvasElement[] | null;
 }
 
 /** 화면 따라가기 (그리기 사이에 이어진다) */
@@ -65,6 +67,8 @@ export function drawChase(
   images: ChaseImages,
   now: number,
   dt: number,
+  /** 가장자리 어둡게 · 달빛을 이 캔버스에 매 프레임 그릴지. ?chasefast 면 따로 한 번만 그린 덮개(drawChaseShade)를 쓴다 */
+  shadeInCanvas = true,
 ): void {
   // 칸 크기: 화면 너비에 맞춘다 (한 줄에 6.5칸 ÷ ZOOM 쯤). 건초 그림은 원래 비율로 그리고 (납작하게 누르지 않는다),
   // 칸끼리 위아래로 겹쳐 계단처럼 쌓인 모습이 되게 한다
@@ -152,8 +156,11 @@ export function drawChase(
   const px = xOf(game.index) + fall * game.facing * stepX * 0.6;
   const py = yOf(game.index) - jump + fall * fall * h * 0.5;
   const playerHeight = baleH * 1.9;
-  if (ready(images.player)) {
-    drawSprite(g, images.player, px, py + baleH * 0.05, playerHeight, game.facing === -1, fall * game.facing * 1.2);
+  // 뛰는 모습 A · B 를 한 칸마다 번갈아 (왼쪽을 볼 때는 뒤집어 그린다)
+  const run = images.playerRun;
+  const playerImage = run && run.length > 0 ? run[game.index % run.length] : images.player;
+  if (ready(playerImage)) {
+    drawSprite(g, playerImage, px, py + baleH * 0.05, playerHeight, game.facing === -1, fall * game.facing * 1.2);
   } else {
     g.fillStyle = '#3f6fa8';
     g.fillRect(px - baleW * 0.2, py - playerHeight * 0.6, baleW * 0.4, playerHeight * 0.6);
@@ -166,6 +173,11 @@ export function drawChase(
   g.restore();
 
   // 가장자리를 어둡게 (밤 마굿간의 깊이감) + 위쪽에서 들어오는 달빛. 색 번짐은 화면 크기가 바뀔 때만 새로 만든다
+  if (shadeInCanvas) drawChaseShade(g, w, h);
+}
+
+/** 가장자리 어둡게 + 달빛. 게임 캔버스에 매 프레임, 또는 (?chasefast) 위에 겹친 덮개 캔버스에 크기가 바뀔 때만 한 번 */
+export function drawChaseShade(g: CanvasRenderingContext2D, w: number, h: number): void {
   const light = lighting(g, w, h);
   g.fillStyle = light.edge;
   g.fillRect(0, 0, w, h);
