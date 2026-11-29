@@ -28,9 +28,12 @@ type Screen = 'intro' | 'loading' | 'play' | 'result';
 /** ?fps: 게임 화면에 fps 를 보인다 (빠른 그리기 적용 전후 비교, 2026-11) */
 const SHOW_FPS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('fps');
 
-/** 설명 속 버튼 이름 색: 올라가기는 초록, 방향 바꾸기는 파랑 */
+/** 설명 속 버튼 이름 색: 올라가기는 초록, 방향 바꾸기는 파랑. 게임 화면의 두 버튼도 같은 색 (사용자 요청) */
 const UP_COLOR = '#3f8f3c';
 const TURN_COLOR = '#2f6fb3';
+/** 게임 버튼 바탕: 위는 조금 밝게 → 아래는 설명 글씨 색 (다른 게임 버튼처럼 볼록해 보이게) */
+const UP_BUTTON = `linear-gradient(180deg, #62b35c 0%, ${UP_COLOR} 100%)`;
+const TURN_BUTTON = `linear-gradient(180deg, #5596d6 0%, ${TURN_COLOR} 100%)`;
 
 /** 시작 카운트다운: 3 · 2 · 1 · 시작! 한 칸 길이 (ms) */
 const COUNT_STEP_MS = 800;
@@ -367,7 +370,9 @@ function ChasePlay({ onEnd }: { onEnd: (score: number) => void }): React.ReactEl
                 event.preventDefault();
                 tap(turn);
               }}
-              className="btn-game btn-gold font-game min-h-[84px] flex-1 text-[1.6rem] select-none active:translate-y-[3px]"
+              // 설명 글씨와 같은 색 (올라가기 초록 · 방향 바꾸기 파랑), 진한 바탕이라 글씨는 흰색
+              className="btn-game font-game min-h-[84px] flex-1 text-[1.6rem] text-white select-none active:translate-y-[3px]"
+              style={{ background: turn ? TURN_BUTTON : UP_BUTTON, textShadow: '0 2px 0 rgba(0,0,0,0.25)' }}
             >
               <KeyHint label={key} />
               {label}
