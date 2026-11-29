@@ -98,7 +98,16 @@ export type FurnitureShape =
   | 'scarecrow'
   | 'birdhouse'
   | 'mailbox'
-  | 'tent';
+  | 'tent'
+  // 2026-11 추가 (마당 8종)
+  | 'treehouse'
+  | 'rockingHorse'
+  | 'sunflower'
+  | 'arch'
+  | 'potSet'
+  | 'campfire'
+  | 'picnic'
+  | 'pond';
 
 export interface FurnitureDef {
   id: FurnitureId;
@@ -153,7 +162,8 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'carpet_colorful', name: '알록달록 카펫', category: 'rug', shape: 'carpet', area: 'home', price: 1000, width: 240, height: 62, tint: '#8fd8c4' },
 
   /* ---- 마당 ---- */
-  // 놀이터: 큰 기구 (정글짐 · 그네는 코드로 만든다)
+  // 놀이터: 큰 기구 (정글짐 · 그네는 코드로 만든다). 흔들 목마 · 나무 위 오두막은 2026-11 추가
+  { id: 'rocking_horse', name: '흔들 목마', category: 'play', shape: 'rockingHorse', area: 'yard', price: 3000, width: 120, height: 120, tint: '#e8524a' },
   { id: 'sandbox', name: '모래 놀이터', category: 'play', shape: 'sandbox', area: 'yard', price: 5000, width: 210, height: 70, tint: '#e9cf8f' },
   { id: 'seesaw', name: '시소', category: 'play', shape: 'seesaw', area: 'yard', price: 6000, width: 260, height: 90, tint: '#f6d24a' },
   { id: 'swing', name: '그네', category: 'play', shape: 'swing', area: 'yard', price: 8000, width: 230, height: 220, tint: '#7fb8e6', codeBuilt: true },
@@ -161,21 +171,28 @@ export const FURNITURE: FurnitureDef[] = [
   { id: 'jungle_gym', name: '정글짐', category: 'play', shape: 'jungleGym', area: 'yard', price: 10000, width: 200, height: 190, tint: '#e8524a', codeBuilt: true },
   // 2026-11 사용자 요청: 미끄럼틀 · 회전 놀이기구 값을 서로 바꿈 (가게는 싼 것부터 보이게 줄 순서도 바꿈)
   { id: 'slide', name: '미끄럼틀', category: 'play', shape: 'slide', area: 'yard', price: 12000, width: 220, height: 200, tint: '#8fc8ea' },
+  { id: 'treehouse', name: '나무 위 오두막', category: 'play', shape: 'treehouse', area: 'yard', price: 20000, width: 240, height: 300, tint: '#c08a52' },
 
   { id: 'flower_bed', name: '꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 300, width: 110, height: 76, tint: '#f6a8bd' },
+  { id: 'pot_set', name: '물뿌리개 · 화분 세트', category: 'garden', shape: 'potSet', area: 'yard', price: 400, width: 110, height: 70, tint: '#d9825b' },
   { id: 'flower_bed_long', name: '긴 꽃밭', category: 'garden', shape: 'flower', area: 'yard', price: 500, width: 180, height: 60, tint: '#f6a8bd' },
+  { id: 'sunflower_row', name: '해바라기 줄', category: 'garden', shape: 'sunflower', area: 'yard', price: 600, width: 160, height: 170, tint: '#f6c443' },
   { id: 'birdhouse', name: '새집', category: 'garden', shape: 'birdhouse', area: 'yard', price: 900, width: 70, height: 160, tint: '#f2a65a' },
   { id: 'scarecrow', name: '허수아비', category: 'garden', shape: 'scarecrow', area: 'yard', price: 1200, width: 110, height: 180, tint: '#e3bf68' },
+  { id: 'flower_arch', name: '꽃 넝쿨 아치', category: 'garden', shape: 'arch', area: 'yard', price: 1500, width: 160, height: 200, tint: '#f6a8bd' },
 
   { id: 'bench_wood', name: '마당 벤치', category: 'yardRest', shape: 'bench', area: 'yard', price: 1200, width: 170, height: 104, tint: '#b57f4a' },
   { id: 'streetlamp', name: '가로등', category: 'yardRest', shape: 'streetlamp', area: 'yard', price: 1500, width: 80, height: 230, tint: '#6a5445' },
   { id: 'mailbox', name: '나무 우체통', category: 'yardRest', shape: 'mailbox', area: 'yard', price: 1000, width: 70, height: 120, tint: '#d65f4f' },
+  { id: 'picnic_mat', name: '피크닉 매트', category: 'yardRest', shape: 'picnic', area: 'yard', price: 1000, width: 200, height: 70, tint: '#e8524a' },
+  { id: 'campfire', name: '캠프파이어', category: 'yardRest', shape: 'campfire', area: 'yard', price: 2000, width: 120, height: 90, tint: '#f2953a' },
   { id: 'tent', name: '텐트', category: 'yardRest', shape: 'tent', area: 'yard', price: 3500, width: 210, height: 160, tint: '#8fd8c4' },
 
   { id: 'fence_wood', name: '나무 울타리', category: 'fence', shape: 'fence', area: 'yard', price: 200, width: 130, height: 92, tint: '#c08a52' },
   { id: 'stonepath', name: '돌길', category: 'fence', shape: 'stonepath', area: 'yard', price: 200, width: 140, height: 44, tint: '#cfc6b4' },
 
   { id: 'fountain', name: '작은 분수', category: 'water', shape: 'fountain', area: 'yard', price: 4000, width: 200, height: 150, tint: '#9ed4ea' },
+  { id: 'duck_pond', name: '오리 연못', category: 'water', shape: 'pond', area: 'yard', price: 6000, width: 220, height: 90, tint: '#7cc8e8' },
 ];
 
 export const FURNITURE_BY_ID: Record<string, FurnitureDef> = Object.fromEntries(FURNITURE.map((f) => [f.id, f]));

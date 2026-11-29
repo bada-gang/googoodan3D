@@ -27,6 +27,7 @@ import { GltfModel } from '../rendering/assets';
 import { DRAWN_RUGS, DrawnRug } from '../props/DrawnRug';
 import { CodeFurniture, isCodeFurniture } from '../props/CodeFurniture';
 import { NightGlow } from '../rendering/dayNight';
+import { CampfireFlame } from '../props/CampfireFlame';
 import { StaticShadow } from '../rendering/bakedShadows';
 import { burstStars } from '../effects/effects';
 import { toast } from './gameplay';
@@ -340,6 +341,8 @@ function PlacedFurniture({ item, wallY }: { item: PlacedItem; wallY: number | un
     >
       <FurnitureBody itemId={item.itemId} castShadow={!size?.walkable} />
       {size?.glow && <NightGlow y={size.glow.y} size={size.glow.size} />}
+      {/* 캠프파이어: 일렁이는 불꽃 그림 판 (props/CampfireFlame) */}
+      {size?.flame && <CampfireFlame y={size.flame.y} size={size.flame.size} />}
     </group>
   );
 }

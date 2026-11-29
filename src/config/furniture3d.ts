@@ -23,6 +23,8 @@ export interface Furniture3D {
   wall?: boolean;
   /** 밤에 빛나는 등불 자리: 바닥에서 높이(m)와 빛 번짐 크기(m) */
   glow?: { y: number; size: number };
+  /** 일렁이는 불꽃 (캠프파이어): 불꽃 밑동 높이(m)와 크기(m). 그림 판 두 장, world/props/CampfireFlame */
+  flame?: { y: number; size: number };
   /** 위로 걸어 다닐 수 있는 물건 (카펫 · 돌길 · 꽃밭) */
   walkable?: boolean;
   /** 모델 예산 (config/models MODEL_BUDGET). 없으면 medium. 태블릿 프레임을 위해 새 물건은 대부분 small */
@@ -84,6 +86,19 @@ export const FURNITURE_3D: Record<string, Furniture3D> = {
   scarecrow: { height: 1.8, radius: 0.5, budget: 'small' },
   mailbox: { height: 1.2, radius: 0.35, budget: 'small' },
   tent: { height: 1.6, radius: 1.2, budget: 'small' },
+  // 2026-11 추가 (마당 8종). 오두막 · 연못은 크게 보여서 medium, 나머지는 small
+  rocking_horse: { height: 1.0, radius: 0.55, budget: 'small' },
+  treehouse: { height: 3.2, radius: 1.3 },
+  pot_set: { height: 0.65, radius: 0.5, budget: 'small' },
+  sunflower_row: { height: 1.7, radius: 0.75, budget: 'small' },
+  // 아치는 밑으로 걸어서 지나갈 수 있게 부딪히지 않는다 (walkable)
+  flower_arch: { height: 2.2, radius: 0.9, walkable: true, budget: 'small' },
+  picnic_mat: { width: 1.8, radius: 0.9, walkable: true, budget: 'small' },
+  // 불꽃은 모델 위에 그림 판으로 일렁이게, 밤에는 빛 번짐
+  // 빛 번짐은 땅에 잘리지 않게 밑이 바닥에 닿는 높이로 (y = size / 2)
+  campfire: { height: 0.6, radius: 0.6, glow: { y: 0.8, size: 1.6 }, flame: { y: 0.12, size: 0.75 }, budget: 'small' },
+  // 오리는 연못 모델에 붙어 있다 (따로 움직이지 않아 그리기 1번)
+  duck_pond: { width: 2.2, radius: 1.15 },
 };
 
 // catalog 에 가구를 추가하고 여기를 빠뜨리면 바로 알 수 있게 한다

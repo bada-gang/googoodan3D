@@ -386,6 +386,42 @@ export const MODEL_PROMPTS: Record<string, string> = {
       'a cozy blanket and pillow visible inside.',
   ),
 
+  /* ---- 2026-11 추가: 마당 8종 ---- */
+  [furnitureModelKey('rocking_horse')]: furniture(
+    'A cute playground spring rocking horse: a chunky cheerful red (#e8524a) toy horse with a yellow mane, a small blue saddle and two round handles, ' +
+      'sitting on ONE thick solid green spring shaped like a short stack of rounded rings, on a round flat base. Simple solid shapes, no thin parts.',
+  ),
+  [furnitureModelKey('treehouse')]: item(
+    'A cute small treehouse: ONE thick sturdy tree trunk with a big round fluffy green leaf canopy, a small wooden cabin (#c08a52) with a red roof ' +
+      'and a round window sitting in the tree, and a chunky wide wooden ladder leaning from the ground up to the cabin door. Simple solid toy-like shapes, no thin branches.',
+  ),
+  [furnitureModelKey('pot_set')]: item(
+    'A small cozy garden corner set grouped close together on the ground: three round terracotta flower pots (#d9825b) of different sizes ' +
+      'with red, yellow and pink flowers, and one cute light-blue (#7fb8e6) watering can beside them. Chunky simple shapes.',
+  ),
+  // 처음 것(상자에 해바라기 4송이)은 3D 변환에서 가는 줄기 · 꽃이 사라지고 상자만 남았다 — 3송이, 굵은 줄기, 흙 둔덕에 꽂힌 한 덩어리로
+  [furnitureModelKey('sunflower_row')]: furniture(
+    'Three tall cute sunflowers growing close together side by side from one low rounded mound of brown soil (#8a5a3a), ONE solid chunky toy piece: ' +
+      'very thick green stems, big round yellow (#f6c443) flower heads with brown centers facing forward, ' +
+      'a few big thick leaves touching the stems. Short thick rounded petals. Flower heads are the biggest part. No box, no thin parts.',
+  ),
+  [furnitureModelKey('flower_arch')]: furniture(
+    'A cute garden arch: two thick wooden posts (#c08a52) joined by a rounded wooden arch on top, covered with chunky green leafy vines ' +
+      'and pink (#f6a8bd) and white flowers, wide and tall enough for a child to walk through. Solid thick shapes, open in the middle.',
+  ),
+  [furnitureModelKey('picnic_mat')]: flatItem(
+    'A red and white checkered picnic blanket (#e8524a) spread flat on the ground, with a small wicker picnic basket on one corner and two red apples beside it.',
+  ),
+  // 불꽃은 게임에서 그림 판으로 일렁이게 덧그린다 (world/props/CampfireFlame). 모델의 불꽃은 작게
+  [furnitureModelKey('campfire')]: item(
+    'A cozy little campfire: a neat ring of round grey stones (#a9a49a) around a small stack of chunky brown logs, ' +
+      'with a small bright orange and yellow flame in the middle. Simple solid shapes.',
+  ),
+  [furnitureModelKey('duck_pond')]: item(
+    'A small round garden pond, low and wide: a ring of smooth grey stones around calm clear blue water (#7cc8e8), ' +
+      'two cute little yellow ducks floating on the water and a few round green lily pads. Simple solid shapes.',
+  ),
+
   /* ---- 열매 ---- */
   [MODELS.fruits.tangerine]: item(
     'One small round bright orange mandarin tangerine fruit (#f59a2a), slightly flattened, with a perfectly smooth rounded surface ' +
