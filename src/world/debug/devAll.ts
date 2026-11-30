@@ -18,7 +18,6 @@ import { storageMode } from '@/data';
 import { useGameStore } from '@/state/gameStore';
 import { todayKey } from '@/state/game/saveData';
 import type { TreeSpeciesId } from '@/types/game';
-import { toast } from '../gameplay/gameplay';
 
 /** 밭 8칸에 심을 나무 (새 나무 · 비싼 나무부터) */
 const PLOT_TREES: TreeSpeciesId[] = ['tangerine', 'kiwi', 'blueberry', 'banana', 'persimmon', 'grape', 'cherry', 'apple'];
@@ -26,7 +25,6 @@ const PLOT_TREES: TreeSpeciesId[] = ['tangerine', 'kiwi', 'blueberry', 'banana',
 export function fillEverything(): void {
   if (storageMode() !== 'local') {
     console.warn('?dev-all 은 오프라인 서버(5174)에서만 씁니다. 학급 서버에 저장되는 곳에서는 하지 않았습니다.');
-    toast('?dev-all 은 오프라인 서버(5174)에서만 돼요', 'warn');
     return;
   }
   const level = 10;
@@ -71,7 +69,8 @@ export function fillEverything(): void {
   for (const tree of TREE_LIST) topUp(seedIdOf(tree.id), 2);
   for (const item of FURNITURE) topUp(item.id, 1);
   for (const fish of FISH_ORDER) topUp(fish, 1);
-  toast('시험용: 전부 채웠어요', 'reward');
+  // 화면 알림 없이 조용히 (시험 준비 알림은 사용자가 볼 필요가 없다 — 사용자 요청)
+  console.info('[dev] ?dev-all: 전부 채웠다');
 }
 
 /**
@@ -80,7 +79,7 @@ export function fillEverything(): void {
  */
 export function placeForTest(ids: string[]): void {
   if (storageMode() !== 'local') {
-    toast('?dev-place 는 오프라인 서버(5174)에서만 돼요', 'warn');
+    console.warn('?dev-place 는 오프라인 서버(5174)에서만 씁니다.');
     return;
   }
   const yardIds = ids.filter((id) => FURNITURE_BY_ID[id]?.area === 'yard');
@@ -95,5 +94,5 @@ export function placeForTest(ids: string[]): void {
       ],
     },
   }));
-  if (yardIds.length) toast(`시험용: ${yardIds.length}개를 마당에 놓았어요`, 'reward');
+  console.info(`[dev] ?dev-place: ${yardIds.join(', ')} 를 마당에 놓았다`);
 }
