@@ -1,6 +1,6 @@
 /**
  * 오리 연못 위에 떠 있는 장난감 오리 두 마리 (2026-11 사용자 요청: 3D 변환한 오리가 조악해 코드로 단순하게).
- * 노란 타원 공 몸 · 공 머리 · 주황 부리 · 까만 눈 · 작은 꼬리. 공 모양 부품을 한 모양으로 합쳐(props/coloredParts)
+ * 노란 타원 공 몸 · 양옆 날개 · 공 머리 · 주황 부리 · 까만 눈 · 작은 꼬리. 공 모양 부품을 한 모양으로 합쳐(props/coloredParts)
  * 두 마리를 그리기 1번에 그린다. 둥실거림은 그림 그리는 쪽(셰이더)에서 오리마다 박자를 달리해 위아래로만 흔든다
  * — 매 프레임 계산은 시각 숫자 하나를 넘기는 것뿐.
  * 연못 모델(furniture/duck_pond)에는 오리가 없다. 놓는 곳: gameplay/decorate (config/furniture3d 의 ducks)
@@ -12,12 +12,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { coloredPartsGeometry, type Part } from './coloredParts';
 
 const YELLOW = '#f6d24a';
+/** 날개: 몸보다 조금 진한 노랑 (2026-11 사용자 요청: 날개도 귀엽게) */
+const WING = '#eebd2c';
 const BEAK = '#f2953a';
 const EYE = '#2b2420';
 
 /** 오리 한 마리 (머리가 +x 쪽, 물에 닿는 배 아래가 y = 0) */
 const DUCK: Part[] = [
   { ball: [0, 0.17, 0], radius: 0.2, scale: [1.25, 0.85, 1], color: YELLOW },
+  // 양옆 날개: 납작한 타원을 몸 옆에 붙이고 꼬리 쪽을 살짝 들어 올린다
+  { ball: [-0.03, 0.2, 0.18], radius: 0.11, scale: [1.3, 0.6, 0.35], rotation: [0.15, 0, 0.3], color: WING, segments: 10 },
+  { ball: [-0.03, 0.2, -0.18], radius: 0.11, scale: [1.3, 0.6, 0.35], rotation: [-0.15, 0, 0.3], color: WING, segments: 10 },
   { ball: [-0.24, 0.27, 0], radius: 0.07, scale: [1.3, 0.8, 0.9], rotation: [0, 0, 0.9], color: YELLOW, segments: 8 },
   { ball: [0.14, 0.39, 0], radius: 0.13, color: YELLOW },
   { ball: [0.27, 0.37, 0], radius: 0.06, scale: [1.5, 0.55, 1.1], color: BEAK, segments: 10 },

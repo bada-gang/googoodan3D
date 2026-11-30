@@ -180,6 +180,49 @@ class AudioEngine {
     }
   }
 
+  /**
+   * 꿀벌 날갯짓 '윙윙': 톱니파를 날갯짓 박자(초당 28번)로 떨리게 하고, 크기를 두 번 부풀려 '윙-윙'.
+   * 음 높이도 살짝 흔들어(비브라토) 날아다니는 느낌. 거친 소리는 걸러 부드럽게 (약 0.9초)
+   */
+  private buzz(start: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const end = start + 0.9;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(175, start);
+    // 비브라토
+    const vibrato = ctx.createOscillator();
+    vibrato.frequency.value = 7;
+    const vibratoDepth = ctx.createGain();
+    vibratoDepth.gain.value = 14;
+    vibrato.connect(vibratoDepth).connect(osc.frequency);
+    // 날갯짓 떨림
+    const wings = ctx.createGain();
+    wings.gain.value = 0.6;
+    const flutter = ctx.createOscillator();
+    flutter.frequency.value = 28;
+    const flutterDepth = ctx.createGain();
+    flutterDepth.gain.value = 0.4;
+    flutter.connect(flutterDepth).connect(wings.gain);
+    // 부드럽게
+    const soft = ctx.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 1400;
+    // 크기: '윙' 두 번
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(1.5, start + 0.08);
+    env.gain.linearRampToValueAtTime(0.5, start + 0.32);
+    env.gain.linearRampToValueAtTime(1.5, start + 0.46);
+    env.gain.linearRampToValueAtTime(0.0001, end);
+    osc.connect(wings).connect(soft).connect(env).connect(this.sfxGain);
+    for (const node of [osc, vibrato, flutter]) {
+      node.start(start);
+      node.stop(end + 0.05);
+    }
+  }
+
   /** 불러온 파일 하나를 delay 초 뒤에 튼다 (합성음과 섞을 때). 아직 못 불러왔으면 false */
   private playClip(file: string, gain: number, delay = 0): boolean {
     const buffer = this.buffers.get(file);
@@ -249,9 +292,8 @@ class AudioEngine {
         break;
       case 'animal':
         if (variant === 'bee') {
-          // 꿀벌은 녹음이 없어 합성음: 낮은 톱니파 둘을 살짝 어긋나게 겹쳐 '웅—'
-          this.tone({ freq: 220, start: now, duration: 0.45, gain: 0.18, type: 'sawtooth', glideTo: 232 });
-          this.tone({ freq: 226, start: now, duration: 0.45, gain: 0.14, type: 'sawtooth', glideTo: 214 });
+          // 꿀벌은 녹음이 없어 합성음 '윙윙' (2026-11 사용자 요청: 아카시아꽃을 주면 윙윙 — 예전 '웅—'은 작고 짧아 안 들렸다)
+          this.buzz(now);
           break;
         }
         this.tone({ freq: midiToFreq(71), start: now, duration: 0.16, gain: 0.4, type: 'sawtooth', glideTo: midiToFreq(76) });
