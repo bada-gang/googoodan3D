@@ -73,6 +73,8 @@ const SFX_FILE_GAIN: Record<string, number> = {
 const SFX_FILE_DEFAULT_GAIN = 0.8;
 
 const AUDIO_URL = 'assets/audio/';
+/** 낚싯대 '휙' 길이 (초). 물 '촤악'은 그 70% 지점부터 */
+const SWOOSH_SECONDS = 0.26;
 /** 마을 배경음악 크기 */
 const MUSIC_GAIN = 0.4;
 
@@ -100,6 +102,8 @@ class AudioEngine {
   private track: BgmTrack = 'village';
   /** 불러온 효과음 (파일 이름 → 소리) */
   private buffers = new Map<string, AudioBuffer>();
+  /** '휙' 소리에 쓰는 잡음 (처음 한 번 만든다) */
+  private noise: AudioBuffer | null = null;
   private loading = false;
   private bgmPlaying = false;
   /** 지금 트는 배경음악 */
@@ -178,6 +182,35 @@ class AudioEngine {
         .then((buffer) => this.buffers.set(name, buffer))
         .catch(() => undefined); // 없으면 합성음으로 대신한다
     }
+  }
+
+  /**
+   * 낚싯대를 확 당기는 '휙': 잡음을 좁은 대역으로 걸러 낮은 소리에서 높은 소리로 빠르게 쓸어 올린다 (바람 가르는 소리).
+   * 처음 한 번 만든 잡음을 다시 쓴다. 길이 SWOOSH_SECONDS
+   */
+  private swoosh(start: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!this.noise) {
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * SWOOSH_SECONDS), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      this.noise = buffer;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = this.noise;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 1.6;
+    band.frequency.setValueAtTime(500, start);
+    band.frequency.exponentialRampToValueAtTime(3200, start + SWOOSH_SECONDS * 0.8);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(2.6, start + SWOOSH_SECONDS * 0.55);
+    env.gain.linearRampToValueAtTime(0.0001, start + SWOOSH_SECONDS);
+    source.connect(band).connect(env).connect(this.sfxGain);
+    source.start(start);
+    source.stop(start + SWOOSH_SECONDS + 0.02);
   }
 
   /**
@@ -312,10 +345,11 @@ class AudioEngine {
         }
         break;
       case 'reel':
-        // 물고기가 물 밖으로 끌려 나오는 물 '촤악' (파일) 하나만 (2026-11 사용자: '탁' · '쿵' · '팅-팅'은 빼고 이것만 들어 보기).
+        // 낚싯대를 확 당기는 '휙' (합성음, 2026-11 사용자 요청) → 이어서 물고기가 물 밖으로 끌려 나오는 물 '촤악' (파일)
+        this.swoosh(now);
         // 아직 파일을 못 불러왔을 때만 예전 '쿵'으로 대신한다 (220 → 90Hz: 태블릿 작은 스피커는 200Hz 아래를 거의 못 낸다)
-        if (!this.playClip('splash', 0.7)) {
-          this.tone({ freq: 220, start: now, duration: 0.3, gain: 1.45, type: 'sine', glideTo: 90, fade: 'linear' });
+        if (!this.playClip('splash', 0.7, SWOOSH_SECONDS * 0.7)) {
+          this.tone({ freq: 220, start: now + SWOOSH_SECONDS * 0.7, duration: 0.3, gain: 1.45, type: 'sine', glideTo: 90, fade: 'linear' });
         }
         break;
       case 'step':
