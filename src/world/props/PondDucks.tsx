@@ -11,23 +11,25 @@ import { Float32BufferAttribute, Matrix4, MeshStandardMaterial, type BufferGeome
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { coloredPartsGeometry, type Part } from './coloredParts';
 
-const YELLOW = '#f6d24a';
+// 색은 장난감처럼 쨍하게 (2026-11 사용자 요청)
+const YELLOW = '#ffd60a';
 /** 날개: 몸보다 조금 진한 노랑 (2026-11 사용자 요청: 날개도 귀엽게) */
-const WING = '#eebd2c';
-const BEAK = '#f2953a';
+const WING = '#ffbe0b';
+const BEAK = '#ff7b00';
 const EYE = '#2b2420';
 
 /** 오리 한 마리 (머리가 +x 쪽, 물에 닿는 배 아래가 y = 0) */
 const DUCK: Part[] = [
-  { ball: [0, 0.17, 0], radius: 0.2, scale: [1.25, 0.85, 1], color: YELLOW },
+  // 몸통: 덜 길쭉하게 · 더 매끈하게 (조각 18개) — 둥근 고무 오리처럼 (사용자 요청)
+  { ball: [0, 0.18, 0], radius: 0.2, scale: [1.12, 0.92, 1], color: YELLOW, segments: 18 },
   // 양옆 날개: 납작한 타원을 몸 옆에 붙이고 꼬리 쪽을 살짝 들어 올린다
-  { ball: [-0.03, 0.2, 0.18], radius: 0.11, scale: [1.3, 0.6, 0.35], rotation: [0.15, 0, 0.3], color: WING, segments: 10 },
-  { ball: [-0.03, 0.2, -0.18], radius: 0.11, scale: [1.3, 0.6, 0.35], rotation: [-0.15, 0, 0.3], color: WING, segments: 10 },
-  { ball: [-0.24, 0.27, 0], radius: 0.07, scale: [1.3, 0.8, 0.9], rotation: [0, 0, 0.9], color: YELLOW, segments: 8 },
-  { ball: [0.14, 0.39, 0], radius: 0.13, color: YELLOW },
-  { ball: [0.27, 0.37, 0], radius: 0.06, scale: [1.5, 0.55, 1.1], color: BEAK, segments: 10 },
-  { ball: [0.22, 0.44, 0.07], radius: 0.022, color: EYE, segments: 6 },
-  { ball: [0.22, 0.44, -0.07], radius: 0.022, color: EYE, segments: 6 },
+  { ball: [-0.03, 0.21, 0.18], radius: 0.11, scale: [1.25, 0.65, 0.38], rotation: [0.15, 0, 0.3], color: WING, segments: 14 },
+  { ball: [-0.03, 0.21, -0.18], radius: 0.11, scale: [1.25, 0.65, 0.38], rotation: [-0.15, 0, 0.3], color: WING, segments: 14 },
+  { ball: [-0.22, 0.28, 0], radius: 0.07, scale: [1.3, 0.8, 0.9], rotation: [0, 0, 0.9], color: YELLOW, segments: 10 },
+  { ball: [0.13, 0.4, 0], radius: 0.13, color: YELLOW, segments: 16 },
+  { ball: [0.26, 0.38, 0], radius: 0.06, scale: [1.5, 0.55, 1.1], color: BEAK, segments: 12 },
+  { ball: [0.21, 0.45, 0.07], radius: 0.022, color: EYE, segments: 6 },
+  { ball: [0.21, 0.45, -0.07], radius: 0.022, color: EYE, segments: 6 },
 ];
 
 /** 오리 크기 배율 (2026-11 사용자 요청: 처음 크기의 50%) */
@@ -59,7 +61,8 @@ function ducks(): { geometry: BufferGeometry; material: MeshStandardMaterial } {
   const geometry = mergeGeometries(pieces, false);
   one.dispose();
   for (const p of pieces) p.dispose();
-  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 });
+  // 고무 장난감처럼 살짝 반질반질하게 (덜 거칠게 하면 색이 더 밝고 쨍해 보인다)
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uDuckTime = time;
     shader.vertexShader = shader.vertexShader
