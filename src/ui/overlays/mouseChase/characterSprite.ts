@@ -24,10 +24,10 @@ import {
   WebGLRenderer,
   type Bone,
   type Object3D,
-  type SkinnedMesh,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { stiffenFeet } from '@/world/player/stiffenFeet';
 
 /** 찍는 그림 높이 (px). 게임 화면에서 캐릭터는 이보다 작게 그려진다. 너비는 뛰는 다리가 다 들어가게 정한다 */
 const SHOT_HEIGHT = 384;
@@ -101,7 +101,8 @@ async function render(url: string): Promise<CharacterSprites | null> {
     if ((node as Bone).isBone) bones[node.name] = node as Bone;
   });
   const rigged = !!(bones.leg_L && bones.leg_R);
-  if (rigged) stiffenFeet(model, bones);
+  // 신발이 정강이를 따라 늘어나지 않게 (world/player/stiffenFeet — 게임 속 캐릭터와 같은 처리)
+  if (rigged) stiffenFeet(model);
 
   // 바깥 틀은 오른쪽(+x)을 보게 돌리고, 안쪽 모델은 앞으로 숙인다 (모델은 +z 를 본다)
   const turn = new Group();
@@ -159,49 +160,6 @@ async function render(url: string): Promise<CharacterSprites | null> {
     renderer.dispose();
     renderer.forceContextLoss();
   }
-}
-
-/**
- * 신발을 정강이에 단단히 붙인다 (찍을 때만 — 게임 속 3D 캐릭터는 그대로).
- * 자동 뼈대는 발끝 꼭짓점 일부가 몸통(root)이나 허벅지 쪽 무게를 함께 받아서, 다리를 크게 움직이면 신발이 늘어나고
- * 뾰족한 조각이 튀어나왔다 (2026-11 사용자: 신발이 엉성하게 늘어나 있다). 발목 아래 꼭짓점은 그쪽 정강이만 따르게 한다.
- */
-function stiffenFeet(model: Object3D, bones: Record<string, Bone>): void {
-  model.updateMatrixWorld(true);
-  model.traverse((node) => {
-    const mesh = node as SkinnedMesh;
-    if (!mesh.isSkinnedMesh) return;
-    const geometry = mesh.geometry;
-    const position = geometry.getAttribute('position');
-    const skinIndex = geometry.getAttribute('skinIndex');
-    const skinWeight = geometry.getAttribute('skinWeight');
-    if (!position || !skinIndex || !skinWeight) return;
-    const shinL = mesh.skeleton.bones.indexOf(bones.shin_L);
-    const shinR = mesh.skeleton.bones.indexOf(bones.shin_R);
-    if (shinL < 0 || shinR < 0) return;
-    geometry.computeBoundingBox();
-    const box = geometry.boundingBox!;
-    // 발목 높이: 키의 13% (신발 높이 — 11% 는 신발 입구가 조금 남아 늘어났다). 왼 · 오른쪽은 두 정강이 뼈 중 가까운 쪽
-    const ankle = box.min.y + (box.max.y - box.min.y) * 0.13;
-    const toMesh = mesh.matrixWorld.clone().invert();
-    const left = bones.shin_L.getWorldPosition(new Vector3()).applyMatrix4(toMesh);
-    const right = bones.shin_R.getWorldPosition(new Vector3()).applyMatrix4(toMesh);
-    // 발은 정강이 바로 아래 둘레에만 있다 — 바닥까지 내려온 꼬리(공룡) 같은 것은 빼야 다리를 따라 끌려가지 않는다
-    const reach = (box.max.y - box.min.y) * 0.16;
-    for (let i = 0; i < position.count; i++) {
-      if (position.getY(i) > ankle) continue;
-      const x = position.getX(i);
-      const z = position.getZ(i);
-      const dLeft = Math.hypot(x - left.x, z - left.z);
-      const dRight = Math.hypot(x - right.x, z - right.z);
-      if (Math.min(dLeft, dRight) > reach) continue;
-      const bone = dLeft < dRight ? shinL : shinR;
-      skinIndex.setXYZW(i, bone, 0, 0, 0);
-      skinWeight.setXYZW(i, 1, 0, 0, 0);
-    }
-    skinIndex.needsUpdate = true;
-    skinWeight.needsUpdate = true;
-  });
 }
 
 /** 그림에서 몸이 있는 범위 (투명하지 않은 픽셀) */

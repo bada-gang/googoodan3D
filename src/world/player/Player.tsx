@@ -12,7 +12,7 @@
  */
 import { useCallback, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Vector3, type Bone, type Group, type SkinnedMesh } from 'three';
+import { Vector3, type Bone, type Group, type Object3D, type SkinnedMesh } from 'three';
 import { MODELS } from '@/config/models';
 import { useGameStore } from '@/state/gameStore';
 import { characterOf, type CharacterId } from '@/types/game';
@@ -22,6 +22,7 @@ import { stepMovement } from '../systems/movement';
 import { groundHeight, player } from '../state/runtime';
 import { isIndoorScene, useWorldScene } from '../state/sceneStore';
 import { BlobShadow } from './BlobShadow';
+import { stiffenFeet } from './stiffenFeet';
 
 /** 발소리 간격 (초) */
 const STEP_INTERVAL = 0.32;
@@ -61,6 +62,11 @@ function ease(bone: Bone | undefined, x: number, z: number, k: number): void {
   if (!bone) return;
   bone.rotation.x += (x - bone.rotation.x) * k;
   bone.rotation.z += (z - bone.rotation.z) * k;
+}
+
+/** 모델을 불러온 뒤 한 번: 신발을 정강이에 단단히 (같은 모양을 쓰는 곳 모두 바뀌고, 두 번 하지 않는다) */
+function stiffenOnLoad(object: Object3D | null): void {
+  if (object) stiffenFeet(object);
 }
 
 export function Player(): React.ReactElement {
@@ -199,6 +205,8 @@ export function Player(): React.ReactElement {
           modelKey={MODELS.characters[characterId]}
           fallback={<ToyKid characterId={characterId} />}
           onBones={onBones}
+          // 신발이 걸을 때 늘어나지 않게 정강이에 단단히 붙인다 (stiffenFeet, 처음 한 번)
+          onLoaded={stiffenOnLoad}
         />
       </group>
     </group>

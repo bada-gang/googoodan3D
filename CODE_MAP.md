@@ -122,6 +122,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 해 · 그림자 범위 · 환경맵 | `src/world/rendering/lighting.tsx` |
 | 미리 그린 그림자 (건물 · 울타리 · 덤불 · 꾸미기로 놓은 가구 · 밭 나무 · 집 안 창틀/문) | `src/world/rendering/bakedShadows.tsx`, `groundShadow.ts`. 가구는 `DecorateRules.bakeShadows` (집 안 · 마당 켜짐, 집 안 그림자 색은 `homeLayout.ts` 의 `HOME_SHADOW`), 밭 나무는 `farm/FarmPlot.tsx` (흙도 받는다: `PlotBeds.tsx`) |
 | 게임 시작 로딩 (마당 · 시장 3D 모델 36개를 미리 받고 "마을을 준비하는 중… n / 전체", 집 안 가구 · 마당 설치물 · 마굿간 물건은 처음 볼 때 받음) | `src/world/rendering/OutdoorPreload.tsx` (로딩 화면: `ui/screens/GameScreen.tsx`, 상태: `state/uiStore` 의 preload · modelsReady) |
+| 캐릭터 신발이 걸을 때 늘어나지 않게 (발목 아래 꼭짓점을 정강이에만 붙임, 게임 속 캐릭터 · 쥐 쫓기 옆모습 함께) | `src/world/player/stiffenFeet.ts` |
 | 그림자용 저해상도 사본 | `src/world/rendering/shadowProxies.ts` (만드는 쪽: `scripts/lib/shadowProxy.ts`) |
 | 3D 변환이 놓친 천 체크무늬 다시 칠하기 (피크닉 세트, `config/furniture3d` 의 `checker`) · 옆을 보는 모델 돌리기(`yaw`) | `scripts/lib/checkerPaint.ts` (부르는 곳: `scripts/gen-model.ts` 경량화 단계) |
 | 밤낮 색 · 별 · 밤 불빛 | `src/world/rendering/dayNight.tsx` |
