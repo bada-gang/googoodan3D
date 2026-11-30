@@ -11,7 +11,8 @@ export function useGameBridge(): void {
     const disposers = [
       gameEvents.on('scene:changed', ({ sceneKey }) => {
         useUiStore.getState().setScene(sceneKey);
-        useUiStore.getState().setBooting(false);
+        // 처음에는 마당 · 시장 모델을 다 받은 뒤에 화면을 연다 (world/rendering/OutdoorPreload 가 끈다)
+        if (useUiStore.getState().modelsReady) useUiStore.getState().setBooting(false);
         // 장면이 바뀌면 열려 있던 오버레이는 닫는다.
         if (useUiStore.getState().overlay !== null) useUiStore.getState().closeOverlay();
       }),

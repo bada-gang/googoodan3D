@@ -27,6 +27,7 @@ import { DEBUG_HANDLES, setupDevTools } from './debug/devSetup';
 import { TEST_FLAGS } from './debug/testFlags';
 import { SoftEnvironment, Sun } from './rendering/lighting';
 import { CameraRig } from './systems/CameraRig';
+import { OutdoorPreload } from './rendering/OutdoorPreload';
 import { InputSystem } from './systems/InputSystem';
 
 /** 집 안에서 벽 너머로 보이는 빈 곳의 색 (하늘이 보이면 어색하다) */
@@ -83,6 +84,8 @@ export default function WorldRoot(): React.ReactElement {
       />
       <InputSystem />
       <InteractionSystem />
+      {/* 게임 시작 로딩: 마당 · 시장 모델을 미리 받는다 (그동안 로딩 화면, ui/screens/GameScreen) */}
+      <OutdoorPreload />
 
       {scene === 'YardScene' && <YardWorld />}
       {scene === 'HomeScene' && <HomeWorld />}

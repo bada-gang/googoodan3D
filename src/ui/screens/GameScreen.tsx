@@ -26,6 +26,7 @@ export function GameScreen(): React.ReactElement {
   useGameBridge();
   const overlay = useUiStore((s) => s.overlay);
   const booting = useUiStore((s) => s.booting);
+  const preload = useUiStore((s) => s.preload);
   const scene = useUiStore((s) => s.currentScene);
 
   // 미니게임에는 자체 정보 막대가 있어서 상단 HUD 와 겹친다. 그동안은 숨긴다. (요청 5)
@@ -38,6 +39,18 @@ export function GameScreen(): React.ReactElement {
           {!inMiniGame && <GameHUD />}
           <TouchControls />
         </>
+      )}
+
+      {/* 게임 시작 로딩: 마당 · 시장 모델을 다 받을 때까지 (world/rendering/OutdoorPreload) — 받는 중인 임시 모양이 보이지 않게 덮는다 */}
+      {booting && (
+        <div className="pointer-events-auto absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-sky-soft">
+          <p className="font-game animate-pulse text-[2.2rem] text-ink">마을을 준비하는 중…</p>
+          {preload && preload.total > 0 && (
+            <p className="font-game text-[1.3rem] text-ink-soft tabular-nums">
+              {preload.done} / {preload.total}
+            </p>
+          )}
+        </div>
       )}
 
       <ToastLayer />

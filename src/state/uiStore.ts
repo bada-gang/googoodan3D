@@ -48,6 +48,10 @@ interface UiState {
    * (world/WorldRoot 의 frameloop). 지금은 쥐를 쫓아라! 게임 화면이 켠다
    */
   worldPaused: boolean;
+  /** 게임 시작 로딩: 마당 · 시장 모델을 몇 개 받았는지 (world/rendering/OutdoorPreload). 아직 시작 전이면 null */
+  preload: { done: number; total: number } | null;
+  /** 마당 · 시장 모델을 다 받았는지 (그 전에는 booting 을 끄지 않는다) */
+  modelsReady: boolean;
 
   setScreen: (screen: AppScreen) => void;
   setScene: (scene: SceneKey) => void;
@@ -61,6 +65,8 @@ interface UiState {
   showLevelUp: (level: number | null) => void;
   setBooting: (booting: boolean) => void;
   setWorldPaused: (paused: boolean) => void;
+  setPreload: (preload: { done: number; total: number } | null) => void;
+  setModelsReady: (ready: boolean) => void;
 }
 
 let toastSeq = 0;
@@ -76,6 +82,8 @@ export const useUiStore = create<UiState>()((set) => ({
   levelUpTo: null,
   booting: true,
   worldPaused: false,
+  preload: null,
+  modelsReady: false,
 
   setScreen: (screen) => set({ screen }),
   setScene: (currentScene) => set({ currentScene }),
@@ -96,4 +104,6 @@ export const useUiStore = create<UiState>()((set) => ({
   showLevelUp: (levelUpTo) => set({ levelUpTo }),
   setBooting: (booting) => set({ booting }),
   setWorldPaused: (worldPaused) => set({ worldPaused }),
+  setPreload: (preload) => set({ preload }),
+  setModelsReady: (modelsReady) => set({ modelsReady }),
 }));
