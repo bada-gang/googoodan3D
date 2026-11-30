@@ -291,4 +291,10 @@ export interface MouseChaseRecord {
   plays?: number;
   /** 마지막으로 메달을 받은 밤 (메달은 하룻밤에 한 번 — 일부러 기록을 조금씩 여러 번 넘기지 않게). 예전 저장에는 없다 */
   medalNight?: number | null;
+  /**
+   * 이번 시즌(data/leaderboard 의 season) 내 최고 기록. 랭킹을 초기화하면 시즌이 바뀌어 0 부터 다시 센다.
+   * 예전 저장에는 없다 — 그때는 시즌 0 의 기록이 best 와 같다
+   */
+  season?: number;
+  seasonBest?: number;
 }

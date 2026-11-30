@@ -11,6 +11,7 @@ import { MAX_STUDENTS_PER_CLASS } from '@/types/game';
 import { AddStudentForm } from './AddStudentForm';
 import { ClassBar, type ClassPick } from './ClassBar';
 import { PasscodeGate, useUnlocked } from './PasscodeGate';
+import { MouseChaseRankingCard } from './MouseChaseRankingCard';
 import { StudentDetail } from './StudentDetail';
 import { StudentTable } from './StudentTable';
 import { formatAccuracy, summarizeClass, type StudentRow } from './summary';
@@ -241,6 +242,9 @@ export function TeacherApp(): React.ReactElement {
           onClose={() => setAdding(false)}
         />
       )}
+
+      {/* 미니 게임 랭킹 (모든 반 함께) 보기 · 초기화 */}
+      <MouseChaseRankingCard />
     </div>
   );
 }

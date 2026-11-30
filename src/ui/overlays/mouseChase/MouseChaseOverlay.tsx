@@ -44,7 +44,10 @@ const RESULT_DELAY_MS = 900;
 export function MouseChaseOverlay(): React.ReactElement {
   const closeOverlay = useUiStore((s) => s.closeOverlay);
   const pushToast = useUiStore((s) => s.pushToast);
-  const best = useGameStore((s) => s.mouseChase.best);
+  // 이번 시즌 내 최고 기록 (랭킹이 초기화되면 0 부터). 기록 · 랭킹 문서가 바뀌면 다시 센다
+  useGameStore((s) => s.mouseChase);
+  useGameStore((s) => s.mouseChaseBoard);
+  const best = useGameStore.getState().mouseChaseSeasonBest();
   const topRecord = useGameStore((s) => s.mouseChaseTopRecord);
   // 메달은 하룻밤에 한 번 (이번 밤에 이미 받았으면 1등 기록이어도 메달 없음)
   const gotMedal = useGameStore((s) => s.mouseChaseMedal);
@@ -60,6 +63,10 @@ export function MouseChaseOverlay(): React.ReactElement {
   const characterId = useGameStore((s) => characterOf(s.profile));
   // 시작 화면을 여는 순간 게임 그림 준비를 시작한다 (버튼을 누를 때쯤이면 거의 끝나 있다)
   useEffect(() => preloadChase(characterId), [characterId]);
+  // 시작 화면을 열 때 랭킹 문서를 한 번 새로 읽는다: 이번 시즌 번호(선생님이 초기화했는지)와 결과 화면 랭킹에 쓴다 (문서 하나)
+  useEffect(() => {
+    void useGameStore.getState().loadMouseChaseBoard(true).catch(() => undefined);
+  }, []);
   // 준비가 끝나기 전에 창을 닫으면 게임으로 넘어가지 않는다
   // (개발 모드는 화면을 붙였다 뗐다 다시 붙이므로, 붙을 때마다 true 로 되돌린다)
   const alive = useRef(true);

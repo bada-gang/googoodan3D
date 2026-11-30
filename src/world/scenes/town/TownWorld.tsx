@@ -53,12 +53,7 @@ const PLAZA = { from: { x: 0, z: -3.6 }, to: { x: 0, z: TOWN.mainPathZ - 0.4 }, 
 /** 미리 그리는 그림자를 까는 범위: 걸어 다니는 범위 + 둘러싼 숲과 그 그림자 */
 const TOWN_SHADOW_BOUNDS = forestShadowBounds(TOWN.bounds);
 
-/** 뒤쪽 구석의 나무 (열매 없는 사과나무 모델) */
-const TREES: Vec2[] = [
-  { x: -12, z: -5 },
-  { x: -10.6, z: -6.2 },
-  { x: 10.2, z: -5.4 },
-];
+// 벤치 뒤 구석의 나무 3그루(사과나무 모델)는 2026-11 사용자 요청으로 뺐다 (둘레 숲은 그대로)
 
 export function TownWorld(): React.ReactElement {
   useEffect(() => {
@@ -82,7 +77,6 @@ export function TownWorld(): React.ReactElement {
       ...DECOR.filter((item) => item.radius > 0).map(
         (item, i): [string, Obstacle] => [`town_decor_${i}`, { kind: 'circle', x: item.x, z: item.z, radius: item.radius }],
       ),
-      ...TREES.map((tree, i): [string, Obstacle] => [`town_tree_${i}`, { kind: 'circle', x: tree.x, z: tree.z, radius: 0.6 }]),
     ];
     for (const [key, obstacle] of list) obstacles.set(key, obstacle);
     return () => {
@@ -150,11 +144,6 @@ export function TownWorld(): React.ReactElement {
           <group key={i} position={[item.x, 0, item.z]} rotation-y={item.rotation ?? 0} scale={item.scale ?? 1}>
             <GltfModel modelKey={furnitureModelKey(item.id)} fallback={<FallbackDecor />} />
             {FURNITURE_3D[item.id]?.glow && <NightGlow y={FURNITURE_3D[item.id].glow!.y} size={FURNITURE_3D[item.id].glow!.size} />}
-          </group>
-        ))}
-        {TREES.map((tree, i) => (
-          <group key={i} position={[tree.x, 0, tree.z]} rotation-y={i * 1.7}>
-            <GltfModel modelKey={MODELS.trees.apple} fallback={<FallbackDecor />} />
           </group>
         ))}
       </StaticShadow>

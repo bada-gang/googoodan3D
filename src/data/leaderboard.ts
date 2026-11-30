@@ -5,6 +5,10 @@
  *  - 보기: 문서 하나만 읽는다
  *  - 쓰기: 내 최고 기록을 넘겼고, 그 기록이 1~TOP 등 안에 들 때만 고쳐 쓴다
  * 이름 · 얼굴은 기록을 세울 때의 것이다 (나중에 이름을 바꾸면 다음 기록 때 바뀐다).
+ *
+ * 시즌: 선생님 화면에서 랭킹을 초기화하면 시즌 번호가 1 오르고 랭킹이 빈다 (2026-11 사용자 요청).
+ * 학생은 "이번 시즌 내 최고 기록"을 따로 적어 두어(types/game 의 MouseChaseRecord.season · seasonBest),
+ * 새 시즌에는 0칸부터 다시 겨룬다 — 학생마다 저장을 고치지 않아도 된다.
  * 서버 저장은 data/firebase (트랜잭션: 읽고 고쳐 쓰기를 한 번에), 이 기기 저장은 data/local.
  */
 import type { AvatarId } from '@/types/game';
@@ -21,12 +25,19 @@ export interface BoardEntry {
 }
 
 export interface Leaderboard {
+  /** 시즌 번호 (랭킹을 초기화할 때마다 1 오른다). 예전 문서에는 없다 — 0 */
+  season?: number;
   /** 1등부터 TOP 등까지 (전체) */
   top: BoardEntry[];
 }
 
+/** 이 랭킹의 시즌 번호 */
+export function boardSeason(board: Leaderboard): number {
+  return board.season ?? 0;
+}
+
 export function emptyLeaderboard(): Leaderboard {
-  return { top: [] };
+  return { season: 0, top: [] };
 }
 
 /** 지금 1등 기록 (아무도 없으면 0) */
@@ -49,5 +60,5 @@ export function mergeEntry(board: Leaderboard, entry: BoardEntry): { board: Lead
     .sort((a, b) => b.best - a.best || a.name.localeCompare(b.name))
     .slice(0, TOP);
   const changed = next.some((e) => e.playerId === entry.playerId) || !!mine;
-  return changed ? { board: { top: next }, changed: true } : { board, changed: false };
+  return changed ? { board: { season: boardSeason(board), top: next }, changed: true } : { board, changed: false };
 }
