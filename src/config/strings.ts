@@ -41,6 +41,7 @@ export const AVATARS = [
   { id: 'fox', name: '여우' },
   { id: 'bird', name: '파랑새' },
   { id: 'frog', name: '개구리' },
+  { id: 'dog', name: '강아지' },
 ] as const satisfies readonly { id: AvatarId; name: string }[];
 
 export function avatarName(id: AvatarId): string {

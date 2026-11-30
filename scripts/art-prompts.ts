@@ -70,6 +70,10 @@ export const ART_PROMPTS: Record<string, string> = {
   [ASSETS.avatars.fox]: 'the head of a cute orange fox with a white muzzle and pointed ears, front view, friendly smile',
   [ASSETS.avatars.bird]: 'the head of a cute round sky-blue bird with a small yellow beak, front view, friendly',
   [ASSETS.avatars.frog]: 'the head of a cute bright-green frog with big round eyes on top, front view, wide friendly smile',
+  // 2026-11 추가: 허스키 느낌 강아지 (사용자 요청)
+  [ASSETS.avatars.dog]:
+    'the head of a cute husky puppy, front view, friendly smile: grey and white fur with the classic husky face mask (white face, grey forehead and cheeks), ' +
+    'two pointed upright triangle ears with pink inner ears, big bright light-blue eyes, small round black nose',
 
   /* ---- 수확물 ---- */
   [ASSETS.crops.apple]: 'one glossy red apple (#e8524a) with a short brown stem and one small green leaf',

@@ -22,6 +22,7 @@ export const ASSETS = {
     fox: 'avatar_fox',
     bird: 'avatar_bird',
     frog: 'avatar_frog',
+    dog: 'avatar_dog',
   },
   crops: {
     apple: 'crop_apple',

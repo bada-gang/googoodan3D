@@ -16,7 +16,8 @@ export function AvatarGrid({
   onSelect: (id: AvatarId) => void;
 }): React.ReactElement {
   return (
-    <div className="grid grid-cols-6 gap-3">
+    // 7개(강아지 추가)가 한 줄에 들어가게 칸을 조금 줄였다 (118 → 104px)
+    <div className="grid grid-cols-7 gap-3">
       {AVATARS.map((item) => (
         <button
           key={item.id}
@@ -28,12 +29,12 @@ export function AvatarGrid({
           aria-label={item.name}
           aria-pressed={selected === item.id}
           className={[
-            'panel-paper flex h-[118px] w-[118px] items-center justify-center transition',
+            'panel-paper flex h-[104px] w-[104px] items-center justify-center transition',
             selected === item.id ? 'ring-4 ring-gold ring-offset-2' : 'opacity-80',
           ].join(' ')}
         >
           {/* 동물 이름은 띄우지 않는다 (그림만). 화면 읽기용 이름은 aria-label 에 */}
-          <Icon src={avatarIcon(item.id)} size={86} alt="" />
+          <Icon src={avatarIcon(item.id)} size={78} alt="" />
         </button>
       ))}
     </div>

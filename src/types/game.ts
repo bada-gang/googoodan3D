@@ -11,7 +11,9 @@ export type AvatarId =
   | 'cat'
   | 'fox'
   | 'bird'
-  | 'frog';
+  | 'frog'
+  // 2026-11 추가 (허스키 강아지)
+  | 'dog';
 
 /** 게임 안에서 움직이는 내 캐릭터. 목록에서 고르는 아바타 아이콘과는 별개다. */
 export type CharacterId = 'boy' | 'girl' | 'farmer' | 'dino' | 'bunny' | 'astro';
