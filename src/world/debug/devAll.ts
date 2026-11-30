@@ -10,7 +10,7 @@
  * 학급 서버(Firebase)에 저장되는 개발 서버(5173)에서는 하지 않는다 — 진짜 학생 기록을 바꾸면 안 된다.
  * 오프라인 서버(npm run dev:offline, 5174)에서만 채운다.
  */
-import { ANIMAL_LIST, FLOORS, FURNITURE, TREE_LIST, WALLPAPERS, seedIdOf } from '@/config/catalog';
+import { ANIMAL_LIST, FLOORS, FURNITURE, FURNITURE_BY_ID, TREE_LIST, WALLPAPERS, seedIdOf } from '@/config/catalog';
 import { RODS, rodUnlockKey } from '@/config/rods';
 import { FISH_ORDER } from '@/config/fishing';
 import { UNLOCKS } from '@/config/balance';
@@ -72,4 +72,28 @@ export function fillEverything(): void {
   for (const item of FURNITURE) topUp(item.id, 1);
   for (const fish of FISH_ORDER) topUp(fish, 1);
   toast('시험용: 전부 채웠어요', 'reward');
+}
+
+/**
+ * 개발용 ?dev-place=a,b: 마당 설치물을 처음 서는 자리 가까이(집 앞 길 양옆)에 놓는다 (새 설치물을 바로 볼 때).
+ * 같은 주소로 다시 열어도 겹쳐 쌓이지 않게, 전에 이렇게 놓은 것(dev_ 로 시작)은 지우고 다시 놓는다. 오프라인 서버(5174)에서만.
+ */
+export function placeForTest(ids: string[]): void {
+  if (storageMode() !== 'local') {
+    toast('?dev-place 는 오프라인 서버(5174)에서만 돼요', 'warn');
+    return;
+  }
+  const yardIds = ids.filter((id) => FURNITURE_BY_ID[id]?.area === 'yard');
+  // 집 앞 길(x = -8) 양옆에 번갈아: 왼쪽 -10.8, 오른쪽 -5.2 부터 2.6m 씩 바깥으로
+  const spot = (i: number) => ({ x: i % 2 === 0 ? -10.8 - Math.floor(i / 2) * 2.6 : -5.2 + Math.floor(i / 2) * 2.6, z: -0.6 });
+  useGameStore.setState((s) => ({
+    yard: {
+      ...s.yard,
+      placed: [
+        ...s.yard.placed.filter((p) => !p.instanceId.startsWith('dev_')),
+        ...yardIds.map((id, i) => ({ instanceId: `dev_${id}`, itemId: id, ...spot(i), rotation: 0 })),
+      ],
+    },
+  }));
+  if (yardIds.length) toast(`시험용: ${yardIds.length}개를 마당에 놓았어요`, 'reward');
 }
