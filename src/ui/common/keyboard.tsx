@@ -48,7 +48,8 @@ export function KeyHint({ label, className = '' }: { label: string; className?: 
     <span
       aria-hidden
       className={[
-        'font-body pointer-events-none absolute rounded-md border-2 border-[var(--color-ink)] bg-white/90 px-1.5 text-[0.85rem] leading-[1.35] font-bold text-ink',
+        // 버튼 글씨의 그림자가 물려 오지 않게 그림자 없음 (쥐 쫓기 버튼 글씨에 그림자가 있다 — 사용자: 잘 안 보인다)
+        'font-body pointer-events-none absolute rounded-md border-2 border-[var(--color-ink)] bg-white/90 px-1.5 text-[0.85rem] leading-[1.35] font-bold text-ink [text-shadow:none]',
         className || 'top-1 left-1',
       ].join(' ')}
     >
