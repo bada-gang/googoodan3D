@@ -69,7 +69,7 @@ export function DecorateOverlay(): React.ReactElement {
   };
 
   const cancelHold = () => {
-    audio.play('tap');
+    // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
     // 도구를 다시 보내면 3D 월드 쪽에서 들고 있던 것을 내려놓는다.
     gameEvents.emit('decorate:tool', { tool });
   };

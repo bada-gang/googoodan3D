@@ -132,7 +132,7 @@ export function ProfileSelectScreen({
             {onBack && (
               <GameButton
                 onClick={() => {
-                  audio.play('tap');
+                  // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
                   onBack();
                 }}
               >

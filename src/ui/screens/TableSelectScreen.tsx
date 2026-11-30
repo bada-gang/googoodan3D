@@ -79,14 +79,13 @@ export function TableSelectScreen({
     setSets((prev) => (prev.includes(set) ? prev.filter((s) => s !== set) : [...prev, set]));
   };
 
+  // 아래 두 동작은 GameButton 에 붙어 딸깍을 GameButton 이 낸다
   const selectAll = () => {
-    audio.play('tap');
     setSelected([...TABLES]);
     setPickNote('');
   };
 
   const selectPractice = () => {
-    audio.play('tap');
     const pick = pickPracticeTables(stats);
     setSelected(pick.tables);
     setPickNote(pick.reason);
@@ -211,7 +210,7 @@ export function TableSelectScreen({
             tone="white"
             className={`${SMALL_BUTTON} justify-self-end`}
             onClick={() => {
-              audio.play('tap');
+              // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
               setAvatar(profile.avatarId);
               setCharacter(characterOf(profile));
               setPicking(true);
@@ -223,7 +222,7 @@ export function TableSelectScreen({
             tone="white"
             className={`${SMALL_BUTTON} justify-self-start`}
             onClick={() => {
-              audio.play('tap');
+              // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
               setNewName(profile.displayName);
               setRenaming(true);
             }}
@@ -318,7 +317,7 @@ export function TableSelectScreen({
             tone="orange"
             disabled={selected.length === 0 && sets.length === 0}
             onClick={() => {
-              audio.play('tap');
+              // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
               setSelected([]);
               setSets([]);
               setPickNote('');
