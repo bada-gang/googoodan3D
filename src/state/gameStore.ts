@@ -13,7 +13,7 @@
  *  - animalSlice    동물 (들이기 · 먹이 · 생산물)
  *  - decorateSlice  꾸미기 (가구 놓기 · 벽지 · 바닥)
  *  - fishingSlice   낚시 (오늘 던진 횟수 · 물고기 도감)
- *  - mouseChaseSlice 마굿간 밤 미니 게임 '쥐를 쫓아라!' (밤마다 3번까지 · 최고 기록 · 메달)
+ *  - mouseChaseSlice 마굿간 밤 미니 게임 '쥐를 쫓아라!' (밤마다 5번까지 · 최고 기록 · 메달)
  *  - learningSlice  학습 기록
  *  - saveData       저장 데이터 모양 (처음 상태, 오래된 저장본 메꾸기)
  */

@@ -8,8 +8,8 @@ import { isFishing } from '@/state/fishingStore';
 import { useUiStore } from '@/state/uiStore';
 import { PLAYER_RADIUS, input, obstacles, player, walkBounds } from '../state/runtime';
 
-/** 최고 속도 (m/s). 2학년이 조작하기에 너무 빠르지 않게 */
-export const WALK_SPEED = 4;
+/** 최고 속도 (m/s). 2학년이 조작하기에 너무 빠르지 않게 (2026-12 사용자 요청: 4 → 5% 빠르게) */
+export const WALK_SPEED = 4.2;
 /** 속도가 목표에 다가가는 정도. 클수록 바로 서고 바로 출발한다 */
 const ACCELERATION = 12;
 /** 땅 톡 치기로 이 거리 안에 오면 도착 */

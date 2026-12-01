@@ -10,7 +10,7 @@ export const MOUSE_CHASE = {
   /** 이름 */
   name: '쥐를 쫓아라!',
   /** 한 밤에 할 수 있는 판 수 (2026-11 사용자 요청: 1 → 3). 아침이 되면 남은 기회는 사라진다 */
-  playsPerNight: 3,
+  playsPerNight: 5, // 2026-12 사용자 요청: 3 → 5
   /** 몇 칸마다 문제를 낼지 (학생이 고른 단 · 문제 묶음에서) */
   questionEvery: 20,
   /** 최고 기록을 넘기면 받는 메달(가방에 들어간다)의 파는 값 (config/catalog SELL_PRICE.medal) */

@@ -32,7 +32,7 @@ import { PondDucks } from '../props/PondDucks';
 import { StaticShadow } from '../rendering/bakedShadows';
 import { burstStars } from '../effects/effects';
 import { toast } from './gameplay';
-import { obstacles, player } from '../state/runtime';
+import { PLAYER_RADIUS, obstacles, player } from '../state/runtime';
 
 /** 놓는 자리를 이 간격에 맞춘다 (m). 줄 맞춰 놓기 쉽게 */
 const GRID = 0.25;
@@ -106,6 +106,24 @@ function snap(value: number): number {
   return Math.round(value / GRID) * GRID;
 }
 
+/**
+ * 물건을 내 캐릭터 자리(또는 바로 옆)에 놓았으면 캐릭터를 물건 바깥으로 살짝 비켜 세운다 (2026-12 사용자 요청).
+ * 물건 가운데에서 캐릭터 쪽으로 밀어낸다. 딱 가운데면 카메라 쪽(+z)으로. 밟고 지나가는 물건(카펫 · 돌길)은 그대로
+ */
+function stepAside(itemId: string, x: number, z: number): void {
+  const size = FURNITURE_3D[itemId];
+  if (!size || size.walkable || size.wall) return;
+  const clear = size.radius * 0.8 + PLAYER_RADIUS + 0.15;
+  const dx = player.position.x - x;
+  const dz = player.position.z - z;
+  const distance = Math.hypot(dx, dz);
+  if (distance >= clear) return;
+  const nx = distance > 0.01 ? dx / distance : 0;
+  const nz = distance > 0.01 ? dz / distance : 1;
+  player.position.x = x + nx * clear;
+  player.position.z = z + nz * clear;
+}
+
 /** 이 자리에 이 물건을 놓을 수 있는지 */
 function canPlace(itemId: string, x: number, z: number, ignoreId: string | null): boolean {
   if (!rules) return false;
@@ -148,7 +166,7 @@ function canPlace(itemId: string, x: number, z: number, ignoreId: string | null)
         return false;
       }
     }
-    if (Math.hypot(player.position.x - x, player.position.z - z) < r + 0.3) return false;
+    // 내 캐릭터 자리는 막지 않는다 — 놓을 때 캐릭터가 살짝 비킨다 (stepAside, 2026-12 사용자 요청)
   }
   return true;
 }
@@ -206,12 +224,14 @@ export function decorateFloorTap(x: number, z: number): boolean {
   }
 
   const store = useGameStore.getState();
+  const heldId = itemId;
   if (state.pendingItemId) {
     const placed = store.placeItem(rules.area, state.pendingItemId, ghost.x, ghost.z);
     if (placed) gameEvents.emit('decorate:placed', { instanceId: placed.instanceId });
   } else if (state.movingId) {
     store.moveItem(rules.area, state.movingId, ghost.x, ghost.z);
   }
+  stepAside(heldId, ghost.x, ghost.z);
   audio.play('place');
   burstStars({ x: ghost.x, y: 0.6, z: ghost.z }, 6);
   useDecorate.setState({ pendingItemId: null, movingId: null, ghost: null });

@@ -1,5 +1,5 @@
 /**
- * 마굿간 쥐 쫓기('쥐를 쫓아라!')를 지금 할 수 있는지 — 밤이고 이번 밤 기회(3번)가 남았다 (state/game/mouseChaseSlice).
+ * 마굿간 쥐 쫓기('쥐를 쫓아라!')를 지금 할 수 있는지 — 밤이고 이번 밤 기회(5번)가 남았다 (state/game/mouseChaseSlice).
  * 밤은 벽시계로 바뀌므로 몇 초마다 다시 본다. 마당의 말풍선(yard/pen/BarnMouseBubble)과 마굿간의 쥐(barn/NightMouse)가 쓴다.
  */
 import { useEffect, useState } from 'react';

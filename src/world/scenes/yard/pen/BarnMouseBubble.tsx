@@ -1,6 +1,6 @@
 /**
  * 밤 알림: 마굿간 문 손잡이 위에 뜨는 말풍선 "쥐가 들어왔다!" (사용자 요청 — 알림 글 대신).
- * 밤이고 이번 밤 쥐 쫓기 기회(3번)가 남았을 때만 보인다 (gameplay/useMouseChaseAvailable). 말풍선 모양은 props/SpeechBubble.
+ * 밤이고 이번 밤 쥐 쫓기 기회(5번)가 남았을 때만 보인다 (gameplay/useMouseChaseAvailable). 말풍선 모양은 props/SpeechBubble.
  */
 import { useMouseChaseAvailable } from '../../../gameplay/useMouseChaseAvailable';
 import { BUBBLE_TAIL, SpeechBubble } from '../../../props/SpeechBubble';
