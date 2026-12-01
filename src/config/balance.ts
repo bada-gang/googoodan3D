@@ -128,7 +128,7 @@ export function produceAmount(wrongAttempts: number): number {
  */
 export const ANIMAL_REST = {
   collectsBeforeRest: 3,
-  restMinutes: 3,
+  restMinutes: 2, // 2026-12 사용자 요청: 3 → 2분
 } as const;
 
 /* --------------------------------- 랜덤 상자 -------------------------------- */
