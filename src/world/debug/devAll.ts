@@ -14,7 +14,10 @@ import { ANIMAL_LIST, FLOORS, FURNITURE, FURNITURE_BY_ID, TREE_LIST, WALLPAPERS,
 import { RODS, rodUnlockKey } from '@/config/rods';
 import { FISH_ORDER } from '@/config/fishing';
 import { UNLOCKS } from '@/config/balance';
-import { storageMode } from '@/data';
+import { repositories, storageMode } from '@/data';
+import { TOP } from '@/data/leaderboard';
+import { AVATARS } from '@/config/strings';
+import { useUiStore } from '@/state/uiStore';
 import { useGameStore } from '@/state/gameStore';
 import { todayKey } from '@/state/game/saveData';
 import type { TreeSpeciesId } from '@/types/game';
@@ -95,4 +98,22 @@ export function placeForTest(ids: string[]): void {
     },
   }));
   console.info(`[dev] ?dev-place: ${yardIds.join(', ')} 를 마당에 놓았다`);
+}
+
+/** 개발용 ?dev-rank: 쥐 쫓기 랭킹에 시험 기록 TOP 명(5칸 ~ 50칸)을 넣고 쥐 쫓기 창을 연다. 오프라인 서버(5174)에서만 */
+export async function fillRanking(): Promise<void> {
+  if (storageMode() !== 'local') {
+    console.warn('?dev-rank 는 오프라인 서버(5174)에서만 씁니다.');
+    return;
+  }
+  for (let i = 1; i <= TOP; i += 1) {
+    await repositories().leaderboard.submitMouseChase({
+      playerId: `dev_rank_${i}`,
+      name: `시험${i}`,
+      avatarId: AVATARS[i % AVATARS.length].id,
+      classId: null,
+      best: i * 5,
+    });
+  }
+  useUiStore.getState().openOverlay('mouseChase');
 }

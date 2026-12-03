@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { repositories } from '@/data';
-import { boardSeason, type Leaderboard } from '@/data/leaderboard';
+import { TOP, boardSeason, type Leaderboard } from '@/data/leaderboard';
 import { Button, Card, EmptyNote } from './ui';
 
 export function MouseChaseRankingCard(): React.ReactElement {
@@ -57,7 +57,7 @@ export function MouseChaseRankingCard(): React.ReactElement {
       {error && <p className="mb-2 text-[0.95rem] text-berry">{error}</p>}
       {board && (
         <p className="mb-3 text-[0.9rem] text-ink-soft">
-          시즌 {boardSeason(board) + 1} · 모든 반이 함께 겨루는 1~5등이에요. 초기화하면 새 시즌이 시작돼요.
+          시즌 {boardSeason(board) + 1} · 모든 반이 함께 겨루는 1~{TOP}등이에요. 초기화하면 새 시즌이 시작돼요.
         </p>
       )}
       {!board && !error && <EmptyNote>랭킹을 불러오는 중이에요…</EmptyNote>}

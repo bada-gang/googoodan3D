@@ -14,7 +14,7 @@
 import type { AvatarId } from '@/types/game';
 
 /** 랭킹에 적는 등수 */
-export const TOP = 5;
+export const TOP = 10;
 
 export interface BoardEntry {
   playerId: string;

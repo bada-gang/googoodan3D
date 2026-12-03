@@ -161,6 +161,12 @@ button {
       0 2px 0 rgba(255, 255, 255, 0.55);
   }
 
+  /** 얇고 부드러운 스크롤 막대 (쥐 쫓기 랭킹처럼 아래에 더 있다는 것을 보여 줄 곳) */
+  .soft-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(74, 58, 47, 0.45) transparent;
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

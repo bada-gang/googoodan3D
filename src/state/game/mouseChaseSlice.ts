@@ -32,7 +32,7 @@ export interface MouseChaseResult {
 
 export interface MouseChaseSlice {
   mouseChase: MouseChaseRecord;
-  /** 이번 판 랭킹 문서 (저장하지 않는다, 전체 1~5등). 아직 안 읽었으면 null */
+  /** 이번 판 랭킹 문서 (저장하지 않는다, 전체 1~10등). 아직 안 읽었으면 null */
   mouseChaseBoard: Leaderboard | null;
   /** 새 기록을 랭킹 문서에 넣는 중 (끝나면 mouseChaseBoard 가 채워진다) */
   mouseChaseBoardPending: boolean;

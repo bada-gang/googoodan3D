@@ -1,5 +1,6 @@
 /**
- * '쥐를 쫓아라!' 전체 랭킹 1~5등 (랭킹 문서 하나, data/leaderboard). 반을 나누지 않는다 (사용자 요청).
+ * '쥐를 쫓아라!' 전체 랭킹 1~10등 (랭킹 문서 하나, data/leaderboard).
+ * 줄 크기는 그대로 두고 목록만 스크롤한다 (사용자 요청) — 다섯 줄 반이 보여서 아래에 더 있는 것을 알 수 있다. 반을 나누지 않는다 (사용자 요청).
  * 새 기록을 세웠으면 그때 받은 랭킹을 그대로 보여 주고, 아니면 문서 하나만 읽는다 (state/game/mouseChaseSlice).
  */
 import { useEffect, useState } from 'react';
@@ -33,12 +34,12 @@ export function ChaseRanking(): React.ReactElement {
       {rows.length === 0 ? (
         <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>
       ) : (
-        <ol className="flex flex-col gap-1.5">
+        <ol className="soft-scrollbar flex max-h-[334px] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1.5">
           {rows.map((row, i) => (
             <li
               key={row.playerId}
               className={[
-                'flex items-center gap-3 rounded-xl border-2 px-3 py-1.5',
+                'flex shrink-0 items-center gap-3 rounded-xl border-2 px-3 py-1.5',
                 row.playerId === profile?.id ? 'border-gold bg-gold/25' : 'border-ink/15 bg-white/60',
               ].join(' ')}
             >
