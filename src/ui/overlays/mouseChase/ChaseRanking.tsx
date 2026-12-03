@@ -3,7 +3,7 @@
  * 줄 크기는 그대로 두고 목록만 스크롤한다 (사용자 요청) — 다섯 줄 반이 보여서 아래에 더 있는 것을 알 수 있다. 반을 나누지 않는다 (사용자 요청).
  * 새 기록을 세웠으면 그때 받은 랭킹을 그대로 보여 주고, 아니면 문서 하나만 읽는다 (state/game/mouseChaseSlice).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '@/state/gameStore';
 import { avatarIcon } from '../../common/icons';
 import { Icon } from '../../common/ui';
@@ -23,6 +23,17 @@ export function ChaseRanking(): React.ReactElement {
       .catch(() => setFailed(true));
   }, [board, pending, failed]);
 
+  // 내 줄이 아래에 가려져 있으면 목록을 내 줄까지 내려 둔다 (사용자 요청). 창 전체가 아니라 목록만 움직인다
+  const list = useRef<HTMLOListElement>(null);
+  const myId = profile?.id;
+  useEffect(() => {
+    const box = list.current;
+    const mine = box?.querySelector<HTMLElement>('[data-mine]');
+    if (!box || !mine) return;
+    const bottom = mine.offsetTop + mine.offsetHeight;
+    if (bottom > box.clientHeight) box.scrollTop = mine.offsetTop - (box.clientHeight - mine.offsetHeight) / 2;
+  }, [board, pending, myId]);
+
   if (failed && !board) return <p className="text-[1rem] text-ink-soft">랭킹을 불러오지 못했어요</p>;
   if (!board || pending) return <p className="text-[1rem] text-ink-soft">랭킹을 불러오는 중…</p>;
 
@@ -34,13 +45,14 @@ export function ChaseRanking(): React.ReactElement {
       {rows.length === 0 ? (
         <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>
       ) : (
-        <ol className="soft-scrollbar flex max-h-[334px] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1.5">
+        <ol ref={list} className="soft-scrollbar relative flex max-h-[334px] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1.5">
           {rows.map((row, i) => (
             <li
               key={row.playerId}
+              data-mine={row.playerId === myId || undefined}
               className={[
                 'flex shrink-0 items-center gap-3 rounded-xl border-2 px-3 py-1.5',
-                row.playerId === profile?.id ? 'border-gold bg-gold/25' : 'border-ink/15 bg-white/60',
+                row.playerId === myId ? 'border-gold bg-gold/25' : 'border-ink/15 bg-white/60',
               ].join(' ')}
             >
               <span className="font-game w-8 text-center text-[1.55rem] text-ink">{i + 1}</span>
