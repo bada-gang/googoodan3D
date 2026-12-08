@@ -94,6 +94,8 @@ interface Slot {
   size0: number;
   size1: number;
   spin: number;
+  /** 지금 돌아간 각도. 입자마다 0 부터 (그림 판을 돌려쓰므로 판에 남은 각도를 쓰면 안 된다) */
+  angle: number;
 }
 
 const slots: Slot[] = Array.from({ length: POOL_SIZE }, () => ({
@@ -111,6 +113,7 @@ const slots: Slot[] = Array.from({ length: POOL_SIZE }, () => ({
   size0: 0,
   size1: 0,
   spin: 0,
+  angle: 0,
 }));
 
 /** 빈 자리. 없으면 null (그 입자는 건너뛴다) */
@@ -129,6 +132,7 @@ function launch(slot: Slot, preset: ParticlePreset, at: Point, i: number, count:
   slot.preset = preset;
   slot.age = 0;
   slot.spin = 0;
+  slot.angle = 0;
   slot.x = at.x;
   slot.y = at.y;
   slot.z = at.z;
@@ -222,7 +226,10 @@ export function ParticleField(): React.ReactElement {
       }
       // 마지막 40% 동안 옅어진다
       material.opacity = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4;
-      material.rotation += slot.spin * dt;
+      // 각도는 입자가 들고 있는다. 예전에는 판(material)에 더해서, 반짝이가 돌려 놓은 판을 물방울 · 별이 이어 쓰면
+      // 기울어진 채로 나왔다 (2026-12 영롱한 수확물 반짝이가 잦아지며 보임)
+      slot.angle += slot.spin * dt;
+      material.rotation = slot.angle;
       sprite.position.set(slot.x, slot.y, slot.z);
       sprite.scale.setScalar(slot.size0 + (slot.size1 - slot.size0) * k);
       sprite.visible = true;
