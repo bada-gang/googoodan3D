@@ -184,7 +184,7 @@ export function isFishId(id: string): id is FishId {
   return id in FISH;
 }
 
-/** 레어템: 도감 · 가방 · 가게 · 잡은 카드에서 빛나는 효과를 준다 (ui/common/RareIcon) */
-export function isRare(id: string): boolean {
+/** 전설 물고기: 레어템처럼 빛난다 (config/rare 의 isRare 가 영롱한 수확물과 함께 본다) */
+export function isLegendFish(id: string): boolean {
   return isFishId(id) && FISH[id].size === 'legend';
 }

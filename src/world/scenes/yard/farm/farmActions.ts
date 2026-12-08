@@ -15,6 +15,7 @@ import { audio } from '@/audio/sfx';
 import { burstStars, floatText } from '../../../effects/effects';
 import { spawnParticles } from '../../../effects/particles';
 import { askMath, awardExperience, toast } from '../../../gameplay/gameplay';
+import { celebrateShiny } from '../../../gameplay/shinyHarvest';
 
 /** 물방울이 떨어지기 시작하는 높이 (물 주기 전 단계의 나무 크기) */
 const WATER_HEIGHT: Record<TreeStage, number> = { seed: 0.9, sprout: 1.1, sapling: 2.0, mature: 3.1, fruiting: 3.1 };
@@ -144,12 +145,15 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       // 다 틀려도 최소 1개는 딴다 (HARVEST_BY_ATTEMPTS) — 빈손으로 끝나는 경우는 없다.
       audio.play('harvest');
       burstStars(above(plot.index, 2.4), 6 + result.count * 3);
-      floatText(above(plot.index, 3), `${def.fruitName} +${result.count}`, PALETTE.goldShade);
+      // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
+      const plain = result.count - (result.shiny ? 1 : 0);
+      if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
+      if (result.shiny) celebrateShiny(above(plot.index, 2.4), above(plot.index, 3), def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)
         toast(`${josa(def.name, '이/가')} 열매를 다 맺었어요. 밭이 비었으니 새로 심어 보세요`, 'info');
       } else {
-        toast(`${def.fruitName} ${result.count}개를 얻었어요`, 'reward');
+        if (plain > 0) toast(`${def.fruitName} ${plain}개를 얻었어요`, 'reward');
       }
       awardExperience('HARVEST', math);
     });

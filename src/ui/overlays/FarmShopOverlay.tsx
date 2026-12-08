@@ -18,7 +18,7 @@ import {
 } from '@/config/catalog';
 import { CURRENCY } from '@/config/strings';
 import { ASSETS } from '@/config/assets';
-import { isRare } from '@/config/fishing';
+import { isRare } from '@/config/rare';
 import { useGameStore } from '@/state/gameStore';
 import { useUiStore } from '@/state/uiStore';
 import type { SellableId, SupplyId } from '@/types/game';

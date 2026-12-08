@@ -18,6 +18,7 @@ import {
   speciesOfSeed,
 } from '@/config/catalog';
 import { FISH, FISH_ORDER, isFishId } from '@/config/fishing';
+import { baseOfShiny } from '@/config/shiny';
 import { AVATARS } from '@/config/strings';
 import type {
   AnimalSpeciesId,
@@ -129,8 +130,10 @@ export function seedIcon(species: TreeSpeciesId): string {
   return iconUrl(ASSETS.seeds[species]);
 }
 
+/** 영롱한 수확물은 보통 것의 그림을 쓴다 (금빛 효과는 RareIcon 이 씌운다) */
 export function cropIcon(id: SellableId): string {
-  return iconUrl(ASSETS.crops[id]);
+  const key = (baseOfShiny(id) ?? id) as keyof typeof ASSETS.crops;
+  return iconUrl(ASSETS.crops[key]);
 }
 
 export function animalIcon(species: AnimalSpeciesId): string {
@@ -160,7 +163,7 @@ export function itemIcon(itemId: string): string {
   const seedSpecies = itemId.startsWith('seed_') ? speciesOfSeed(itemId) : null;
   if (seedSpecies) return seedIcon(seedSpecies);
   if (itemId in SUPPLIES) return supplyIcon(itemId as SupplyId);
-  if (itemId in ASSETS.crops) return iconUrl(ASSETS.crops[itemId as SellableId]);
+  if (itemId in ASSETS.crops || baseOfShiny(itemId)) return cropIcon(itemId as SellableId);
   return furnitureIcon(itemId);
 }
 

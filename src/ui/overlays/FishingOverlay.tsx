@@ -9,7 +9,8 @@
  * 낚시 중에는 화면 전체를 덮어(투명) 다른 버튼 · 조이스틱을 막는다.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BITE_MESSAGE, FISH, caughtMessage, isRare } from '@/config/fishing';
+import { BITE_MESSAGE, FISH, caughtMessage } from '@/config/fishing';
+import { isRare } from '@/config/rare';
 import { CURRENCY } from '@/config/strings';
 import { useFishing } from '@/state/fishingStore';
 import { useGameStore } from '@/state/gameStore';

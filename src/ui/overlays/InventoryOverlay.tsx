@@ -4,7 +4,8 @@
  */
 import { useState } from 'react';
 import { SELLABLE_ORDER, SELL_PRICE } from '@/config/catalog';
-import { FISH, FISH_ORDER, FISH_SIZE_LABEL, isRare } from '@/config/fishing';
+import { FISH, FISH_ORDER, FISH_SIZE_LABEL } from '@/config/fishing';
+import { isRare } from '@/config/rare';
 import { CURRENCY } from '@/config/strings';
 import { useGameStore } from '@/state/gameStore';
 import { useUiStore } from '@/state/uiStore';

@@ -4,11 +4,15 @@
  */
 import { FISH, FISH_ORDER } from './fishing';
 import { MOUSE_CHASE } from './mouseChase';
+import { SHINY, SHINY_BASES, shinyIdOf } from './shiny';
 import type {
   AnimalSpeciesId,
   FishId,
+  FruitId,
   ProduceId,
   SellableId,
+  ShinyBaseId,
+  ShinyId,
   SupplyId,
   TreeSpeciesId,
 } from '@/types/game';
@@ -20,7 +24,7 @@ export interface TreeSpecies {
   name: string;
   seedName: string;
   seedPrice: number;
-  fruitId: SellableId;
+  fruitId: FruitId;
   fruitName: string;
   fruitPrice: number;
   /** 열매 맺을 때 한 번에 달리는 개수. HARVEST_BY_ATTEMPTS[0] 과 같아야 무실수 수확이 온전히 들어온다. */
@@ -285,28 +289,12 @@ export const ANIMAL_LIST = Object.values(ANIMAL_SPECIES);
 
 /* -------------------------------- 판매 가격 -------------------------------- */
 
-export const SELL_PRICE: Record<SellableId, number> = {
-  apple: TREE_SPECIES.apple.fruitPrice,
-  orange: TREE_SPECIES.orange.fruitPrice,
-  peach: TREE_SPECIES.peach.fruitPrice,
-  cherry: TREE_SPECIES.cherry.fruitPrice,
-  grape: TREE_SPECIES.grape.fruitPrice,
-  persimmon: TREE_SPECIES.persimmon.fruitPrice,
-  banana: TREE_SPECIES.banana.fruitPrice,
-  blueberry: TREE_SPECIES.blueberry.fruitPrice,
-  tangerine: TREE_SPECIES.tangerine.fruitPrice,
-  kiwi: TREE_SPECIES.kiwi.fruitPrice,
-  egg: ANIMAL_SPECIES.chicken.producePrice,
-  goatMilk: ANIMAL_SPECIES.goat.producePrice,
-  wool: ANIMAL_SPECIES.sheep.producePrice,
-  milk: ANIMAL_SPECIES.cow.producePrice,
-  honey: ANIMAL_SPECIES.bee.producePrice,
-  ...fishRecord((fish) => FISH[fish].price),
-  // 쥐를 쫓아라! 최고 기록 메달
-  medal: MOUSE_CHASE.medalPrice,
+/** 보통 수확물(열매 · 생산물)의 값 · 이름. 영롱한 것의 값 · 이름을 여기서 만든다 */
+const BASE_PRICE: Record<ShinyBaseId, number> = {
+  ...(Object.fromEntries(TREE_LIST.map((t) => [t.fruitId, t.fruitPrice])) as Record<FruitId, number>),
+  ...(Object.fromEntries(ANIMAL_LIST.map((a) => [a.produceId, a.producePrice])) as Record<ProduceId, number>),
 };
-
-export const SELLABLE_NAME: Record<SellableId, string> = {
+const BASE_NAME: Record<ShinyBaseId, string> = {
   apple: '사과',
   orange: '오렌지',
   peach: '복숭아',
@@ -322,6 +310,20 @@ export const SELLABLE_NAME: Record<SellableId, string> = {
   wool: '양털',
   milk: '우유',
   honey: '벌꿀',
+};
+
+export const SELL_PRICE: Record<SellableId, number> = {
+  ...BASE_PRICE,
+  // 영롱한 수확물: 보통 것의 5배 (config/shiny)
+  ...shinyRecord((base) => BASE_PRICE[base] * SHINY.priceMultiplier),
+  ...fishRecord((fish) => FISH[fish].price),
+  // 쥐를 쫓아라! 최고 기록 메달
+  medal: MOUSE_CHASE.medalPrice,
+};
+
+export const SELLABLE_NAME: Record<SellableId, string> = {
+  ...BASE_NAME,
+  ...shinyRecord((base) => SHINY.prefix + BASE_NAME[base]),
   ...fishRecord((fish) => FISH[fish].name),
   medal: '사냥꾼 메달',
 };
@@ -342,9 +344,15 @@ export const SELLABLE_ORDER: SellableId[] = [
   'wool',
   'milk',
   'honey',
+  ...SHINY_BASES.map(shinyIdOf),
   ...FISH_ORDER,
   'medal',
 ];
+
+/** 영롱한 것마다 값 하나씩 (SELL_PRICE · SELLABLE_NAME 에 영롱한 수확물을 채운다) */
+function shinyRecord<T>(value: (base: ShinyBaseId) => T): Record<ShinyId, T> {
+  return Object.fromEntries(SHINY_BASES.map((base) => [shinyIdOf(base), value(base)])) as Record<ShinyId, T>;
+}
 
 /** 물고기마다 값 하나씩 (SELL_PRICE · SELLABLE_NAME 에 물고기를 채운다) */
 function fishRecord<T>(value: (fish: FishId) => T): Record<FishId, T> {

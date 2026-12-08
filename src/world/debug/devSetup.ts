@@ -5,10 +5,12 @@
  *   ?dev-ready      밭마다 열매, 동물 생산물 준비 (저장된 상태를 실제로 바꾼다 — 시험 학생으로만)
  *   ?dev-all        전부 있음: 10레벨 · 돈 · 모든 동물(최대 마릿수) · 밭 8칸에 열매 맺은 나무 · 씨앗 · 가구 · 물고기 도감 (devAll.ts)
  *   ?dev-rank       쥐 쫓기 랭킹에 시험 기록 10명을 넣고 쥐 쫓기 창을 바로 연다 (?daytime=night 와 함께 — 오프라인 서버에서만)
+ *   ?dev-shiny      한 번에 맞히면 언제나 영롱한 수확물이 나온다 (config/shiny)
  *   ?dev-place=a,b  마당 설치물을 처음 서는 자리 앞에 바로 놓는다 (예: ?dev-place=duck_pond,campfire — 오프라인 서버에서만)
  */
 import { gameEvents } from '@/bridge/eventBus';
 import { FURNITURE } from '@/config/catalog';
+import { SHINY_TEST } from '@/config/shiny';
 import { useGameStore } from '@/state/gameStore';
 import { decorateFloorHover, decorateFloorTap, useDecorate } from '../gameplay/decorate';
 import { input, obstacles, player } from '../state/runtime';
@@ -54,6 +56,8 @@ export function setupDevTools(): void {
     // ?dev-place=a,b 면 마당 설치물을 처음 서는 자리 앞에 놓는다 (새 설치물 바로 보기, devAll.ts)
     const place = new URLSearchParams(window.location.search).get('dev-place');
     if (place) placeForTest(place.split(',').map((id) => id.trim()).filter(Boolean));
+    // ?dev-shiny 면 한 번에 맞힐 때마다 영롱한 수확물이 나온다 (영롱한 연출 · 가게 시험용, config/shiny)
+    if (new URLSearchParams(window.location.search).has('dev-shiny')) SHINY_TEST.always = true;
     // ?dev-ready 면 밭마다 열매가 열리고(빈 밭엔 사과나무) 동물은 생산물이 준비된다 (수확 소리 · 연출 시험용)
     if (new URLSearchParams(window.location.search).has('dev-ready')) {
       useGameStore.setState((s) => ({

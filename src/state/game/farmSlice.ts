@@ -1,6 +1,7 @@
 /** 밭: 씨앗 심기, 물 주어 키우기, 열매 따기. */
 import { MAX_HARVESTS_PER_TREE, NEXT_STAGE, harvestAmount } from '@/config/balance';
 import { TREE_SPECIES, seedIdOf } from '@/config/catalog';
+import { rollShiny, shinyIdOf } from '@/config/shiny';
 import type { FarmPlot, TreeSpeciesId } from '@/types/game';
 import { createPlots } from './saveData';
 import type { GameSlice } from './types';
@@ -15,6 +16,8 @@ export interface HarvestResult {
   remaining: number;
   /** 다 따서 나무가 사라졌는지 */
   finished: boolean;
+  /** count 중 1개가 영롱한 열매였는지 (config/shiny) */
+  shiny: boolean;
 }
 
 export interface FarmSlice {
@@ -85,7 +88,10 @@ export const createFarmSlice: GameSlice<FarmSlice> = (set, get) => ({
     const species = TREE_SPECIES[plot.species];
     // 한 번에 맞힐수록 많이 딴다. 나무에 달린 것보다 많이 딸 수는 없다.
     const count = Math.min(plot.fruitCount, harvestAmount(wrongAttempts));
-    if (count > 0) get().addItem(species.fruitId, count);
+    // 한 번에 맞히면 5% 확률로 그중 1개가 영롱한 열매 (config/shiny)
+    const shiny = rollShiny(wrongAttempts, count);
+    if (count - shiny > 0) get().addItem(species.fruitId, count - shiny);
+    if (shiny) get().addItem(shinyIdOf(species.fruitId), shiny);
 
     const harvestCount = plot.harvestCount + 1;
     // 다 딴 나무는 밭에서 사라진다. 그 밖에는 큰 나무로 돌아가 다시 열매를 맺는다.
@@ -107,6 +113,7 @@ export const createFarmSlice: GameSlice<FarmSlice> = (set, get) => ({
       harvestCount,
       remaining: finished ? 0 : MAX_HARVESTS_PER_TREE - harvestCount,
       finished,
+      shiny: shiny > 0,
     };
   },
 });

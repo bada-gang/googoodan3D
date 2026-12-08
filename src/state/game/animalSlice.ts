@@ -1,15 +1,18 @@
 /** 동물: 들이기, 먹이 주기, 생산물 받기. */
 import { produceAmount, ANIMAL_REST } from '@/config/balance';
 import { ANIMAL_SPECIES } from '@/config/catalog';
-import type { AnimalInstance, AnimalSpeciesId, SellableId } from '@/types/game';
+import { rollShiny, shinyIdOf } from '@/config/shiny';
+import type { AnimalInstance, AnimalSpeciesId, ProduceId } from '@/types/game';
 import type { GameSlice } from './types';
 
 export interface ProduceResult {
-  produce: SellableId;
+  produce: ProduceId;
   /** 실제로 받은 개수. 세 번 틀리면 0 일 수 있다. */
   count: number;
   /** 이번으로 정해진 횟수를 채워 쉬기 시작했는지 (config/balance ANIMAL_REST) */
   rests: boolean;
+  /** count 중 1개가 영롱한 생산물이었는지 (config/shiny) */
+  shiny: boolean;
 }
 
 export interface AnimalSlice {
@@ -72,7 +75,10 @@ export const createAnimalSlice: GameSlice<AnimalSlice> = (set, get) => ({
     const produce = ANIMAL_SPECIES[animal.species].produceId;
     // 한 번에 맞힐수록 많이 받는다. (요청 6)
     const count = produceAmount(wrongAttempts);
-    if (count > 0) get().addItem(produce, count);
+    // 한 번에 맞히면 5% 확률로 그중 1개가 영롱한 생산물 (config/shiny)
+    const shiny = rollShiny(wrongAttempts, count);
+    if (count - shiny > 0) get().addItem(produce, count - shiny);
+    if (shiny) get().addItem(shinyIdOf(produce), shiny);
     // 정해진 횟수만큼 받으면 잠시 쉰다 (ANIMAL_REST)
     const collects = (animal.collects ?? 0) + 1;
     const rests = collects >= ANIMAL_REST.collectsBeforeRest;
@@ -90,6 +96,6 @@ export const createAnimalSlice: GameSlice<AnimalSlice> = (set, get) => ({
           : a,
       ),
     }));
-    return { produce, count, rests };
+    return { produce, count, rests, shiny: shiny > 0 };
   },
 });

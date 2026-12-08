@@ -180,7 +180,11 @@ export type FishId =
   | 'crown';
 /** 미니 게임에서 받는 것: 쥐를 쫓아라! 최고 기록 메달 (config/mouseChase) */
 export type TrophyId = 'medal';
-export type SellableId = FruitId | ProduceId | FishId | TrophyId;
+/** 영롱한 것이 나올 수 있는 것: 나무 열매 · 가축 생산물 (config/shiny) */
+export type ShinyBaseId = FruitId | ProduceId;
+/** 영롱한 수확물: 한 번에 맞히면 5% 확률로 나온다. 값 5배 (config/shiny) */
+export type ShinyId = `shiny_${ShinyBaseId}`;
+export type SellableId = FruitId | ProduceId | ShinyId | FishId | TrophyId;
 
 /** 쓰면 없어지는 소모품. 농장 가게에서 산다. */
 export type SupplyId = 'water' | 'feed';

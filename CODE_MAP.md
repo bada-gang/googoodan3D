@@ -44,6 +44,8 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 가구 · 마당 장식 · 벽지 · 바닥재 (종류 · 값, 레벨 해금 없음, 코드로 만드는 것은 `codeBuilt`) | `src/config/decor.ts` |
 | 잡화 낚싯대 (값 · 능력 · 손에 든 색) | `src/config/rods.ts` |
 | 물고기 (이름 · 값 · 무는 정도 · 막대 빠르기와 칸 너비) · 하루 낚시 횟수 | `src/config/fishing.ts` |
+| 영롱한 수확물 (한 번에 맞히면 5% 확률로 열매 · 생산물 1개가 "영롱한 X", 값 5배, 새 그림 없이 보통 그림 + 금빛 효과): 숫자 · id `src/config/shiny.ts` / 나오는 곳 `state/game/farmSlice.ts` · `animalSlice.ts` / 연출(반짝이 · 금빛 글자 · 안내, 소리 없음) `src/world/gameplay/shinyHarvest.ts` | 값 · 이름 · 가게 순서는 `config/catalog.ts` 의 `shinyRecord` |
+| 레어템 금빛 효과를 줄지 (전설 물고기 · 영롱한 수확물) | `src/config/rare.ts` (효과 그림은 `ui/common/RareIcon.tsx`) |
 | 마당 · 시장 배치 (밭 자리, 우리 크기, 건물 위치) | `src/config/layout.ts` |
 | 가구의 3D 크기와 놓는 방식 (바닥/벽) | `src/config/furniture3d.ts` |
 | 3D 모델 목록 · 크기 · 색 보정 | `src/config/models.ts` |
@@ -187,6 +189,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | `?dev-all` | 지금 고른 학생을 "전부 있음"으로 (10레벨 · 100,000원 · 모든 동물 최대 · 밭 8칸 열매 · 씨앗 · 가구 · 물고기). 시험 이름 "전부있음" 에 쓴다 (`world/debug/devAll.ts`) | 오프라인 서버(5174)만 — 학급 서버에서는 하지 않는다 |
 | `?dev-rank` | 쥐 쫓기 랭킹에 시험 기록 10명을 넣고 쥐 쫓기 창을 바로 열기 (`?daytime=night` 와 함께) (`world/debug/devAll.ts` 의 fillRanking) | 오프라인 서버(5174)만 |
 | `?dev-place=a,b` | 마당 설치물을 집 앞 길 양옆에 바로 놓기 (예: `?dev-place=duck_pond,campfire`, 다시 열면 다시 놓음) (`world/debug/devAll.ts` 의 placeForTest) | 오프라인 서버(5174)만 |
+| `?dev-shiny` | 한 번에 맞히면 언제나 영롱한 수확물이 나온다 (`config/shiny.ts` 의 SHINY_TEST) | 개발 서버만 |
 | `?dev-fish=crown` | 낚시할 때 늘 그것이 문다 (물고기 id: `config/fishing.ts`. 막대 빠르기 시험용) | 개발 서버만 |
 | `?daytime=day` / `sunset` / `night` | 시간대 고정 | 개발 서버만 |
 | `?fastday=20` | 밤낮을 20배 빠르게 | 개발 서버만 |
