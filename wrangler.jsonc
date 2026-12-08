@@ -10,7 +10,7 @@
 //    OPENAI_API_KEY 는 그림 생성용이라 배포에는 필요 없다. 절대 넣지 않는다.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "googoodan3d",
+  "name": "99village",
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
