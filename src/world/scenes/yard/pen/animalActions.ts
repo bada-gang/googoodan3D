@@ -78,11 +78,10 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       if (!useGameStore.getState().feedAnimal(animalId)) return;
       audio.play('animal', animalById(animalId)?.species);
       emote(animalId, 'eat');
-      burstStars(above(animalId, body.marker * 0.5), 6);
+      // 먹이를 줄 때는 별을 터뜨리지 않는다 — 생산물이 준비돼도 (2026-12 사용자 요청). 별은 받을 때만
       floatText(above(animalId, body.marker), def.careText ?? '냠냠', PALETTE.accentPink);
       if (animalById(animalId)?.produceReady) {
         toast(`${josa(def.produceName, '이/가')} 준비됐어요!`, 'reward');
-        burstStars(above(animalId, body.marker * 0.7), 9);
       }
       awardExperience('ANIMAL', math);
     });

@@ -77,6 +77,12 @@ export function plotPrompts(plotId: string): InteractionPrompt[] {
 }
 
 /** 연출 위치 (밭 가운데 위) */
+/**
+ * 나무 위 별(열매 맺힘 · 수확 · 영롱한 반짝이)이 터지는 높이 (m).
+ * 2.4 는 너무 위였다 — 태블릿 화면에서 약 1cm(≈0.5m) 내림 (2026-12 사용자 요청)
+ */
+const STAR_HEIGHT = 1.9;
+
 function above(plotIndex: number, height: number): { x: number; y: number; z: number } {
   const { x, z } = plotPosition(plotIndex);
   return { x, y: height, z };
@@ -128,7 +134,7 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       if (before !== after) {
         audio.play('harvest');
         // 열매가 맺히면 글자 없이 별만 터뜨린다 (안내 문구 · "열매 맺음" 글자는 사용자 요청으로 뺐다)
-        if (after === 'fruiting') burstStars(above(plot.index, 2.4), 12);
+        if (after === 'fruiting') burstStars(above(plot.index, STAR_HEIGHT), 12);
         else floatText(above(plot.index, 2.2), STAGE_LABEL[after ?? 'sprout'], PALETTE.leafShade);
       } else {
         floatText(above(plot.index, 1.8), '쑥쑥!', PALETTE.leafShade);
@@ -144,11 +150,11 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       if (!result) return;
       // 다 틀려도 최소 1개는 딴다 (HARVEST_BY_ATTEMPTS) — 빈손으로 끝나는 경우는 없다.
       audio.play('harvest');
-      burstStars(above(plot.index, 2.4), 6 + result.count * 3);
+      burstStars(above(plot.index, STAR_HEIGHT), 6 + result.count * 3);
       // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
       const plain = result.count - (result.shiny ? 1 : 0);
       if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
-      if (result.shiny) celebrateShiny(above(plot.index, 2.4), above(plot.index, 3), def.fruitId, def.fruitName);
+      if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), above(plot.index, 3), def.fruitId, def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)
         toast(`${josa(def.name, '이/가')} 열매를 다 맺었어요. 밭이 비었으니 새로 심어 보세요`, 'info');
