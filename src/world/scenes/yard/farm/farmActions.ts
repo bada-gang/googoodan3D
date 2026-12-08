@@ -154,7 +154,7 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
       const plain = result.count - (result.shiny ? 1 : 0);
       if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
-      if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), above(plot.index, 3), def.fruitId, def.fruitName);
+      if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), def.fruitId, def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)
         toast(`${josa(def.name, '이/가')} 열매를 다 맺었어요. 밭이 비었으니 새로 심어 보세요`, 'info');

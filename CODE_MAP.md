@@ -44,7 +44,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 가구 · 마당 장식 · 벽지 · 바닥재 (종류 · 값, 레벨 해금 없음, 코드로 만드는 것은 `codeBuilt`) | `src/config/decor.ts` |
 | 잡화 낚싯대 (값 · 능력 · 손에 든 색) | `src/config/rods.ts` |
 | 물고기 (이름 · 값 · 무는 정도 · 막대 빠르기와 칸 너비) · 하루 낚시 횟수 | `src/config/fishing.ts` |
-| 영롱한 · 특별한 수확물 (한 번에 맞히면 5% 확률로 1개가 열매는 "영롱한 X"(값 5배) · 생산물은 "특별한 X"(값 4배), 새 그림 없이 보통 그림 + 금빛 효과): 숫자 · id `src/config/shiny.ts` / 나오는 곳 `state/game/farmSlice.ts` · `animalSlice.ts` / 연출(반짝이 · 금빛 글자 · 안내, 소리 없음) `src/world/gameplay/shinyHarvest.ts` | 값 · 이름 · 가게 순서는 `config/catalog.ts` 의 `shinyRecord` |
+| 영롱한 · 특별한 수확물 (한 번에 맞히면 5% 확률로 1개가 열매는 "영롱한 X"(값 5배) · 생산물은 "특별한 X"(값 4배), 새 그림 없이 보통 그림 + 금빛 효과): 숫자 · id `src/config/shiny.ts` / 나오는 곳 `state/game/farmSlice.ts` · `animalSlice.ts` / 연출(반짝이 · 안내만, 떠오르는 글자 · 소리 없음) `src/world/gameplay/shinyHarvest.ts` | 값 · 이름 · 가게 순서는 `config/catalog.ts` 의 `shinyRecord` |
 | 레어템 금빛 효과를 줄지 (전설 물고기 · 영롱한 수확물) | `src/config/rare.ts` (효과 그림은 `ui/common/RareIcon.tsx`) |
 | 마당 · 시장 배치 (밭 자리, 우리 크기, 건물 위치) | `src/config/layout.ts` |
 | 가구의 3D 크기와 놓는 방식 (바닥/벽) | `src/config/furniture3d.ts` |

@@ -103,7 +103,7 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
         toast(`${def.produceName} ${plain}개를 얻었어요`, 'reward');
       }
       if (result.shiny) {
-        celebrateShiny(above(animalId, body.marker * 0.7), above(animalId, body.marker + 0.4), result.produce, def.produceName);
+        celebrateShiny(above(animalId, body.marker * 0.7), result.produce, def.produceName);
       }
       if (result.rests) toast(`${josa(def.name, '이/가')} ${ANIMAL_REST.restMinutes}분 동안 쉬어요. 조금 뒤에 다시 와 주세요`, 'info');
       awardExperience('ANIMAL', math);
