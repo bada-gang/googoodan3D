@@ -1,6 +1,6 @@
 /**
  * '영롱한' 수확물이 나왔을 때의 연출 (config/shiny). 열매 따기 · 생산물 받기가 함께 쓴다.
- *  - 반짝이(레벨업과 같은 입자)를 크게 한 번 더 터뜨리고, 금빛 글자 · 안내를 띄운다
+ *  - 반짝이(레벨업과 같은 입자)를 한 번 더 터뜨리고, 금빛 글자 · 안내("영롱한 X가 나왔어요!")를 띄운다
  *  - 축하 소리는 없다 (2026-12 사용자 요청) — 수확 소리만 그대로 난다
  */
 import { PALETTE } from '@/config/artTokens';
@@ -23,7 +23,8 @@ interface Point {
  */
 export function celebrateShiny(at: Point, textAt: Point, baseName: string): void {
   const name = SHINY.prefix + baseName;
-  spawnParticles('sparkle', at, 24);
+  // 24개는 너무 많았다 — 2/3 로 (2026-12 사용자 요청)
+  spawnParticles('sparkle', at, 16);
   floatText({ x: textAt.x, y: textAt.y + 0.6, z: textAt.z }, `${name} +1`, PALETTE.gold);
-  toast(`${josa(name, '이/가')} 나왔어요! ${SHINY.priceMultiplier}배 값에 팔 수 있어요`, 'reward');
+  toast(`${josa(name, '이/가')} 나왔어요!`, 'reward');
 }
