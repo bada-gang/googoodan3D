@@ -96,6 +96,8 @@ export const PALETTE = {
   creamShade: '#f0e0c4',
   gold: '#f6c453',
   goldShade: '#dba63a',
+  /** 수확 글자("포도 +3" · "달걀 +2") — 영롱한 금빛 글자와 구분되는 밝은 주황 (2026-12 사용자 요청) */
+  harvestText: '#ff8a2a',
   star: '#ffe07d',
   accentPink: '#f6a8bd',
   accentMint: '#8fd8c4',
