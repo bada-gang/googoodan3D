@@ -97,14 +97,14 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       audio.play('harvest');
       emote(animalId, 'happy');
       burstStars(above(animalId, body.marker * 0.7), 6 + result.count * 4);
-      // 영롱한 생산물(config/shiny)은 따로 센다: 달걀 2 + 영롱한 달걀 1
+      // 특별한 생산물(config/shiny)은 따로 센다: 달걀 2 + 특별한 달걀 1
       const plain = result.count - (result.shiny ? 1 : 0);
       if (plain > 0) {
         floatText(above(animalId, body.marker + 0.4), `${def.produceName} +${plain}`, PALETTE.goldShade);
         toast(`${def.produceName} ${plain}개를 얻었어요`, 'reward');
       }
       if (result.shiny) {
-        celebrateShiny(above(animalId, body.marker * 0.7), above(animalId, body.marker + 0.4), def.produceName);
+        celebrateShiny(above(animalId, body.marker * 0.7), above(animalId, body.marker + 0.4), result.produce, def.produceName);
       }
       if (result.rests) toast(`${josa(def.name, '이/가')} ${ANIMAL_REST.restMinutes}분 동안 쉬어요. 조금 뒤에 다시 와 주세요`, 'info');
       awardExperience('ANIMAL', math);

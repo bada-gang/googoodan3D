@@ -4,7 +4,7 @@
  */
 import { FISH, FISH_ORDER } from './fishing';
 import { MOUSE_CHASE } from './mouseChase';
-import { SHINY, SHINY_BASES, shinyIdOf } from './shiny';
+import { SHINY_BASES, shinyIdOf, shinyKind } from './shiny';
 import type {
   AnimalSpeciesId,
   FishId,
@@ -314,8 +314,8 @@ const BASE_NAME: Record<ShinyBaseId, string> = {
 
 export const SELL_PRICE: Record<SellableId, number> = {
   ...BASE_PRICE,
-  // 영롱한 수확물: 보통 것의 5배 (config/shiny)
-  ...shinyRecord((base) => BASE_PRICE[base] * SHINY.priceMultiplier),
+  // 영롱한 열매는 보통 것의 5배, 특별한 생산물은 4배 (config/shiny)
+  ...shinyRecord((base) => BASE_PRICE[base] * shinyKind(base).priceMultiplier),
   ...fishRecord((fish) => FISH[fish].price),
   // 쥐를 쫓아라! 최고 기록 메달
   medal: MOUSE_CHASE.medalPrice,
@@ -323,7 +323,7 @@ export const SELL_PRICE: Record<SellableId, number> = {
 
 export const SELLABLE_NAME: Record<SellableId, string> = {
   ...BASE_NAME,
-  ...shinyRecord((base) => SHINY.prefix + BASE_NAME[base]),
+  ...shinyRecord((base) => shinyKind(base).prefix + BASE_NAME[base]),
   ...fishRecord((fish) => FISH[fish].name),
   medal: '사냥꾼 메달',
 };
