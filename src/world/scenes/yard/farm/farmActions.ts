@@ -153,13 +153,12 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       burstStars(above(plot.index, STAR_HEIGHT), 6 + result.count * 3);
       // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
       const plain = result.count - (result.shiny ? 1 : 0);
-      // 떠오르는 "포도 +3" 글자는 뺐다 — 안내만 (2026-12 사용자 요청)
-      if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), def.fruitId, def.fruitName);
+      // 얻은 것은 떠오르는 글자로만 알린다: "포도 +3" · "영롱한 포도 +1" ("~개를 얻었어요" 안내는 뺐다, 2026-12 사용자 요청)
+      if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
+      if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), above(plot.index, 3), def.fruitId, def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)
         toast(`${josa(def.name, '이/가')} 열매를 다 맺었어요. 밭이 비었으니 새로 심어 보세요`, 'info');
-      } else {
-        if (plain > 0) toast(`${def.fruitName} ${plain}개를 얻었어요`, 'reward');
       }
       awardExperience('HARVEST', math);
     });

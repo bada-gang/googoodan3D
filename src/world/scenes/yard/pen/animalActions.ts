@@ -98,11 +98,10 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       burstStars(above(animalId, body.marker * 0.7), 6 + result.count * 4);
       // 특별한 생산물(config/shiny)은 따로 센다: 달걀 2 + 특별한 달걀 1
       const plain = result.count - (result.shiny ? 1 : 0);
-      // 떠오르는 "달걀 +2" 글자는 뺐다 — 안내만 (2026-12 사용자 요청)
-      if (plain > 0) toast(`${def.produceName} ${plain}개를 얻었어요`, 'reward');
-      if (result.shiny) {
-        celebrateShiny(above(animalId, body.marker * 0.7), result.produce, def.produceName);
-      }
+      // 얻은 것은 떠오르는 글자로만 알린다: "달걀 +2" · "특별한 달걀 +1" ("~개를 얻었어요" 안내는 뺐다, 2026-12 사용자 요청)
+      const textAt = above(animalId, body.marker + 0.4);
+      if (plain > 0) floatText(textAt, `${def.produceName} +${plain}`, PALETTE.goldShade);
+      if (result.shiny) celebrateShiny(above(animalId, body.marker * 0.7), textAt, result.produce, def.produceName);
       if (result.rests) toast(`${josa(def.name, '이/가')} ${ANIMAL_REST.restMinutes}분 동안 쉬어요. 조금 뒤에 다시 와 주세요`, 'info');
       awardExperience('ANIMAL', math);
     });
