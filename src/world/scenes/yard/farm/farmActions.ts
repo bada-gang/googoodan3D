@@ -153,7 +153,7 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       burstStars(above(plot.index, STAR_HEIGHT), 6 + result.count * 3);
       // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
       const plain = result.count - (result.shiny ? 1 : 0);
-      if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
+      // 떠오르는 "포도 +3" 글자는 뺐다 — 안내만 (2026-12 사용자 요청)
       if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), def.fruitId, def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)

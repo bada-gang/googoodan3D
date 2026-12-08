@@ -98,10 +98,8 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       burstStars(above(animalId, body.marker * 0.7), 6 + result.count * 4);
       // 특별한 생산물(config/shiny)은 따로 센다: 달걀 2 + 특별한 달걀 1
       const plain = result.count - (result.shiny ? 1 : 0);
-      if (plain > 0) {
-        floatText(above(animalId, body.marker + 0.4), `${def.produceName} +${plain}`, PALETTE.goldShade);
-        toast(`${def.produceName} ${plain}개를 얻었어요`, 'reward');
-      }
+      // 떠오르는 "달걀 +2" 글자는 뺐다 — 안내만 (2026-12 사용자 요청)
+      if (plain > 0) toast(`${def.produceName} ${plain}개를 얻었어요`, 'reward');
       if (result.shiny) {
         celebrateShiny(above(animalId, body.marker * 0.7), result.produce, def.produceName);
       }
