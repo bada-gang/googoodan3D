@@ -1,4 +1,4 @@
-# Netlify 배포 설정 (2D 판 googoodan 과 같은 방식)
+# (옛 설정 — 2026-12 Cloudflare Workers 로 옮김, wrangler.jsonc) Netlify 배포 설정 (2D 판 googoodan 과 같은 방식)
 #
 # 진입점이 둘이라(index.html = 학생, teacher.html = 선생님) 빌드 결과에 두 파일이 함께 생긴다.
 # 둘 다 정적 파일이라 SPA 라우팅 설정은 필요 없고, 주소만 짧게 이어 둔다.

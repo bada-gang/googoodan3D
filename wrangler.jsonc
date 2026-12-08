@@ -1,0 +1,18 @@
+// Cloudflare Workers 배포 설정 (2026-12, Netlify 에서 옮김 — 무료 크레딧이 배포 · 학생 접속에 함께 쓰여 모자랐다)
+//
+// 스크립트 없이 빌드 결과(dist)만 올리는 "정적 파일 Worker" 다. 학생 접속(정적 파일 요청)은 무료 · 무제한.
+// GitHub main 에 올리면 Cloudflare(Workers Builds)가 `npm run build` → `npx wrangler deploy` 로 배포한다.
+//
+//  - name 은 Cloudflare 화면의 Worker 이름과 같아야 한다 (다르면 빌드가 실패한다)
+//  - /teacher 로 들어가면 teacher.html 이 열린다 (html_handling 기본값 auto-trailing-slash: /teacher → teacher.html)
+//  - VITE_ 환경변수(Firebase 설정 · 선생님 화면 암호)는 빌드할 때 번들에 박힌다.
+//    Cloudflare 화면 → Worker → Settings → Build → "Build variables and secrets" 에 넣는다 (런타임 변수 칸이 아니다)
+//    OPENAI_API_KEY 는 그림 생성용이라 배포에는 필요 없다. 절대 넣지 않는다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "googoodan3d",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+  },
+}
