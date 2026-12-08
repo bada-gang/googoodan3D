@@ -16,12 +16,15 @@ interface Point {
   z: number;
 }
 
-/** 금빛 글자를 보통 수확 글자("포도 +3")보다 이만큼 위에 띄운다 (m) */
-const TEXT_ABOVE = 0.6;
+/** 수확 글자("포도 +3" · "영롱한 포도 +1")를 띄워 두는 시간 (ms). 다른 글자(1.1초)의 2배 (2026-12 사용자 요청) */
+export const HARVEST_TEXT_MS = 2200;
+
+/** 금빛 글자를 보통 수확 글자("포도 +3") 바로 윗줄에: 글자 한 줄 높이만큼(px) 위 (예전 0.6m 는 너무 멀었다) */
+const LINE_ABOVE_PX = 38;
 
 /**
  * @param at 반짝이를 터뜨릴 곳 (보통 수확 별과 같은 곳)
- * @param textAt 보통 수확 글자를 띄우는 곳 (금빛 글자는 그보다 조금 위)
+ * @param textAt 보통 수확 글자를 띄우는 곳 (금빛 글자는 그 바로 윗줄)
  * @param base 보통 것의 id (열매면 "영롱한", 생산물이면 "특별한")
  * @param baseName 보통 것의 이름 (사과 · 달걀 …)
  */
@@ -29,5 +32,5 @@ export function celebrateShiny(at: Point, textAt: Point, base: ShinyBaseId, base
   const name = shinyKind(base).prefix + baseName;
   // 24개는 너무 많았다 — 2/3 로 (2026-12 사용자 요청)
   spawnParticles('sparkle', at, 16);
-  floatText({ x: textAt.x, y: textAt.y + TEXT_ABOVE, z: textAt.z }, `${name} +1`, PALETTE.gold);
+  floatText(textAt, `${name} +1`, PALETTE.gold, { liftPx: LINE_ABOVE_PX, ms: HARVEST_TEXT_MS });
 }

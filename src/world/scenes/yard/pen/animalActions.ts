@@ -13,7 +13,7 @@ import type { AnimalInstance } from '@/types/game';
 import { audio } from '@/audio/sfx';
 import { burstStars, floatText } from '../../../effects/effects';
 import { askMath, awardExperience, toast } from '../../../gameplay/gameplay';
-import { celebrateShiny } from '../../../gameplay/shinyHarvest';
+import { HARVEST_TEXT_MS, celebrateShiny } from '../../../gameplay/shinyHarvest';
 import { ANIMAL_BODY, pen } from './penLayout';
 import { motions } from './animalWander';
 
@@ -100,7 +100,7 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       const plain = result.count - (result.shiny ? 1 : 0);
       // 얻은 것은 떠오르는 글자로만 알린다: "달걀 +2" · "특별한 달걀 +1" ("~개를 얻었어요" 안내는 뺐다, 2026-12 사용자 요청)
       const textAt = above(animalId, body.marker + 0.4);
-      if (plain > 0) floatText(textAt, `${def.produceName} +${plain}`, PALETTE.goldShade);
+      if (plain > 0) floatText(textAt, `${def.produceName} +${plain}`, PALETTE.goldShade, { ms: HARVEST_TEXT_MS });
       if (result.shiny) celebrateShiny(above(animalId, body.marker * 0.7), textAt, result.produce, def.produceName);
       if (result.rests) toast(`${josa(def.name, '이/가')} ${ANIMAL_REST.restMinutes}분 동안 쉬어요. 조금 뒤에 다시 와 주세요`, 'info');
       awardExperience('ANIMAL', math);

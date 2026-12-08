@@ -19,9 +19,10 @@ interface Point {
   z: number;
 }
 
-type Effect = { id: number; kind: 'text'; at: Point; text: string; color: string };
+type Effect = { id: number; kind: 'text'; at: Point; text: string; color: string; liftPx: number; ms: number };
 
-const EFFECT_MS = { text: 1100 } as const;
+/** 떠오르는 글자를 띄워 두는 기본 시간 (ms). 글자 움직임(index.css float-up)도 이 길이에 맞춘다 */
+const TEXT_MS = 1100;
 
 const useEffects = create<{ list: Effect[] }>(() => ({ list: [] }));
 let nextId = 1;
@@ -30,12 +31,27 @@ function spawn(effect: Effect): void {
   useEffects.setState((s) => ({ list: [...s.list, effect] }));
   window.setTimeout(() => {
     useEffects.setState((s) => ({ list: s.list.filter((e) => e.id !== effect.id) }));
-  }, EFFECT_MS[effect.kind]);
+  }, effect.ms);
+}
+
+export interface FloatTextOptions {
+  /**
+   * 같은 자리 글자보다 화면에서 이만큼(px) 위에 띄운다 ("영롱한 사과 +1" 을 "사과 +3" 바로 윗줄에).
+   * m 로 올리면 화면 크기 · 거리에 따라 간격이 달라져서 px 로 준다
+   */
+  liftPx?: number;
+  /** 띄워 두는 시간 (ms). 기본 TEXT_MS */
+  ms?: number;
 }
 
 /** 머리 위로 떠오르는 글자 ("사과 +3", "쑥쑥!") */
-export function floatText(at: Point, text: string, color: string = PALETTE.outline): void {
-  spawn({ id: nextId++, kind: 'text', at, text, color });
+export function floatText(
+  at: Point,
+  text: string,
+  color: string = PALETTE.outline,
+  { liftPx = 0, ms = TEXT_MS }: FloatTextOptions = {},
+): void {
+  spawn({ id: nextId++, kind: 'text', at, text, color, liftPx, ms });
 }
 
 /** 별이 사방으로 튀는 보상 연출 */
@@ -50,13 +66,14 @@ export function EffectsLayer(): React.ReactElement {
     <>
       <ParticleField />
       {list.map((effect) => (
-        <FloatingText key={effect.id} at={effect.at} text={effect.text} color={effect.color} />
+        <FloatingText key={effect.id} effect={effect} />
       ))}
     </>
   );
 }
 
-function FloatingText({ at, text, color }: { at: Point; text: string; color: string }): React.ReactElement {
+function FloatingText({ effect }: { effect: Effect }): React.ReactElement {
+  const { at, text, color, liftPx, ms } = effect;
   return (
     <Html position={[at.x, at.y, at.z]} center zIndexRange={[30, 0]} pointerEvents="none">
       <div
@@ -66,6 +83,8 @@ function FloatingText({ at, text, color }: { at: Point; text: string; color: str
           WebkitTextStroke: `5px ${PALETTE.cream}`,
           paintOrder: 'stroke fill',
           filter: 'drop-shadow(0 3px 0 rgba(74,58,47,0.35))',
+          animationDuration: `${ms}ms`,
+          ...(liftPx ? { position: 'relative' as const, top: -liftPx } : {}),
         }}
       >
         {text}

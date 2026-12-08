@@ -15,7 +15,7 @@ import { audio } from '@/audio/sfx';
 import { burstStars, floatText } from '../../../effects/effects';
 import { spawnParticles } from '../../../effects/particles';
 import { askMath, awardExperience, toast } from '../../../gameplay/gameplay';
-import { celebrateShiny } from '../../../gameplay/shinyHarvest';
+import { HARVEST_TEXT_MS, celebrateShiny } from '../../../gameplay/shinyHarvest';
 
 /** 물방울이 떨어지기 시작하는 높이 (물 주기 전 단계의 나무 크기) */
 const WATER_HEIGHT: Record<TreeStage, number> = { seed: 0.9, sprout: 1.1, sapling: 2.0, mature: 3.1, fruiting: 3.1 };
@@ -154,7 +154,7 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       // 영롱한 열매(config/shiny)는 따로 센다: 사과 3 + 영롱한 사과 1
       const plain = result.count - (result.shiny ? 1 : 0);
       // 얻은 것은 떠오르는 글자로만 알린다: "포도 +3" · "영롱한 포도 +1" ("~개를 얻었어요" 안내는 뺐다, 2026-12 사용자 요청)
-      if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade);
+      if (plain > 0) floatText(above(plot.index, 3), `${def.fruitName} +${plain}`, PALETTE.goldShade, { ms: HARVEST_TEXT_MS });
       if (result.shiny) celebrateShiny(above(plot.index, STAR_HEIGHT), above(plot.index, 3), def.fruitId, def.fruitName);
       if (result.finished) {
         // 다 딴 나무는 밭에서 사라진다. (요청 3)
