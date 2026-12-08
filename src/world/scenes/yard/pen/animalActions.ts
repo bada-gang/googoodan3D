@@ -79,10 +79,8 @@ export function handleAnimalAction(animalId: string, actionId: string): void {
       audio.play('animal', animalById(animalId)?.species);
       emote(animalId, 'eat');
       // 먹이를 줄 때는 별을 터뜨리지 않는다 — 생산물이 준비돼도 (2026-12 사용자 요청). 별은 받을 때만
+      // "~이 준비됐어요!" 안내도 띄우지 않는다 (2026-12 사용자 요청) — 받기 버튼이 바로 뜬다
       floatText(above(animalId, body.marker), def.careText ?? '냠냠', PALETTE.accentPink);
-      if (animalById(animalId)?.produceReady) {
-        toast(`${josa(def.produceName, '이/가')} 준비됐어요!`, 'reward');
-      }
       awardExperience('ANIMAL', math);
     });
     return;
