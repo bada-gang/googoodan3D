@@ -100,11 +100,27 @@ export function placeForTest(ids: string[]): void {
   console.info(`[dev] ?dev-place: ${yardIds.join(', ')} 를 마당에 놓았다`);
 }
 
-/** 개발용 ?dev-rank: 쥐 쫓기 랭킹에 시험 기록 TOP 명(5칸 ~ 50칸)을 넣고 쥐 쫓기 창을 연다. 오프라인 서버(5174)에서만 */
+/**
+ * 개발용 ?dev-rank: 쥐 쫓기 랭킹에 시험 기록 TOP 명(5칸 ~ 50칸)을 넣고 쥐 쫓기 창을 연다. 오프라인 서버(5174)에서만.
+ * 지난 시즌이 아직 없으면 "지난N" 기록으로 한 시즌을 채워 끝내 둔다 ([지난 시즌 랭킹 보기] 시험용)
+ */
 export async function fillRanking(): Promise<void> {
   if (storageMode() !== 'local') {
     console.warn('?dev-rank 는 오프라인 서버(5174)에서만 씁니다.');
     return;
+  }
+  const board = await repositories().leaderboard.loadMouseChase();
+  if ((board.history ?? []).length === 0) {
+    for (let i = 1; i <= TOP; i += 1) {
+      await repositories().leaderboard.submitMouseChase({
+        playerId: `dev_past_${i}`,
+        name: `지난${i}`,
+        avatarId: AVATARS[(i + 3) % AVATARS.length].id,
+        classId: null,
+        best: i * 4,
+      });
+    }
+    await repositories().leaderboard.resetMouseChase();
   }
   for (let i = 1; i <= TOP; i += 1) {
     await repositories().leaderboard.submitMouseChase({

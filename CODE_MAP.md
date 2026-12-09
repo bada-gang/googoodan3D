@@ -188,7 +188,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | `?debug` | 오류 자세히 보기, 콘솔 손잡이 | 모두 |
 | `?dev-animals` `?dev-furniture` `?dev-ready` | 동물 · 가구 · 다 자란 나무를 바로 받기 | 개발 서버만 |
 | `?dev-all` | 지금 고른 학생을 "전부 있음"으로 (10레벨 · 100,000원 · 모든 동물 최대 · 밭 8칸 열매 · 씨앗 · 가구 · 물고기). 시험 이름 "전부있음" 에 쓴다 (`world/debug/devAll.ts`) | 오프라인 서버(5174)만 — 학급 서버에서는 하지 않는다 |
-| `?dev-rank` | 쥐 쫓기 랭킹에 시험 기록 10명을 넣고 쥐 쫓기 창을 바로 열기 (`?daytime=night` 와 함께) (`world/debug/devAll.ts` 의 fillRanking) | 오프라인 서버(5174)만 |
+| `?dev-rank` | 쥐 쫓기 랭킹에 시험 기록 10명을 넣고(지난 시즌이 없으면 하나 만들고) 쥐 쫓기 창을 바로 열기 (`?daytime=night` 와 함께) (`world/debug/devAll.ts` 의 fillRanking) | 오프라인 서버(5174)만 |
 | `?dev-place=a,b` | 마당 설치물을 집 앞 길 양옆에 바로 놓기 (예: `?dev-place=duck_pond,campfire`, 다시 열면 다시 놓음) (`world/debug/devAll.ts` 의 placeForTest) | 오프라인 서버(5174)만 |
 | `?dev-shiny` | 한 번에 맞히면 언제나 영롱한 · 특별한 수확물이 나온다 (`config/shiny.ts` 의 SHINY_TEST) | 개발 서버만 |
 | `?dev-fish=crown` | 낚시할 때 늘 그것이 문다 (물고기 id: `config/fishing.ts`. 막대 빠르기 시험용) | 개발 서버만 |
