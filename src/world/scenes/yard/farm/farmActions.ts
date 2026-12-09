@@ -78,7 +78,7 @@ export function plotPrompts(plotId: string): InteractionPrompt[] {
 
 /** 연출 위치 (밭 가운데 위) */
 /**
- * 나무 위 별(열매 맺힘 · 수확 · 영롱한 반짝이)이 터지는 높이 (m).
+ * 나무 위 별(수확 · 영롱한 반짝이)이 터지는 높이 (m).
  * 2.4 는 너무 위였다 — 태블릿 화면에서 약 1cm(≈0.5m) 내림 (2026-12 사용자 요청)
  */
 const STAR_HEIGHT = 1.9;
@@ -134,8 +134,8 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       if (before !== after) {
         audio.play('harvest');
         if (after === 'fruiting') {
-          // 열매가 맺히면 별과 함께 "키위가 열렸어요" — 동물 먹이의 "냠냠"과 같은 글자(색 · 크기 · 시간) (2026-12 사용자 요청)
-          burstStars(above(plot.index, STAR_HEIGHT), 12);
+          // 열매가 맺히면 "키위가 열렸어요" — 동물 먹이의 "냠냠"과 같은 글자(색 · 크기 · 시간) (2026-12 사용자 요청)
+          // 별은 터뜨리지 않는다 — 별은 수확할 때만 (2026-12 사용자 요청)
           floatText(above(plot.index, 2.2), `${josa(def.fruitName, '이/가')} 열렸어요`, PALETTE.accentPink);
         } else {
           floatText(above(plot.index, 2.2), STAGE_LABEL[after ?? 'sprout'], PALETTE.leafShade);
