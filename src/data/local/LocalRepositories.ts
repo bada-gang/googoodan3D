@@ -13,7 +13,18 @@ import type {
   RepositoryBundle,
 } from '../repositories';
 import { KEYS, readJson, removeRaw, writeJson } from './storage';
-import { emptyLeaderboard, mergeEntry, topBest, type BoardEntry, type Leaderboard, type SubmitResult, boardSeason } from '../leaderboard';
+import {
+  emptyLeaderboard,
+  mergeEntry,
+  pastSeasonId,
+  rollover,
+  startNewSeason,
+  topBest,
+  type BoardEntry,
+  type Leaderboard,
+  type PastSeason,
+  type SubmitResult,
+} from '../leaderboard';
 
 function newId(prefix: string): string {
   const random = Math.random().toString(36).slice(2, 8);
@@ -168,13 +179,26 @@ export class LocalClassRepository implements ClassRepository {
 
 /** 이 기기 저장 랭킹 (오프라인 시험 · 서버가 막혔을 때) */
 export class LocalLeaderboardRepository implements LeaderboardRepository {
+  /** 이 기기에 적힌 랭킹을 이번 주에 맞춘다 (주가 바뀌었으면 새 시즌, data/leaderboard 의 rollover) */
   async loadMouseChase(): Promise<Leaderboard> {
-    return readJson<Leaderboard>(LEADERBOARD_KEY, emptyLeaderboard());
+    const board = readJson<Leaderboard>(LEADERBOARD_KEY, emptyLeaderboard());
+    const rolled = rollover(board, Date.now());
+    if (!rolled) return board;
+    this.save(rolled);
+    return rolled.next;
+  }
+
+  async loadMouseChaseSeason(season: number): Promise<PastSeason | null> {
+    return readJson<PastSeason | null>(LEADERBOARD_KEY + '.' + pastSeasonId(season), null);
   }
 
   async resetMouseChase(): Promise<void> {
-    const current = await this.loadMouseChase();
-    writeJson(LEADERBOARD_KEY, { season: boardSeason(current) + 1, top: [] });
+    this.save(startNewSeason(await this.loadMouseChase(), Date.now()));
+  }
+
+  private save({ next, archive }: { next: Leaderboard; archive: PastSeason | null }): void {
+    if (archive) writeJson(LEADERBOARD_KEY + '.' + pastSeasonId(archive.season), archive);
+    writeJson(LEADERBOARD_KEY, next);
   }
 
   async submitMouseChase(entry: BoardEntry): Promise<SubmitResult> {

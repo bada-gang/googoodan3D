@@ -118,6 +118,7 @@ export function createResilientBundle(
    */
   const leaderboard: LeaderboardRepository = {
     loadMouseChase: () => direct((b) => b.leaderboard.loadMouseChase()),
+    loadMouseChaseSeason: (season) => direct((b) => b.leaderboard.loadMouseChaseSeason(season)),
     resetMouseChase: () => direct((b) => b.leaderboard.resetMouseChase()),
     submitMouseChase: (entry) => direct((b) => b.leaderboard.submitMouseChase(entry)),
   };

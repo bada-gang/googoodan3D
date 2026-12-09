@@ -21,6 +21,7 @@ import { KeyHint, useKeys } from '../../common/keyboard';
 import { ChaseGame } from './chaseGame';
 import { chaseImage, chaseSprites, preloadChase, prepareChase } from './chaseAssets';
 import { ChaseRanking } from './ChaseRanking';
+import { PastSeasonRanking } from './PastSeasonRanking';
 import { drawChase, drawChaseShade, type ChaseCamera, type ChaseImages } from './drawChase';
 
 type Screen = 'intro' | 'loading' | 'play' | 'result';
@@ -78,6 +79,8 @@ export function MouseChaseOverlay(): React.ReactElement {
   }, []);
   const [score, setScore] = useState(0);
   const [result, setResult] = useState<MouseChaseResult | null>(null);
+  /** 지난 시즌 랭킹 창 (결과 화면 위) */
+  const [pastOpen, setPastOpen] = useState(false);
 
   const start = () => {
     if (!useGameStore.getState().startMouseChase()) {
@@ -103,7 +106,8 @@ export function MouseChaseOverlay(): React.ReactElement {
       Enter: () => (screen === 'intro' ? start() : closeOverlay()),
       Space: () => (screen === 'intro' ? start() : closeOverlay()),
     },
-    (screen === 'intro' || screen === 'result') && !useUiStore.getState().math,
+    // 지난 시즌 랭킹 창이 열려 있으면 그 창이 키를 받는다 (Enter 로 결과 화면까지 닫히지 않게)
+    (screen === 'intro' || screen === 'result') && !useUiStore.getState().math && !pastOpen,
   );
 
   if (screen === 'play') return <ChasePlay onEnd={finish} />;
@@ -119,34 +123,37 @@ export function MouseChaseOverlay(): React.ReactElement {
     // 전체 1등 기록을 새로 세웠는지는 랭킹에 넣은 뒤에 안다 (null: 확인 중)
     return (
       // 창 안의 [닫기] 하나만 (아래 빨간 [닫기]는 숨긴다)
-      <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay} hideClose>
-        <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
-          {/* 제목 간판에서 조금 띄운다 */}
-          <p className="font-game mt-3 text-[2.2rem] text-ink">
-            쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
-          </p>
-          {topRecord ? (
-            <p className="font-game text-center text-[1.4rem] text-leaf-dark">
-              {gotMedal ? '최고 기록 달성! 메달을 받았어요.' : '최고 기록 달성! 메달은 하룻밤에 한 번만 받아요.'}
+      <>
+        <OverlayShell title={MOUSE_CHASE.name} onClose={closeOverlay} hideClose>
+          <div className="mx-auto flex w-[min(460px,86vw)] flex-col items-center gap-3">
+            {/* 제목 간판에서 조금 띄운다 */}
+            <p className="font-game mt-3 text-[2.2rem] text-ink">
+              쥐를 <span className="text-berry">{score}칸</span> 쫓았어요!
             </p>
-          ) : (
-            <p className="font-game text-[1.4rem] text-ink-soft">내 최고 기록 {best}칸</p>
-          )}
-          <ChaseRanking />
-          {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게),
-              랭킹과 조금 띄우고, [닫기] 는 시작 화면의 [닫기] 와 같은 빨강 */}
-          <div className="mt-3 flex items-center justify-center gap-3">
-            {useGameStore.getState().canChaseMouse() && (
-              <GameButton tone="leaf" onClick={start}>
-                한 번 더 (남은 기회 {left}번)
-              </GameButton>
+            {topRecord ? (
+              <p className="font-game text-center text-[1.4rem] text-leaf-dark">
+                {gotMedal ? '최고 기록 달성! 메달을 받았어요.' : '최고 기록 달성! 메달은 하룻밤에 한 번만 받아요.'}
+              </p>
+            ) : (
+              <p className="font-game text-[1.4rem] text-ink-soft">내 최고 기록 {best}칸</p>
             )}
-            <GameButton tone="berry" onClick={closeOverlay}>
-              닫기
-            </GameButton>
+            <ChaseRanking onShowPast={() => setPastOpen(true)} />
+            {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게),
+                랭킹과 조금 띄우고, [닫기] 는 시작 화면의 [닫기] 와 같은 빨강 */}
+            <div className="mt-3 flex items-center justify-center gap-3">
+              {useGameStore.getState().canChaseMouse() && (
+                <GameButton tone="leaf" onClick={start}>
+                  한 번 더 (남은 기회 {left}번)
+                </GameButton>
+              )}
+              <GameButton tone="berry" onClick={closeOverlay}>
+                닫기
+              </GameButton>
+            </div>
           </div>
-        </div>
-      </OverlayShell>
+        </OverlayShell>
+        {pastOpen && <PastSeasonRanking onClose={() => setPastOpen(false)} />}
+      </>
     );
   }
 

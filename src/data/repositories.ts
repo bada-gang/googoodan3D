@@ -11,7 +11,7 @@
  */
 import type { AvatarId, CharacterId, ClassRoom, GameSaveData, PlayerProfile } from '@/types/game';
 import type { LearningStats } from '@/types/learning';
-import type { BoardEntry, Leaderboard, SubmitResult } from './leaderboard';
+import type { BoardEntry, Leaderboard, PastSeason, SubmitResult } from './leaderboard';
 
 export interface PlayerRepository {
   /**
@@ -60,8 +60,11 @@ export interface LearningRepository {
 
 /** 미니 게임 랭킹 문서 (data/leaderboard). 문서 하나만 읽고, 순위가 바뀔 때만 고쳐 쓴다 */
 export interface LeaderboardRepository {
+  /** 지금 랭킹. 주가 바뀌었으면(월요일 0시) 새 시즌으로 바꾼 뒤 돌려준다 */
   loadMouseChase(): Promise<Leaderboard>;
-  /** 랭킹 초기화 (선생님 화면): 시즌 번호를 1 올리고 랭킹을 비운다 */
+  /** 끝난 시즌의 랭킹 (Leaderboard.history 의 번호). 없으면 null */
+  loadMouseChaseSeason(season: number): Promise<PastSeason | null>;
+  /** 랭킹 초기화 (선생님 화면): 지금 시즌을 남기고, 시즌 번호를 1 올리고 랭킹을 비운다 */
   resetMouseChase(): Promise<void>;
   /** 새 최고 기록을 넣는다 (순위 안에 들 때만 실제로 쓴다). 넣은 뒤의 랭킹과 넣기 전 1등 기록을 돌려준다 */
   submitMouseChase(entry: BoardEntry): Promise<SubmitResult>;
