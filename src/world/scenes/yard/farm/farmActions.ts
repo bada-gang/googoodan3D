@@ -133,9 +133,13 @@ export function handlePlotAction(plotId: string, actionId: string): void {
       spawnParticles('water', above(plot.index, WATER_HEIGHT[before ?? 'seed']), 14);
       if (before !== after) {
         audio.play('harvest');
-        // 열매가 맺히면 글자 없이 별만 터뜨린다 (안내 문구 · "열매 맺음" 글자는 사용자 요청으로 뺐다)
-        if (after === 'fruiting') burstStars(above(plot.index, STAR_HEIGHT), 12);
-        else floatText(above(plot.index, 2.2), STAGE_LABEL[after ?? 'sprout'], PALETTE.leafShade);
+        if (after === 'fruiting') {
+          // 열매가 맺히면 별과 함께 "키위가 열렸어요" — 동물 먹이의 "냠냠"과 같은 글자(색 · 크기 · 시간) (2026-12 사용자 요청)
+          burstStars(above(plot.index, STAR_HEIGHT), 12);
+          floatText(above(plot.index, 2.2), `${josa(def.fruitName, '이/가')} 열렸어요`, PALETTE.accentPink);
+        } else {
+          floatText(above(plot.index, 2.2), STAGE_LABEL[after ?? 'sprout'], PALETTE.leafShade);
+        }
       } else {
         floatText(above(plot.index, 1.8), '쑥쑥!', PALETTE.leafShade);
       }
