@@ -202,15 +202,16 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
     return doc(firestore(), LEADERBOARDS, pastSeasonId(season));
   }
 
-  /** 트랜잭션 안에서 지금 랭킹을 읽고, 주가 바뀌었으면 새 시즌으로 바꿔 쓴다. 이번 주에 맞춘 랭킹을 돌려준다 */
-  private async current(tx: Transaction): Promise<Leaderboard> {
+  /**
+   * 트랜잭션 안에서 지금 랭킹을 읽고 이번 주에 맞춘다 (쓰지는 않는다).
+   * 주가 바뀌었으면 맞춘 랭킹(board)과 남길 지난 시즌(archive), 랭킹 문서를 다시 써야 하는지(dirty)를 돌려준다.
+   * 같은 문서를 한 트랜잭션에서 두 번 쓰지 않도록, 쓰기는 부르는 쪽에서 한 번에 한다.
+   */
+  private async read(tx: Transaction): Promise<{ board: Leaderboard; archive: PastSeason | null; dirty: boolean }> {
     const snapshot = await tx.get(this.ref());
     const board = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
     const rolled = rollover(board, Date.now());
-    if (!rolled) return board;
-    if (rolled.archive) tx.set(this.pastRef(rolled.archive.season), rolled.archive);
-    tx.set(this.ref(), rolled.next);
-    return rolled.next;
+    return rolled ? { board: rolled.next, archive: rolled.archive, dirty: true } : { board, archive: null, dirty: false };
   }
 
   async loadMouseChase(): Promise<Leaderboard> {
@@ -218,7 +219,12 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
     const snapshot = await getDoc(this.ref());
     const board = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
     if (!rollover(board, Date.now())) return board;
-    return runTransaction(firestore(), (tx) => this.current(tx));
+    return runTransaction(firestore(), async (tx) => {
+      const { board: next, archive, dirty } = await this.read(tx);
+      if (archive) tx.set(this.pastRef(archive.season), archive);
+      if (dirty) tx.set(this.ref(), next);
+      return next;
+    });
   }
 
   async loadMouseChaseSeason(season: number): Promise<PastSeason | null> {
@@ -228,8 +234,9 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
 
   async resetMouseChase(): Promise<void> {
     await runTransaction(firestore(), async (tx) => {
-      const board = await this.current(tx);
+      const { board, archive: weekly } = await this.read(tx);
       const { next, archive } = startNewSeason(board, Date.now());
+      if (weekly) tx.set(this.pastRef(weekly.season), weekly);
       if (archive) tx.set(this.pastRef(archive.season), archive);
       tx.set(this.ref(), next);
     });
@@ -237,9 +244,10 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
 
   async submitMouseChase(entry: BoardEntry): Promise<SubmitResult> {
     return runTransaction(firestore(), async (tx) => {
-      const current = await this.current(tx);
+      const { board: current, archive, dirty } = await this.read(tx);
       const { board, changed } = mergeEntry(current, entry);
-      if (changed) tx.set(this.ref(), board);
+      if (archive) tx.set(this.pastRef(archive.season), archive);
+      if (changed || dirty) tx.set(this.ref(), board);
       return { board, previousTop: topBest(current) };
     });
   }
