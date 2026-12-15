@@ -175,12 +175,13 @@ export function SettingsOverlay(): React.ReactElement {
             </div>
           </div>
         ) : (
+          // 저장된다는 것을 버튼 이름에서 알 수 있게 (2026-12 사용자 요청)
           <GameButton tone="berry" className="w-full" onClick={() => setConfirming(true)}>
-            게임 종료
+            저장하고 종료하기
           </GameButton>
         )}
 
-        {/* 출처 표기가 필요한 음원 (config/credits.ts). 맨 아래 게임 종료 버튼 밑에 작게 */}
+        {/* 출처 표기가 필요한 음원 (config/credits.ts). 맨 아래 [저장하고 종료하기] 버튼 밑에 작게 */}
         <div className="px-2 text-center">
           {CREDITS.map((line) => (
             <p key={line} className="text-[0.4rem] text-ink-soft">
