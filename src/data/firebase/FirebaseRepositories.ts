@@ -24,7 +24,7 @@ import {
   setDoc,
   updateDoc,
   where,
-  type Transaction,
+  type DocumentSnapshot,
 } from 'firebase/firestore';
 import { sortClasses, type AvatarId, type CharacterId, type ClassRoom, type GameSaveData, type PlayerProfile } from '@/types/game';
 import type { LearningStats } from '@/types/learning';
@@ -42,7 +42,6 @@ import {
   emptyLeaderboard,
   mergeEntry,
   pastSeasonId,
-  rollover,
   startNewSeason,
   topBest,
   type BoardEntry,
@@ -190,8 +189,7 @@ export class FirebaseClassRepository implements ClassRepository {
 /**
  * 랭킹 문서 하나 (leaderboards3d/mouseChase) + 끝난 시즌 문서 (leaderboards3d/mouseChase_season_N).
  * 기록은 트랜잭션으로 읽고 고쳐 써 두 학생이 동시에 써도 지워지지 않는다.
- * 주가 바뀌었으면 (월요일 0시) 읽을 때 · 기록을 넣을 때 새 시즌으로 바꾼다 (data/leaderboard 의 rollover).
- * 서버 쓰기는 한 주에 한 번(새 시즌) 더 늘 뿐이다.
+ * 시즌은 선생님 화면의 [랭킹 초기화]로만 바뀐다 (그때 지금 시즌을 끝난 시즌 문서로 남긴다).
  */
 export class FirebaseLeaderboardRepository implements LeaderboardRepository {
   private ref() {
@@ -202,29 +200,12 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
     return doc(firestore(), LEADERBOARDS, pastSeasonId(season));
   }
 
-  /**
-   * 트랜잭션 안에서 지금 랭킹을 읽고 이번 주에 맞춘다 (쓰지는 않는다).
-   * 주가 바뀌었으면 맞춘 랭킹(board)과 남길 지난 시즌(archive), 랭킹 문서를 다시 써야 하는지(dirty)를 돌려준다.
-   * 같은 문서를 한 트랜잭션에서 두 번 쓰지 않도록, 쓰기는 부르는 쪽에서 한 번에 한다.
-   */
-  private async read(tx: Transaction): Promise<{ board: Leaderboard; archive: PastSeason | null; dirty: boolean }> {
-    const snapshot = await tx.get(this.ref());
-    const board = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
-    const rolled = rollover(board, Date.now());
-    return rolled ? { board: rolled.next, archive: rolled.archive, dirty: true } : { board, archive: null, dirty: false };
+  private static parse(snapshot: DocumentSnapshot): Leaderboard {
+    return snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
   }
 
   async loadMouseChase(): Promise<Leaderboard> {
-    // 보통은 문서 하나만 읽는다. 이번 주가 아니면(한 주에 한 번) 트랜잭션으로 새 시즌을 연다
-    const snapshot = await getDoc(this.ref());
-    const board = snapshot.exists() ? ({ ...emptyLeaderboard(), ...snapshot.data() } as Leaderboard) : emptyLeaderboard();
-    if (!rollover(board, Date.now())) return board;
-    return runTransaction(firestore(), async (tx) => {
-      const { board: next, archive, dirty } = await this.read(tx);
-      if (archive) tx.set(this.pastRef(archive.season), archive);
-      if (dirty) tx.set(this.ref(), next);
-      return next;
-    });
+    return FirebaseLeaderboardRepository.parse(await getDoc(this.ref()));
   }
 
   async loadMouseChaseSeason(season: number): Promise<PastSeason | null> {
@@ -234,9 +215,8 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
 
   async resetMouseChase(): Promise<void> {
     await runTransaction(firestore(), async (tx) => {
-      const { board, archive: weekly } = await this.read(tx);
+      const board = FirebaseLeaderboardRepository.parse(await tx.get(this.ref()));
       const { next, archive } = startNewSeason(board, Date.now());
-      if (weekly) tx.set(this.pastRef(weekly.season), weekly);
       if (archive) tx.set(this.pastRef(archive.season), archive);
       tx.set(this.ref(), next);
     });
@@ -244,10 +224,9 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
 
   async submitMouseChase(entry: BoardEntry): Promise<SubmitResult> {
     return runTransaction(firestore(), async (tx) => {
-      const { board: current, archive, dirty } = await this.read(tx);
+      const current = FirebaseLeaderboardRepository.parse(await tx.get(this.ref()));
       const { board, changed } = mergeEntry(current, entry);
-      if (archive) tx.set(this.pastRef(archive.season), archive);
-      if (changed || dirty) tx.set(this.ref(), board);
+      if (changed) tx.set(this.ref(), board);
       return { board, previousTop: topBest(current) };
     });
   }

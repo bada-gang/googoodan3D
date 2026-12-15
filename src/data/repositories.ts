@@ -60,7 +60,7 @@ export interface LearningRepository {
 
 /** 미니 게임 랭킹 문서 (data/leaderboard). 문서 하나만 읽고, 순위가 바뀔 때만 고쳐 쓴다 */
 export interface LeaderboardRepository {
-  /** 지금 랭킹. 주가 바뀌었으면(월요일 0시) 새 시즌으로 바꾼 뒤 돌려준다 */
+  /** 지금 랭킹 (문서 하나만 읽는다) */
   loadMouseChase(): Promise<Leaderboard>;
   /** 끝난 시즌의 랭킹 (Leaderboard.history 의 번호). 없으면 null */
   loadMouseChaseSeason(season: number): Promise<PastSeason | null>;

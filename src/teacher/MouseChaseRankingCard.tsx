@@ -2,7 +2,7 @@
  * 선생님 화면: 미니 게임 '쥐를 쫓아라!' 전체 랭킹 보기 · 초기화 · 지난 시즌 보기 (2026-11 · 12 사용자 요청).
  * 랭킹은 반을 나누지 않는 문서 하나다 (data/leaderboard). 초기화하면 시즌이 바뀌고,
  * 학생들의 "내 최고 기록"도 새 시즌에서는 0칸부터 다시 센다 (state/game/mouseChaseSlice 의 seasonBest).
- * 매주 월요일 0시(한국 시각)에는 저절로 새 시즌이 된다. 끝난 시즌은 모두 남겨 두고 여기서 골라 본다.
+ * 시즌은 여기 [랭킹 초기화]로만 바뀐다 (월요일 자동 초기화는 사용자 요청으로 뺐다). 끝난 시즌은 모두 남겨 두고 여기서 골라 본다.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { repositories } from '@/data';
@@ -38,7 +38,7 @@ export function MouseChaseRankingCard(): React.ReactElement {
 
   const reset = async () => {
     const ok = window.confirm(
-      '쥐를 쫓아라! 전체 랭킹을 지금 초기화할까요?\n모든 반의 랭킹이 비워지고, 학생들의 "내 최고 기록"도 0칸부터 다시 시작해요.\n지금 시즌 랭킹은 "지난 시즌"에 남아요. (매주 월요일 0시에는 저절로 초기화돼요)',
+      '쥐를 쫓아라! 전체 랭킹을 지금 초기화할까요?\n모든 반의 랭킹이 비워지고, 학생들의 "내 최고 기록"도 0칸부터 다시 시작해요.\n지금 시즌 랭킹은 "지난 시즌"에 남아요.',
     );
     if (!ok) return;
     setBusy(true);
@@ -66,8 +66,8 @@ export function MouseChaseRankingCard(): React.ReactElement {
       {error && <p className="mb-2 text-[0.95rem] text-berry">{error}</p>}
       {board && (
         <p className="mb-3 text-[0.9rem] text-ink-soft">
-          {seasonLabel(boardSeason(board))} · 모든 반이 함께 겨루는 1~{TOP}등이에요. 매주 월요일 0시에 저절로 새 시즌이
-          시작되고, [랭킹 초기화]로 바로 새 시즌을 시작할 수도 있어요.
+          {seasonLabel(boardSeason(board))} · 모든 반이 함께 겨루는 1~{TOP}등이에요. [랭킹 초기화]를 누르면 새 시즌이
+          시작되고, 지금 시즌은 아래 "지난 시즌"에 남아요.
         </p>
       )}
       {!board && !error && <EmptyNote>랭킹을 불러오는 중이에요…</EmptyNote>}
