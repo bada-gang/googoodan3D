@@ -66,7 +66,6 @@ export function SettingsOverlay(): React.ReactElement {
   const tables = useGameStore((s) => s.selectedTables);
   const sets = useGameStore((s) => s.selectedSets);
   const practicing = [...(tables.length > 0 ? [tables.join(', ') + '단'] : []), ...sets.map((set) => PROBLEM_SET_LABEL[set])];
-  const level = useGameStore((s) => s.level);
   const [confirming, setConfirming] = useState(false);
   const [ending, setEnding] = useState(false);
 
@@ -133,7 +132,7 @@ export function SettingsOverlay(): React.ReactElement {
           <RecordLine title="오늘의 기록" attempts={today.attempts} correct={today.correct} highlight />
           <RecordLine title="전체 기록" attempts={stats.totalAttempts} correct={stats.totalCorrect} />
           <p className="font-game px-1 text-[1.2rem] text-ink-soft">
-            지금 연습하는 것: {practicing.length > 0 ? practicing.join(' · ') : '없음'} · 레벨 {level}
+            지금 연습하는 것: {practicing.length > 0 ? practicing.join(' · ') : '없음'}
           </p>
         </div>
 
