@@ -10,6 +10,7 @@ import { useGameStore } from '@/state/gameStore';
 import { flushSave, stopAutoSave } from '@/state/persistence';
 import { useSettingsStore } from '@/state/settingsStore';
 import { useUiStore } from '@/state/uiStore';
+import { todayRecord } from '@/types/learning';
 import { GameButton, OverlayShell } from '../common/ui';
 import { audio } from '@/audio/sfx';
 import { CREDITS } from '@/config/credits';
@@ -69,8 +70,7 @@ export function SettingsOverlay(): React.ReactElement {
   const [confirming, setConfirming] = useState(false);
   const [ending, setEnding] = useState(false);
 
-  const accuracy =
-    stats.totalAttempts > 0 ? Math.round((stats.totalCorrect / stats.totalAttempts) * 100) : 0;
+  const today = todayRecord(stats);
 
   /**
    * 게임을 끝낸다. 순서가 중요하다.
@@ -127,17 +127,12 @@ export function SettingsOverlay(): React.ReactElement {
           />
         )}
 
-        <div className="panel-paper mt-2 flex flex-col gap-1 px-5 py-4">
-          {/* 제목과 기록을 한 줄로. 항목 이름은 파란 글씨 (사용자 요청) */}
-          <p className="font-game flex flex-wrap items-baseline gap-x-3 text-[1.15rem] text-ink-soft">
-            <span className="text-[1.35rem] text-ink">오늘까지의 기록</span>
-            <span>
-              <span style={{ color: RECORD_LABEL_COLOR }}>푼 문제</span> {stats.totalAttempts}개 ·{' '}
-              <span style={{ color: RECORD_LABEL_COLOR }}>맞힌 문제</span> {stats.totalCorrect}개 ·{' '}
-              <span style={{ color: RECORD_LABEL_COLOR }}>정답률</span> {accuracy}%
-            </span>
-          </p>
-          <p className="font-game text-[1.15rem] text-ink-soft">
+        <div className="panel-paper mt-2 flex flex-col gap-1 px-4 py-2.5">
+          {/* 오늘의 기록 · 전체 기록을 한 줄씩, 칸을 나눠 구분한다 (2026-12 사용자 요청: 글씨 크게, 둘이 잘 구분되게).
+              오늘은 금빛 칸, 전체는 흰 칸. 항목 이름은 파란 글씨 (사용자 요청) */}
+          <RecordLine title="오늘의 기록" attempts={today.attempts} correct={today.correct} highlight />
+          <RecordLine title="전체 기록" attempts={stats.totalAttempts} correct={stats.totalCorrect} />
+          <p className="font-game px-1 text-[1.2rem] text-ink-soft">
             지금 연습하는 것: {practicing.length > 0 ? practicing.join(' · ') : '없음'} · 레벨 {level}
           </p>
         </div>
@@ -191,5 +186,36 @@ export function SettingsOverlay(): React.ReactElement {
         </div>
       </div>
     </OverlayShell>
+  );
+}
+
+/** 기록 한 줄(칸 하나): 제목 · 푼 문제 · 맞힌 문제 · 정답률. 두 칸의 기록이 같은 자리에서 시작하게 제목 너비를 맞춘다 */
+function RecordLine({
+  title,
+  attempts,
+  correct,
+  highlight = false,
+}: {
+  title: string;
+  attempts: number;
+  correct: number;
+  /** 금빛 칸 (오늘의 기록) */
+  highlight?: boolean;
+}): React.ReactElement {
+  const accuracy = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+  return (
+    <div
+      className={[
+        'font-game flex flex-wrap items-baseline gap-x-3 rounded-xl border-2 px-4 py-1 text-[1.4rem] text-ink-soft',
+        highlight ? 'border-gold bg-gold/25' : 'border-ink/15 bg-white/70',
+      ].join(' ')}
+    >
+      <span className="w-[5.4em] shrink-0 text-[1.5rem] text-ink">{title}</span>
+      <span>
+        <span style={{ color: RECORD_LABEL_COLOR }}>푼 문제</span> {attempts}개 ·{' '}
+        <span style={{ color: RECORD_LABEL_COLOR }}>맞힌 문제</span> {correct}개 ·{' '}
+        <span style={{ color: RECORD_LABEL_COLOR }}>정답률</span> {accuracy}%
+      </span>
+    </div>
   );
 }

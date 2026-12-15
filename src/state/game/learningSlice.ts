@@ -1,7 +1,7 @@
 /** 학습 기록: 문제별 · 단별 · 묶음별 정답률, 오답 복습 줄, 최근에 낸 문제. */
 import { RECENT_MEMORY, WRONG_REVIEW_MAX_GAP } from '@/config/balance';
 import type { LearningStats, MathQuestion } from '@/types/learning';
-import { createEmptyLearningStats } from '@/types/learning';
+import { createEmptyLearningStats, todayRecord } from '@/types/learning';
 import type { GameSlice } from './types';
 
 export interface LearningSlice {
@@ -59,6 +59,8 @@ export const createLearningSlice: GameSlice<LearningSlice> = (set, get) => ({
         attempts: (row?.attempts ?? 0) + 1,
         correct: (row?.correct ?? 0) + (isCorrect ? 1 : 0),
       });
+      // 오늘의 기록: 날이 바뀌었으면 0 부터 (types/learning 의 todayRecord)
+      const day = todayRecord(stats);
       const wrongQueue = isCorrect
         ? stats.wrongQueue.filter((k) => k !== key)
         : [key, ...stats.wrongQueue.filter((k) => k !== key)].slice(0, WRONG_REVIEW_MAX_GAP);
@@ -79,6 +81,7 @@ export const createLearningSlice: GameSlice<LearningSlice> = (set, get) => ({
               : { ...(stats.bySet ?? {}), [question.set]: bump(stats.bySet?.[question.set]) },
           byProblem: { ...stats.byProblem, [key]: record },
           wrongQueue,
+          today: { date: day.date, ...bump(day) },
         },
       };
     });

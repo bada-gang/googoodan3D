@@ -80,7 +80,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 조사 (닭이 · 염소가, 레벨 2가): 이름 뒤에 조사를 직접 쓰지 말고 `josa(이름, '이/가')`. 점검: `npx tsx --tsconfig tsconfig.scripts.json scripts/check-josa.ts` | `src/config/josa.ts`, `scripts/check-josa.ts` |
 | 오답 선택지 | `src/math/distractors.ts` |
 | 정답/오답 처리 흐름 | `src/ui/mathFlow.ts` |
-| 학습 기록 (정답률 · 오답 복습) | `src/state/game/learningSlice.ts` |
+| 학습 기록 (정답률 · 오답 복습 · 오늘 푼 문제 `today`, 설정 창 "오늘의 기록 / 전체 기록") | `src/state/game/learningSlice.ts` (오늘 날짜 계산 `src/types/learning.ts` 의 todayRecord) |
 
 ### 3D 화면
 

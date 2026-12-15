@@ -72,6 +72,29 @@ export interface LearningStats {
   byProblem: Record<string, ProblemRecord>;
   /** 최근 오답 큐. 5~10문제 이내에 다시 등장시킨다. (명세 18) */
   wrongQueue: string[];
+  /**
+   * 오늘 푼 문제 · 맞힌 문제 (설정 창의 "오늘의 기록", 2026-12 사용자 요청). 날이 바뀌면 처음 푼 문제에서 0 부터 다시 센다.
+   * 날짜는 태블릿 시계 기준 (YYYY-MM-DD). 이 칸이 생기기 전 기록에는 없다
+   */
+  today?: DayRecord;
+}
+
+export interface DayRecord {
+  date: string;
+  attempts: number;
+  correct: number;
+}
+
+/** 이 기기 시계로 오늘 날짜 (YYYY-MM-DD) */
+export function todayKey(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** 오늘의 기록 (오늘 푼 것이 없으면 0) */
+export function todayRecord(stats: LearningStats, now: Date = new Date()): DayRecord {
+  const date = todayKey(now);
+  return stats.today?.date === date ? stats.today : { date, attempts: 0, correct: 0 };
 }
 
 export function createEmptyLearningStats(): LearningStats {
