@@ -106,9 +106,15 @@ export function mergeEntry(board: Leaderboard, entry: BoardEntry): { board: Lead
   return changed ? { board: { ...board, season: boardSeason(board), top: next }, changed: true } : { board, changed: false };
 }
 
-/** 화면에 보이는 시즌 번호 (문서의 시즌 번호는 0 부터, 화면은 1 부터) */
-export function seasonLabel(season: number): string {
-  return `시즌 ${season + 1}`;
+/**
+ * 화면에 보이는 시즌 번호: 남겨 둔(기록이 있던) 시즌을 끝난 순서대로 1, 2, 3 … 지금 시즌은 그다음 번호 (2026-12 사용자 요청).
+ * 문서의 시즌 번호(season)는 그대로 둔다 — 학생 저장의 "이번 시즌 내 최고 기록"이 이 번호로 시즌을 가린다.
+ * 지난 시즌 남기기가 생기기 전에 초기화한 시즌 · 기록 없이 끝난 시즌은 세지 않는다.
+ */
+export function seasonLabel(board: Leaderboard, season: number): string {
+  const history = board.history ?? [];
+  const order = history.indexOf(season);
+  return `시즌 ${order >= 0 ? order + 1 : history.length + 1}`;
 }
 
 /** 끝난 날 (한국 시각 "12월 13일"). 예전 자동 초기화로 월요일 0시에 끝난 시즌은 그 전날(일요일)로 보인다 */

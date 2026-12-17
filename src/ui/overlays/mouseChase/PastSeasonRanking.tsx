@@ -58,7 +58,7 @@ export function PastSeasonRanking({ onClose }: { onClose: () => void }): React.R
         {load.state === 'none' && <Note>아직 지난 시즌 기록이 없어요</Note>}
         {load.state === 'ready' && (
           <>
-            <p className="font-game mt-2 text-center text-[1.6rem] text-ink">&lt;{seasonLabel(load.past.season)}&gt;</p>
+            <p className="font-game mt-2 text-center text-[1.6rem] text-ink">&lt;{board ? seasonLabel(board, load.past.season) : '지난 시즌'}&gt;</p>
             <p className="font-game -mt-1 mb-1 text-center text-[1.1rem] text-ink-soft">
               {endedDateLabel(load.past)}에 끝났어요
             </p>

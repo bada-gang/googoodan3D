@@ -66,20 +66,21 @@ export function MouseChaseRankingCard(): React.ReactElement {
       {error && <p className="mb-2 text-[0.95rem] text-berry">{error}</p>}
       {board && (
         <p className="mb-3 text-[0.9rem] text-ink-soft">
-          {seasonLabel(boardSeason(board))} · 모든 반이 함께 겨루는 1~{TOP}등이에요. [랭킹 초기화]를 누르면 새 시즌이
+          {seasonLabel(board, boardSeason(board))} · 모든 반이 함께 겨루는 1~{TOP}등이에요. [랭킹 초기화]를 누르면 새 시즌이
           시작되고, 지금 시즌은 아래 "지난 시즌"에 남아요.
         </p>
       )}
       {!board && !error && <EmptyNote>랭킹을 불러오는 중이에요…</EmptyNote>}
       {board && rows.length === 0 && <EmptyNote>아직 이번 시즌 기록이 없어요.</EmptyNote>}
       {rows.length > 0 && <Rows rows={rows} />}
-      {board && <PastSeasons history={board.history ?? []} />}
+      {board && <PastSeasons board={board} />}
     </Card>
   );
 }
 
 /** 지난 시즌: 고른 시즌의 1~TOP 등 (끝난 시즌 문서 하나만 읽는다) */
-function PastSeasons({ history }: { history: number[] }): React.ReactElement {
+function PastSeasons({ board }: { board: Leaderboard }): React.ReactElement {
+  const history = board.history ?? [];
   const newestFirst = [...history].reverse();
   const [season, setSeason] = useState<number | null>(newestFirst[0] ?? null);
   const [past, setPast] = useState<PastSeason | null>(null);
@@ -118,7 +119,7 @@ function PastSeasons({ history }: { history: number[] }): React.ReactElement {
           >
             {newestFirst.map((n) => (
               <option key={n} value={n}>
-                {seasonLabel(n)}
+                {seasonLabel(board, n)}
               </option>
             ))}
           </select>
