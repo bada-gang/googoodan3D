@@ -5,6 +5,7 @@
  * 목록 맨 아래에 [지난 시즌 랭킹 보기] — 누르면 새 창(PastSeasonRanking)이 열린다 (2026-12 사용자 요청).
  */
 import { useEffect, useRef, useState } from 'react';
+import { MOUSE_CHASE } from '@/config/mouseChase';
 import { useGameStore } from '@/state/gameStore';
 import { GameButton } from '../../common/ui';
 import { RankRows } from './RankRows';
@@ -42,7 +43,9 @@ export function ChaseRanking({ onShowPast }: { onShowPast: () => void }): React.
   return (
     // 표는 너무 길지 않게 (가운데에 좁게). 글씨는 크게 (사용자 요청)
     <div className="mx-auto w-full max-w-[360px]">
-      <p className="font-game mb-2 text-center text-[1.6rem] text-ink">&lt;전체 랭킹&gt;</p>
+      <p className="font-game text-center text-[1.6rem] text-ink">&lt;전체 랭킹&gt;</p>
+      {/* 안내만 한다. 초기화는 선생님이 직접 (2026-12 사용자 요청) */}
+      <p className="font-game mb-2 text-center text-[1.1rem] text-ink-soft">시즌은 {MOUSE_CHASE.seasonDays}일마다 새로 시작돼요</p>
       {rows.length === 0 ? (
         <>
           <p className="font-game text-center text-[1.05rem] text-ink-soft">아직 기록이 없어요. 첫 기록의 주인공이 되어 봐요!</p>

@@ -102,7 +102,7 @@ export function placeForTest(ids: string[]): void {
 
 /**
  * 개발용 ?dev-rank: 쥐 쫓기 랭킹에 시험 기록 TOP 명(5칸 ~ 50칸)을 넣고 쥐 쫓기 창을 연다. 오프라인 서버(5174)에서만.
- * 지난 시즌이 아직 없으면 "지난N" 기록으로 한 시즌을 채워 끝내 둔다 ([지난 시즌 랭킹 보기] 시험용)
+ * 지난 시즌이 3개보다 적으면 "지난시즌-N" 기록으로 채워 끝내 둔다 ([지난 시즌 랭킹 보기] 시험용)
  */
 export async function fillRanking(): Promise<void> {
   if (storageMode() !== 'local') {
@@ -110,14 +110,14 @@ export async function fillRanking(): Promise<void> {
     return;
   }
   const board = await repositories().leaderboard.loadMouseChase();
-  if ((board.history ?? []).length === 0) {
+  for (let n = (board.history ?? []).length + 1; n <= 3; n += 1) {
     for (let i = 1; i <= TOP; i += 1) {
       await repositories().leaderboard.submitMouseChase({
-        playerId: `dev_past_${i}`,
-        name: `지난${i}`,
+        playerId: `dev_past_${n}_${i}`,
+        name: `지난${n}-${i}`,
         avatarId: AVATARS[(i + 3) % AVATARS.length].id,
         classId: null,
-        best: i * 4,
+        best: i * (n + 1),
       });
     }
     await repositories().leaderboard.resetMouseChase();

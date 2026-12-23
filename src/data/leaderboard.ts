@@ -56,12 +56,6 @@ export function pastSeasonId(season: number): string {
   return `mouseChase_season_${season}`;
 }
 
-/** 가장 최근에 끝난(남겨 둔) 시즌 번호. 없으면 null */
-export function lastPastSeason(board: Leaderboard): number | null {
-  const list = board.history ?? [];
-  return list.length > 0 ? list[list.length - 1] : null;
-}
-
 /**
  * 새 시즌을 시작한다 (선생님 화면의 [랭킹 초기화]): 시즌 번호 +1, 랭킹을 비우고, 기록이 있었으면 끝난 시즌으로 남긴다.
  */
