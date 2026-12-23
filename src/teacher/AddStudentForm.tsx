@@ -100,7 +100,7 @@ export function AddStudentForm({
 
         {tooMany && (
           <p className="mt-3 text-[0.9rem] text-berry">
-            이 반에는 {remaining}명만 더 넣을 수 있어요 (한 학급 최대 20명). {planned.length - remaining}명을 빼 주세요.
+            이 반에는 {remaining}명만 더 넣을 수 있어요 (한 학급 최대 30명). {planned.length - remaining}명을 빼 주세요.
           </p>
         )}
 
