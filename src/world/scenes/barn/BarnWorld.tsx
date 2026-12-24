@@ -52,7 +52,8 @@ export function BarnWorld(): React.ReactElement {
     silentTap: true,
     position: () => ({ x: 0, z: FRONT_Z - 0.5 }),
     area: { minX: -ENTRANCE.halfWidth, maxX: ENTRANCE.halfWidth, minZ: FRONT_Z - 1.1, maxZ: FRONT_Z + 1 },
-    prompts: () => [{ id: 'exit_barn', label: '밖으로 나가기', enabled: true }, ...barnMovePrompts()],
+    // 나가기가 오른쪽 끝 (밖의 '헛간 들어가기'와 같은 자리, 2026-12 사용자 요청)
+    prompts: () => [...barnMovePrompts(), { id: 'exit_barn', label: '밖으로 나가기', enabled: true, primary: true }],
     // 헛간 문 앞, 우리 쪽(카메라 쪽)을 보고 선다
     // 들어가기 버튼 범위(문 앞 0.75m) 밖에 세워 바로 다시 들어가지 않게
     onAction: (actionId) =>
