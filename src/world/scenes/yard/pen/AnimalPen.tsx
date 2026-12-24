@@ -15,6 +15,7 @@ import { BarnMouseBubble } from './BarnMouseBubble';
 import { Animal } from './Animal';
 import { useInteractable } from '../../../systems/interaction';
 import { goToScene } from '../../../state/scenes';
+import { MOVE_ANIMALS, barnMovePrompts, openBarnAnimals } from '../../barn/barnMove';
 
 /**
  * 헛간 가운데에서 문 앞(들어가기 버튼이 뜨는 자리)까지, 그리고 버튼이 뜨는 거리.
@@ -35,8 +36,8 @@ export function AnimalPen(): React.ReactElement {
     silentTap: true,
     position: () => ({ x: BARN.x, z: BARN.z + BARN_DOOR_FRONT }),
     range: BARN_DOOR_RANGE,
-    prompts: () => [{ id: 'enter_barn', label: '헛간 들어가기', enabled: true }],
-    onAction: () => goToScene('BarnScene'),
+    prompts: () => [{ id: 'enter_barn', label: '헛간 들어가기', enabled: true }, ...barnMovePrompts()],
+    onAction: (actionId) => (actionId === MOVE_ANIMALS ? openBarnAnimals() : goToScene('BarnScene')),
   });
 
   // 울타리는 네 변을 얇은 상자로 막고, 앞쪽 가운데는 문으로, 뒤쪽은 헛간 문 앞을 비운다 (헛간이 막는다)
@@ -104,8 +105,8 @@ export function AnimalPen(): React.ReactElement {
       </StaticShadow>
       {/* 밤 알림: 헛간 문 위 말풍선 "쥐가 들어왔다!" */}
       <BarnMouseBubble />
-      {/* 꿀벌은 우리가 아니라 양봉장에 산다 (yard/apiary) */}
-      {animals.filter((animal) => animal.species !== 'bee').map((animal, index) => (
+      {/* 꿀벌은 우리가 아니라 양봉장에 산다 (yard/apiary). 헛간에 넣은 동물은 헛간 안에 (scenes/barn/BarnAnimals) */}
+      {animals.filter((animal) => animal.species !== 'bee' && animal.barnSlot === undefined).map((animal, index) => (
         <Animal key={animal.id} animal={animal} index={index} />
       ))}
     </group>

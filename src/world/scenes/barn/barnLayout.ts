@@ -76,6 +76,19 @@ export const PLACE = {
   ladder: { x: 2.7, z: LOFT.maxZ + 0.5 },
 } as const;
 
+/**
+ * 헛간에 넣은 동물이 서는 자리 (config/balance 의 BARN_CAPACITY 개). 통로 양옆에 셋씩, 통로 쪽을 비스듬히 본다.
+ * 가운데 통로(입구 → 안쪽 쥐)와 물건 · 사다리 앞은 비워 둔다
+ */
+export const ANIMAL_SPOTS = [
+  { x: -2.4, z: -1.45, facing: 1.05 },
+  { x: 2.35, z: -1.15, facing: -1.05 },
+  { x: -2.4, z: 0.05, facing: 1.05 },
+  { x: 2.3, z: 0.3, facing: -1.05 },
+  { x: -2.3, z: 1.55, facing: 1.05 },
+  { x: 2.2, z: 1.75, facing: -1.05 },
+];
+
 /** 벽 등불 두 개 (뒷벽 왼쪽 · 오른쪽 벽 가운데). 왼쪽 벽 앞쪽은 카메라에서 잘려 안 보여서 뒷벽에 단다 */
 export const LANTERNS = [
   { x: -3.75, y: 1.55, z: BACK_Z + WALL_THICKNESS / 2 + 0.02, rot: 0 },

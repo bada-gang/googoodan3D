@@ -1,5 +1,5 @@
-/** 동물: 들이기, 먹이 주기, 생산물 받기. */
-import { produceAmount, ANIMAL_REST } from '@/config/balance';
+/** 동물: 들이기, 먹이 주기, 생산물 받기, 헛간에 넣고 빼기. */
+import { produceAmount, ANIMAL_REST, BARN_CAPACITY } from '@/config/balance';
 import { ANIMAL_SPECIES } from '@/config/catalog';
 import { rollShiny, shinyIdOf } from '@/config/shiny';
 import type { AnimalInstance, AnimalSpeciesId, ProduceId } from '@/types/game';
@@ -25,6 +25,10 @@ export interface AnimalSlice {
 
   addAnimal: (species: AnimalSpeciesId) => AnimalInstance | null;
   feedAnimal: (animalId: string) => boolean;
+  /** 헛간의 빈자리에 넣는다. 꽉 찼거나 옮길 수 없는 동물(꿀벌)이면 false */
+  moveToBarn: (animalId: string) => boolean;
+  /** 헛간에서 목장으로 내보낸다 */
+  moveToPen: (animalId: string) => boolean;
   /** @param wrongAttempts 정답까지 틀린 횟수. 적을수록 많이 받는다. */
   collectProduce: (animalId: string, wrongAttempts?: number) => ProduceResult | null;
 }
@@ -48,6 +52,31 @@ export const createAnimalSlice: GameSlice<AnimalSlice> = (set, get) => ({
     };
     set((s) => ({ animals: [...s.animals, animal] }));
     return animal;
+  },
+
+  moveToBarn: (animalId) => {
+    const { animals } = get();
+    const animal = animals.find((a) => a.id === animalId);
+    if (!animal || animal.species === 'bee' || animal.barnSlot !== undefined) return false;
+    const taken = new Set(animals.map((a) => a.barnSlot));
+    const slot = Array.from({ length: BARN_CAPACITY }, (_, i) => i).find((i) => !taken.has(i));
+    if (slot === undefined) return false;
+    set({ animals: animals.map((a) => (a.id === animalId ? { ...a, barnSlot: slot } : a)) });
+    return true;
+  },
+
+  moveToPen: (animalId) => {
+    const { animals } = get();
+    if (animals.find((a) => a.id === animalId)?.barnSlot === undefined) return false;
+    // 자리 번호는 칸째로 뺀다. undefined 를 남기면 서버(Firestore)가 저장을 거부한다
+    set({
+      animals: animals.map((a) => {
+        if (a.id !== animalId) return a;
+        const { barnSlot: _left, ...rest } = a;
+        return rest;
+      }),
+    });
+    return true;
   },
 
   feedAnimal: (animalId) => {

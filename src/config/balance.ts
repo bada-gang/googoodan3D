@@ -131,6 +131,9 @@ export const ANIMAL_REST = {
   restMinutes: 2, // 2026-12 사용자 요청: 3 → 2분
 } as const;
 
+/** 헛간에 넣을 수 있는 동물 수 (자리: world/scenes/barn/barnLayout 의 ANIMAL_SPOTS) */
+export const BARN_CAPACITY = 6;
+
 /* --------------------------------- 랜덤 상자 -------------------------------- */
 
 /** 소량의 돈만 들어간다. 과도한 확률형 보상을 만들지 않는다. (명세 31) */

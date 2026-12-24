@@ -152,6 +152,8 @@ export interface AnimalInstance {
   collects?: number;
   /** 이 시각(Date.now, ms)까지 쉰다. 옛 저장에는 없다 */
   restUntil?: number;
+  /** 헛간에 있으면 그 자리 번호 (0 부터). 없으면 목장(우리)에 있다 */
+  barnSlot?: number;
 }
 
 /* -------------------------------- 아이템 --------------------------------- */

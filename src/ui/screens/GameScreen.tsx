@@ -16,6 +16,7 @@ import { InventoryOverlay } from '../overlays/InventoryOverlay';
 import { LevelUpOverlay } from '../overlays/LevelUpOverlay';
 import { MathQuestionOverlay } from '../overlays/MathQuestionOverlay';
 import { MiniGameOverlay } from '../overlays/MiniGameOverlay';
+import { BarnAnimalsOverlay } from '../overlays/BarnAnimalsOverlay';
 import { MouseChaseOverlay } from '../overlays/mouseChase/MouseChaseOverlay';
 import { SeedPickerOverlay } from '../overlays/SeedPickerOverlay';
 import { SettingsOverlay } from '../overlays/SettingsOverlay';
@@ -61,6 +62,7 @@ export function GameScreen(): React.ReactElement {
       {overlay === 'decorate' && <DecorateOverlay />}
       {overlay === 'settings' && <SettingsOverlay />}
       {overlay === 'mouseChase' && <MouseChaseOverlay />}
+      {overlay === 'barnAnimals' && <BarnAnimalsOverlay />}
 
       <FishingOverlay />
       <SeedPickerOverlay />

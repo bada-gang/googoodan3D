@@ -1,6 +1,6 @@
 /**
  * 헛간 안. 동물 우리의 헛간 문으로 들어온다 (yard/pen/AnimalPen 의 '헛간 들어가기').
- * 지금은 장식만 있고 상호작용은 나가기뿐이다.
+ * 할 수 있는 것: 나가기 · 동물 옮기기(문 앞), 넣어 둔 동물 돌보기, 밤에 쥐 쫓기.
  *
  * - 집 안처럼 카메라를 고정하고(BARN_VIEW) 앞벽 없이 들여다본다.
  * - 출입구는 화면 아래 가운데(6시 방향). 들어오면 아래에서 위(안쪽)를 보고 선다.
@@ -12,6 +12,7 @@
  * 파일:
  *   barnLayout.ts      크기 · 카메라 · 물건 자리 · 부딪힘 · 색 · 그림자 범위 (숫자는 여기서)
  *   BarnStructure.tsx  바닥 · 벽 · 기둥 · 입구 문짝 · 칸막이 · 다락 · 사다리 (같은 색 상자는 한 모양으로 합친다)
+ *   BarnAnimals.tsx    헛간에 넣은 동물, barnMove.ts '동물 옮기기' 버튼
  *   BarnProps.tsx      건초 · 도구 걸이 · 손수레 등 3D 모델 물건과 등불
  */
 import { useEffect } from 'react';
@@ -27,6 +28,8 @@ import { BarnProps, Lanterns } from './BarnProps';
 import { BakedShadows, StaticShadow } from '../../rendering/bakedShadows';
 import { BARN_SHADOW, BARN_SHADOW_BOUNDS } from './barnLayout';
 
+import { BarnAnimals } from './BarnAnimals';
+import { MOVE_ANIMALS, barnMovePrompts, openBarnAnimals } from './barnMove';
 import { NightMouse } from './NightMouse';
 
 export { BARN_VIEW } from './barnLayout';
@@ -49,10 +52,11 @@ export function BarnWorld(): React.ReactElement {
     silentTap: true,
     position: () => ({ x: 0, z: FRONT_Z - 0.5 }),
     area: { minX: -ENTRANCE.halfWidth, maxX: ENTRANCE.halfWidth, minZ: FRONT_Z - 1.1, maxZ: FRONT_Z + 1 },
-    prompts: () => [{ id: 'exit_barn', label: '밖으로 나가기', enabled: true }],
+    prompts: () => [{ id: 'exit_barn', label: '밖으로 나가기', enabled: true }, ...barnMovePrompts()],
     // 헛간 문 앞, 우리 쪽(카메라 쪽)을 보고 선다
     // 들어가기 버튼 범위(문 앞 0.75m) 밖에 세워 바로 다시 들어가지 않게
-    onAction: () => goToScene('YardScene', { x: BARN.x, z: BARN.z + 3.1, facing: 0 }),
+    onAction: (actionId) =>
+      actionId === MOVE_ANIMALS ? openBarnAnimals() : goToScene('YardScene', { x: BARN.x, z: BARN.z + 3.1, facing: 0 }),
   });
 
   const onTap = (event: ThreeEvent<MouseEvent>) => {
@@ -74,6 +78,8 @@ export function BarnWorld(): React.ReactElement {
         <BarnProps />
       </StaticShadow>
       <Lanterns />
+      {/* 헛간에 넣은 동물 */}
+      <BarnAnimals />
       {/* 밤에 들어온 쥐: 누르면 미니 게임 '쥐를 쫓아라!' */}
       <NightMouse />
       <BakedShadows bounds={BARN_SHADOW_BOUNDS} color={BARN_SHADOW.color} opacity={BARN_SHADOW.opacity} />

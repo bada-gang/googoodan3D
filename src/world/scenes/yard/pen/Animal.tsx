@@ -1,5 +1,5 @@
 /**
- * 우리 안을 돌아다니는 동물 한 마리.
+ * 우리 안을 돌아다니는 동물 한 마리. 헛간에 넣은 동물(stall)은 정해진 자리에 서 있기만 한다.
  *
  * 동물 모델에는 뼈대가 없어서 몸 전체를 장난감처럼 움직인다.
  *  - 걷기: 통통 튀며 좌우로 뒤뚱
@@ -17,6 +17,7 @@ import { GltfModel } from '../../../rendering/assets';
 import { Marker } from '../../../effects/effects';
 import { useInteractable } from '../../../systems/interaction';
 import { obstacles, type Obstacle } from '../../../state/runtime';
+import { BlobShadow } from '../../../player/BlobShadow';
 import { ANIMAL_BODY } from './penLayout';
 import { useAnimalResting } from './animalRest';
 import { animalPrompts, handleAnimalAction } from './animalActions';
@@ -24,7 +25,16 @@ import { type AnimalMotion, VISIT_EAT_MS, keepWaiting, motions, randomSpot, star
 
 /* ---------------------------------- 동물 ---------------------------------- */
 
-export function Animal({ animal, index }: { animal: AnimalInstance; index: number }): React.ReactElement {
+export function Animal({
+  animal,
+  index,
+  stall,
+}: {
+  animal: AnimalInstance;
+  index: number;
+  /** 헛간 자리 (scenes/barn/barnLayout 의 ANIMAL_SPOTS). 있으면 돌아다니지 않는다 */
+  stall?: { x: number; z: number; facing: number };
+}): React.ReactElement {
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
   const size = ANIMAL_BODY[animal.species];
@@ -41,10 +51,10 @@ export function Animal({ animal, index }: { animal: AnimalInstance; index: numbe
   }, [resting]);
 
   const motion = useMemo<AnimalMotion>(() => {
-    const spot = startSpot(animal, index, size.radius);
+    const spot = stall ? { x: stall.x, z: stall.z } : startSpot(animal, index, size.radius);
     return {
       ...spot,
-      facing: Math.random() * Math.PI * 2,
+      facing: stall?.facing ?? Math.random() * Math.PI * 2,
       target: null,
       restUntil: performance.now() / 1000 + 1 + Math.random() * 3,
       emote: null,
@@ -85,13 +95,13 @@ export function Animal({ animal, index }: { animal: AnimalInstance; index: numbe
     const busy = motion.emote && performance.now() - motion.emote.startedAt < (motion.emote.duration ?? 1200);
 
     // 쉬기 시작했다: 걷던 길을 버리고 건초통이나 물통 앞으로 (도착할 때까지, animalWander)
-    if (goToTrough.current) {
+    if (goToTrough.current && !stall) {
       goToTrough.current = false;
       motion.visit = troughVisit(size.radius);
       motion.target = motion.visit.spot;
     }
     // 돌아다니기: 쉬다가 → 우리 안 아무 곳으로 걸어가기
-    if (!motion.target && !busy && now > motion.restUntil) motion.target = randomSpot(motion, size.radius);
+    if (!stall && !motion.target && !busy && now > motion.restUntil) motion.target = randomSpot(motion, size.radius);
     motion.moving = false;
     if (motion.target && !busy) {
       const dx = motion.target.x - motion.x;
@@ -179,6 +189,7 @@ export function Animal({ animal, index }: { animal: AnimalInstance; index: numbe
   return (
     <>
       <group ref={root}>
+        {stall && <BlobShadow size={size.radius * 2.9} />}
         <group ref={body}>
           <GltfModel
             // 꿀벌은 여기 오지 않는다 (AnimalPen 이 우리 동물만 넘긴다)

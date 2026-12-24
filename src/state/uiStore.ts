@@ -19,7 +19,9 @@ export type OverlayKind =
   | 'chest'
   | 'levelUp'
   /** 헛간 밤 미니 게임 '쥐를 쫓아라!' (ui/overlays/mouseChase) */
-  | 'mouseChase';
+  | 'mouseChase'
+  /** 동물 옮기기: 목장 ↔ 헛간 (ui/overlays/BarnAnimalsOverlay) */
+  | 'barnAnimals';
 
 export interface ActiveMathRequest {
   requestId: string;
