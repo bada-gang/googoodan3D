@@ -57,6 +57,8 @@ export function initRepositories(): Promise<StorageMode> {
   initialized = (async () => {
     if (!hasFirebaseConfig()) {
       console.info('[data] Firebase 설정이 없어 이 기기에만 저장합니다.');
+      // 오프라인 시험 서버의 ?dev-class (배포본에는 들어가지 않는다)
+      if (import.meta.env.DEV) await import('./local/devClass').then((m) => m.seedTestClass(active));
       return 'local' as const;
     }
 
