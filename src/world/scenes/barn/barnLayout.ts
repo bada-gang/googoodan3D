@@ -1,5 +1,5 @@
 /**
- * 마굿간 안 배치: 방 크기 · 카메라 · 입구 · 창 · 다락 · 칸막이 · 물건 자리 · 부딪힘 · 색.
+ * 헛간 안 배치: 방 크기 · 카메라 · 입구 · 창 · 다락 · 칸막이 · 물건 자리 · 부딪힘 · 색.
  * 숫자만 바꿀 때는 이 파일만 고친다. 그리는 것은 BarnStructure(건물) · BarnProps(물건) · BarnLight(빛).
  *
  * 위에서 본 모습 (위가 안쪽 벽, 아래 가운데가 입구):
@@ -9,7 +9,7 @@ import { Color } from 'three';
 import { PALETTE } from '@/config/artTokens';
 import type { Obstacle } from '../../state/runtime';
 
-/** 마굿간 크기 (m). 가로 10, 깊이 8, 벽 높이 3 (그 위는 지붕 그늘) */
+/** 헛간 크기 (m). 가로 10, 깊이 8, 벽 높이 3 (그 위는 지붕 그늘) */
 export const ROOM = { width: 10, depth: 8, wallHeight: 3 } as const;
 export const HALF_W = ROOM.width / 2;
 export const HALF_D = ROOM.depth / 2;

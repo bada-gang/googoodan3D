@@ -28,14 +28,14 @@ const BARN_DOOR_RANGE = 0.75;
 export function AnimalPen(): React.ReactElement {
   const animals = useGameStore((s) => s.animals);
 
-  // 헛간(마굿간) 문 앞에 서면 들어갈 수 있다 (scenes/barn)
+  // 헛간 문 앞에 서면 들어갈 수 있다 (scenes/barn)
   useInteractable({
     id: 'barn_door',
     // 문 소리만 (버튼 딸깍과 겹치지 않게)
     silentTap: true,
     position: () => ({ x: BARN.x, z: BARN.z + BARN_DOOR_FRONT }),
     range: BARN_DOOR_RANGE,
-    prompts: () => [{ id: 'enter_barn', label: '마굿간 들어가기', enabled: true }],
+    prompts: () => [{ id: 'enter_barn', label: '헛간 들어가기', enabled: true }],
     onAction: () => goToScene('BarnScene'),
   });
 
@@ -102,7 +102,7 @@ export function AnimalPen(): React.ReactElement {
           </group>
         )}
       </StaticShadow>
-      {/* 밤 알림: 마굿간 문 위 말풍선 "쥐가 들어왔다!" */}
+      {/* 밤 알림: 헛간 문 위 말풍선 "쥐가 들어왔다!" */}
       <BarnMouseBubble />
       {/* 꿀벌은 우리가 아니라 양봉장에 산다 (yard/apiary) */}
       {animals.filter((animal) => animal.species !== 'bee').map((animal, index) => (

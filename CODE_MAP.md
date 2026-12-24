@@ -90,7 +90,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 밭 흙 · 테두리 모양 | `src/world/scenes/yard/farm/PlotBeds.tsx` |
 | 나무 모양 · 흔들림 · 단계별 크기 | `src/world/scenes/yard/farm/Tree.tsx` |
 | 열매 위치 · 색 · 수확할 때 날아가기 | `src/world/scenes/yard/farm/Fruits.tsx` |
-| 울타리 · 헛간 · 여물통 · '마굿간 들어가기' 버튼 거리 | `src/world/scenes/yard/pen/AnimalPen.tsx` |
+| 울타리 · 헛간 · 여물통 · '헛간 들어가기' 버튼 거리 | `src/world/scenes/yard/pen/AnimalPen.tsx` |
 | 우리 크기 · 문 · 건초통 · 물통 자리(오른쪽에 ㅣ자) · 동물 크기와 걷는 빠르기 | `src/world/scenes/yard/pen/penLayout.ts` |
 | 동물 움직임 (걷기 · 먹기 · 기뻐하기) | `src/world/scenes/yard/pen/Animal.tsx` |
 | 가축 휴식 (3번 받으면 3분 쉼 · zzz · "쉬는 중" 버튼 · 쉬기 시작하면 건초통/물통 앞까지 가서 먹기/마시기 한 번: `pen/animalWander` 의 `troughVisit`) | 숫자 `config/balance.ts` 의 `ANIMAL_REST`, 규칙 `src/world/scenes/yard/pen/animalRest.ts`, zzz 그림 `world/effects/effects.tsx` 의 `Marker kind="sleep"` |
@@ -98,16 +98,16 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 양봉 통 (돌보기 · 벌꿀 받기는 다른 가축과 같은 `pen/animalActions`) | `src/world/scenes/yard/apiary/Apiary.tsx` |
 | 통 둘레를 나는 꿀벌 (코드로 만든 모양 · 인스턴싱) | `src/world/scenes/yard/apiary/BeeSwarm.tsx` |
 | 집 안: 숫자(방 크기 · 문 · 창 · 카메라 `HOME_VIEW` · 그림자 색) / 방 모양(바닥 · 벽 · 창 · 문 · 굽도리, 합쳐 그림) / 장면(걷기 · 꾸미기 · 문) | `src/world/scenes/home/homeLayout.ts` / `HomeStructure.tsx` / `HomeWorld.tsx` |
-| 마굿간 안: 크기 · 카메라 · 물건 자리 · 부딪힘 · 색 (숫자는 여기만) | `src/world/scenes/barn/barnLayout.ts` |
-| 마굿간 안: 들어오기 · 나가기, 무엇을 그리는지 | `src/world/scenes/barn/BarnWorld.tsx` |
-| 마굿간 안: 바닥 · 벽 · 기둥 · 입구 문짝 · 칸막이 · 다락 · 사다리 | `src/world/scenes/barn/BarnStructure.tsx` |
-| 마굿간 안: 건초 · 도구 걸이 · 손수레 등 3D 물건 · 등불 | `src/world/scenes/barn/BarnProps.tsx` (모델: `config/models.ts` 의 `barnProps`) |
-| 마굿간 안: 어둡기 · 물건 그림자 | 어둡기 `rendering/lighting.tsx` 의 `BARN_LIGHT`, 그림자 색 · 진하기 `barnLayout.ts` 의 `BARN_SHADOW` (한 번 굽기: `rendering/bakedShadows.tsx`) |
+| 헛간 안: 크기 · 카메라 · 물건 자리 · 부딪힘 · 색 (숫자는 여기만) | `src/world/scenes/barn/barnLayout.ts` |
+| 헛간 안: 들어오기 · 나가기, 무엇을 그리는지 | `src/world/scenes/barn/BarnWorld.tsx` |
+| 헛간 안: 바닥 · 벽 · 기둥 · 입구 문짝 · 칸막이 · 다락 · 사다리 | `src/world/scenes/barn/BarnStructure.tsx` |
+| 헛간 안: 건초 · 도구 걸이 · 손수레 등 3D 물건 · 등불 | `src/world/scenes/barn/BarnProps.tsx` (모델: `config/models.ts` 의 `barnProps`) |
+| 헛간 안: 어둡기 · 물건 그림자 | 어둡기 `rendering/lighting.tsx` 의 `BARN_LIGHT`, 그림자 색 · 진하기 `barnLayout.ts` 의 `BARN_SHADOW` (한 번 굽기: `rendering/bakedShadows.tsx`) |
 | 시장 (가게 건물 · 가로등 · 장식) | `src/world/scenes/town/TownWorld.tsx` |
 | 시장 낚시터 (연못 · 데크 · 낚싯대 · 찌) | `src/world/scenes/town/FishingSpot.tsx` (자리: `config/layout.ts` 의 `TOWN.pond`) |
 | 땅 · 흙길 | `src/world/props/Ground.tsx` |
 | 카펫 (3D 모델 대신 코드로 그린 무늬: 포근한 · 알록달록) | `src/world/props/DrawnRug.tsx` |
-| 창밖 풍경 그림 (집 안 창 · 마굿간 다락 창, 시간에 따라 어두워짐. 그림 키 `ASSETS.environment.homeWindow` · `barnWindow`) | `src/world/props/WindowView.tsx` |
+| 창밖 풍경 그림 (집 안 창 · 헛간 다락 창, 시간에 따라 어두워짐. 그림 키 `ASSETS.environment.homeWindow` · `barnWindow`) | `src/world/props/WindowView.tsx` |
 | 정글짐 · 그네 (3D 모델 대신 코드로 만든 막대, 물건 하나가 그리기 호출 1번) | `src/world/props/CodeFurniture.tsx` (색 다른 부품 합치기: `props/coloredParts.ts`) |
 | 모닥불의 일렁이는 불꽃 (그림 판 1장, `config/furniture3d` 의 `flame`) | `src/world/props/CampfireFlame.tsx` (놓는 곳 `world/gameplay/decorate.tsx`) |
 | 오리 연못의 장난감 오리 (공 모양 부품을 합쳐 두 마리 그리기 1번, 셰이더로 둥실, `config/furniture3d` 의 `ducks`) | `src/world/props/PondDucks.tsx` (부품: `props/coloredParts.ts` 의 Ball) |
@@ -115,15 +115,15 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 맵을 둘러싼 숲 벽 (앞줄 3D 나무 · 뒷줄 침엽수 모델, 12m 토막으로 화면 밖 안 그림 · 어두워지는 잔디 숲 바닥, 길 틈) | `src/world/props/ForestWall.tsx` |
 | 표지판 | `src/world/props/SignBoard.tsx` |
 | 내 캐릭터 (걷는 동작 · 밭 위 높이) | `src/world/player/Player.tsx` |
-| 실내(집 안 · 마굿간) 캐릭터 발밑 동그란 그림자 (실내는 해의 실시간 그림자를 끔: `rendering/lighting.tsx` 의 `Sun`) | `src/world/player/BlobShadow.tsx` |
+| 실내(집 안 · 헛간) 캐릭터 발밑 동그란 그림자 (실내는 해의 실시간 그림자를 끔: `rendering/lighting.tsx` 의 `Sun`) | `src/world/player/BlobShadow.tsx` |
 | 걷는 빠르기 · 부딪힘 | `src/world/systems/movement.ts` |
-| 카메라 거리 · 각도 | `src/world/systems/CameraRig.tsx` (고정 카메라: 집 안 `homeLayout.ts` 의 `HOME_VIEW`, 마굿간 `barnLayout.ts` 의 `BARN_VIEW`) |
+| 카메라 거리 · 각도 | `src/world/systems/CameraRig.tsx` (고정 카메라: 집 안 `homeLayout.ts` 의 `HOME_VIEW`, 헛간 `barnLayout.ts` 의 `BARN_VIEW`) |
 | 가까이 가면 뜨는 버튼의 거리 | `src/world/systems/interaction.tsx` |
 | 별 터지기 · 물방울 개수 | `src/world/effects/particles.tsx` |
 | 떠오르는 글자 · 느낌표 | `src/world/effects/effects.tsx` |
 | 해 · 그림자 범위 · 환경맵 | `src/world/rendering/lighting.tsx` |
 | 미리 그린 그림자 (건물 · 울타리 · 덤불 · 꾸미기로 놓은 가구 · 밭 나무 · 집 안 창틀/문) | `src/world/rendering/bakedShadows.tsx`, `groundShadow.ts`. 가구는 `DecorateRules.bakeShadows` (집 안 · 마당 켜짐, 집 안 그림자 색은 `homeLayout.ts` 의 `HOME_SHADOW`), 밭 나무는 `farm/FarmPlot.tsx` (흙도 받는다: `PlotBeds.tsx`) |
-| 게임 시작 로딩 (마당 · 시장 · 마굿간 안의 모델과 마굿간 그림을 미리 받고 "구구 마을로 접속 중... n / 전체", 집 안 가구 · 마당 설치물은 처음 볼 때 받음) | `src/world/rendering/StartPreload.tsx` (로딩 화면: `ui/screens/GameScreen.tsx`, 상태: `state/uiStore` 의 preload · modelsReady) |
+| 게임 시작 로딩 (마당 · 시장 · 헛간 안의 모델과 헛간 그림을 미리 받고 "구구 마을로 접속 중... n / 전체", 집 안 가구 · 마당 설치물은 처음 볼 때 받음) | `src/world/rendering/StartPreload.tsx` (로딩 화면: `ui/screens/GameScreen.tsx`, 상태: `state/uiStore` 의 preload · modelsReady) |
 | 캐릭터 신발이 걸을 때 늘어나지 않게 (발목 아래 꼭짓점을 정강이에만 붙임, 게임 속 캐릭터 · 쥐 쫓기 옆모습 함께) | `src/world/player/stiffenFeet.ts` |
 | 그림자용 저해상도 사본 | `src/world/rendering/shadowProxies.ts` (만드는 쪽: `scripts/lib/shadowProxy.ts`) |
 | 3D 변환이 놓친 천 체크무늬 다시 칠하기 (피크닉 세트, `config/furniture3d` 의 `checker`) · 옆을 보는 모델 돌리기(`yaw`) | `scripts/lib/checkerPaint.ts` (부르는 곳: `scripts/gen-model.ts` 경량화 단계) |
@@ -131,7 +131,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 모델 · 질감 불러오기 | `src/world/rendering/assets.tsx` |
 | 같은 모델 여러 개를 한 번에 그리기 (인스턴싱, 움직이지 않는 장식) | `src/world/rendering/InstancedModel.tsx` |
 | 캔버스 설정 (화질 · 그림자 방식) | `src/world/WorldRoot.tsx`, `src/world/GameCanvas.tsx` |
-| 장면 바꾸기 (마당 ↔ 집 · 마굿간 · 시장) | `src/world/state/scenes.ts` (지붕 아래 장면 목록: `sceneStore.ts` 의 `isIndoorScene`) |
+| 장면 바꾸기 (마당 ↔ 집 · 헛간 · 시장) | `src/world/state/scenes.ts` (지붕 아래 장면 목록: `sceneStore.ts` 의 `isIndoorScene`) |
 
 ### React 화면
 
@@ -149,7 +149,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 농장 가게 · 만물상(`FurnitureShopOverlay.tsx`) · 가방 · 꾸미기 · 설정 창 | `src/ui/overlays/` 의 같은 이름 파일 |
 | 만물상의 잡화 칸: 낚싯대 사기 · 고르기 / 낚시 티켓(하루 한 번, 값 · 횟수는 `config/fishing` 의 `FISHING.ticket`) | `src/ui/overlays/RodShelf.tsx` / `FishingTicketShelf.tsx` |
 | 낚시 창 (막대 멈추기 · 잡은 물고기 카드) · 물고기 도감(가방 안) | `src/ui/overlays/FishingOverlay.tsx` · `InventoryOverlay.tsx` |
-| 마굿간 밤 미니 게임 "쥐를 쫓아라!" (게임 화면 동안 3D 그리기 멈춤: `state/uiStore` worldPaused → `world/WorldRoot` frameloop): 숫자 `config/mouseChase.ts` / 저장(밤마다 5번까지 — 아침이 되면 남은 기회 끝, 시작 화면에 남은 기회 · 결과 화면 [한 번 더] · 최고 기록 · 메달: 가방에 들어가고 팔면 1,000원, `config/catalog` 의 `SELL_PRICE.medal`) `state/game/mouseChaseSlice.ts` / 규칙 `ui/overlays/mouseChase/chaseGame.ts` / 그리기 `drawChase.ts` / 화면 `MouseChaseOverlay.tsx` / 랭킹(전체 1~10등, 창 안에서 스크롤, 랭킹 문서 하나: `src/data/leaderboard.ts`, 서버 `leaderboards3d/mouseChase`, 선생님 화면 초기화 = 시즌 바꾸기 `src/teacher/MouseChaseRankingCard.tsx`, 학생은 이번 시즌 최고 기록 seasonBest) `ChaseRanking.tsx` / 시즌은 선생님 [랭킹 초기화]로만 바뀜 (월요일 자동 초기화는 2026-12 넣었다가 뺌) / 지난 시즌은 모두 남김 (`leaderboards3d/mouseChase_season_N`, 랭킹 문서의 history), 학생은 랭킹 맨 아래 [지난 시즌 랭킹 보기] → `PastSeasonRanking.tsx` (최근 시즌부터, 화살표로 그 전 시즌 고르기, 한 번 읽은 시즌은 기기에 저장 `src/data/local/pastSeasonCache.ts`) / 랭킹 창 "시즌은 10일마다" 안내는 `config/mouseChase.ts` 의 seasonDays (안내만), 선생님 화면은 시즌 골라 보기 / 랭킹 줄 모양 `RankRows.tsx` / 내 캐릭터 뛰는 옆모습 A · B(3D 모델에 자세를 잡아 찍음, 한 칸마다 번갈아) `characterSprite.ts` / 게임 전 준비(로딩: 그림 풀기 · 옆모습 찍기) `chaseAssets.ts` / 게임 그리기는 배율 1배 + 어둡게 · 달빛 덮개 한 번만(느린 태블릿), 게임 중 fps 는 주소 `?fps` / PC 키보드(← · A 방향 바꾸기, → · D 올라가기, Enter 시작, 문제 1~4: `ui/common/keyboard.tsx`) / 밤 알림(마굿간 문 위 말풍선) `world/scenes/yard/pen/BarnMouseBubble.tsx` (말풍선 모양: `world/props/SpeechBubble.tsx`) / 마굿간의 쥐 `world/scenes/barn/NightMouse.tsx` (둘 다 `world/gameplay/useMouseChaseAvailable.ts`) | 몇 번째 밤인지는 `config/dayNight.ts` 의 `nightIndex` |
+| 헛간 밤 미니 게임 "쥐를 쫓아라!" (게임 화면 동안 3D 그리기 멈춤: `state/uiStore` worldPaused → `world/WorldRoot` frameloop): 숫자 `config/mouseChase.ts` / 저장(밤마다 5번까지 — 아침이 되면 남은 기회 끝, 시작 화면에 남은 기회 · 결과 화면 [한 번 더] · 최고 기록 · 메달: 가방에 들어가고 팔면 1,000원, `config/catalog` 의 `SELL_PRICE.medal`) `state/game/mouseChaseSlice.ts` / 규칙 `ui/overlays/mouseChase/chaseGame.ts` / 그리기 `drawChase.ts` / 화면 `MouseChaseOverlay.tsx` / 랭킹(전체 1~10등, 창 안에서 스크롤, 랭킹 문서 하나: `src/data/leaderboard.ts`, 서버 `leaderboards3d/mouseChase`, 선생님 화면 초기화 = 시즌 바꾸기 `src/teacher/MouseChaseRankingCard.tsx`, 학생은 이번 시즌 최고 기록 seasonBest) `ChaseRanking.tsx` / 시즌은 선생님 [랭킹 초기화]로만 바뀜 (월요일 자동 초기화는 2026-12 넣었다가 뺌) / 지난 시즌은 모두 남김 (`leaderboards3d/mouseChase_season_N`, 랭킹 문서의 history), 학생은 랭킹 맨 아래 [지난 시즌 랭킹 보기] → `PastSeasonRanking.tsx` (최근 시즌부터, 화살표로 그 전 시즌 고르기, 한 번 읽은 시즌은 기기에 저장 `src/data/local/pastSeasonCache.ts`) / 랭킹 창 "시즌은 10일마다" 안내는 `config/mouseChase.ts` 의 seasonDays (안내만), 선생님 화면은 시즌 골라 보기 / 랭킹 줄 모양 `RankRows.tsx` / 내 캐릭터 뛰는 옆모습 A · B(3D 모델에 자세를 잡아 찍음, 한 칸마다 번갈아) `characterSprite.ts` / 게임 전 준비(로딩: 그림 풀기 · 옆모습 찍기) `chaseAssets.ts` / 게임 그리기는 배율 1배 + 어둡게 · 달빛 덮개 한 번만(느린 태블릿), 게임 중 fps 는 주소 `?fps` / PC 키보드(← · A 방향 바꾸기, → · D 올라가기, Enter 시작, 문제 1~4: `ui/common/keyboard.tsx`) / 밤 알림(헛간 문 위 말풍선) `world/scenes/yard/pen/BarnMouseBubble.tsx` (말풍선 모양: `world/props/SpeechBubble.tsx`) / 헛간의 쥐 `world/scenes/barn/NightMouse.tsx` (둘 다 `world/gameplay/useMouseChaseAvailable.ts`) | 몇 번째 밤인지는 `config/dayNight.ts` 의 `nightIndex` |
 | 알림(토스트) | `src/ui/overlays/ToastLayer.tsx` |
 | 공통 버튼 · 창 틀 | `src/ui/common/ui.tsx` |
 | 아이콘 고르기 | `src/ui/common/icons.ts` |

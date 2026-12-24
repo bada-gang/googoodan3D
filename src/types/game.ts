@@ -285,7 +285,7 @@ export interface GameSaveData {
   fishingDay: FishingDay;
   /** 쓰는 낚싯대. null 이면 기본 낚싯대 (가진 낚싯대는 unlocked 의 rod_<id>) */
   equippedRod: RodId | null;
-  /** 마굿간 밤 미니 게임 '쥐를 쫓아라!': 최고 기록(칸)과 마지막으로 한 밤 번호 (config/dayNight nightIndex) */
+  /** 헛간 밤 미니 게임 '쥐를 쫓아라!': 최고 기록(칸)과 마지막으로 한 밤 번호 (config/dayNight nightIndex) */
   mouseChase: MouseChaseRecord;
 }
 

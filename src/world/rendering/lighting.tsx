@@ -29,10 +29,10 @@ const SKY_INTENSITY = 0.55;
 const ENV_INTENSITY = 0.3;
 const indoorColor = new Color();
 
-/** 장면마다 빛 배율 (1 = 그대로). 마굿간은 약간 어둡게 */
+/** 장면마다 빛 배율 (1 = 그대로). 헛간은 약간 어둡게 */
 const NO_DIM = { sun: 1, sky: 1, env: 1 };
 const BARN_LIGHT = { sun: 0.5, sky: 0.45, env: 0.5 };
-/** 마굿간 햇빛 색: 짚빛이 도는 따뜻한 색 */
+/** 헛간 햇빛 색: 짚빛이 도는 따뜻한 색 */
 const BARN_SUN_COLOR = '#ffd9a6';
 
 /** 그림자를 계산하는 범위 (그림자 상자 가운데에서 ±m). 넓을수록 그릴 물체가 많아진다 */
@@ -71,7 +71,7 @@ export function Sun(): React.ReactElement {
 
     // 밤낮 (rendering/dayNight). 밤에도 나무 · 동물이 구별되게 너무 어둡게 하지 않는다. 집 안은 조금만
     const d = daylight.darkness * (indoor ? 0.35 : 1);
-    // 마굿간은 약간 어둡고 따뜻하게 (햇빛은 창 · 판자 틈으로만 들어오는 느낌, scenes/barn)
+    // 헛간은 약간 어둡고 따뜻하게 (햇빛은 창 · 판자 틈으로만 들어오는 느낌, scenes/barn)
     const dim = barn ? BARN_LIGHT : NO_DIM;
     if (light.current) {
       light.current.intensity = SUN_INTENSITY * (1 - 0.65 * d) * dim.sun;
@@ -92,7 +92,7 @@ export function Sun(): React.ReactElement {
   return (
     <>
       {/* 그림자 사본을 켜는 물체. 장면에서 가장 먼저 그림자를 그리도록 맨 앞에 둔다 */}
-      {/* 실내(집 안 · 마굿간)는 실시간 그림자가 없어 이 물체도 필요 없다 */}
+      {/* 실내(집 안 · 헛간)는 실시간 그림자가 없어 이 물체도 필요 없다 */}
       <primitive object={gate} visible={!indoor} />
       <hemisphereLight ref={sky} args={[PALETTE.skyTop, PALETTE.grassShade, SKY_INTENSITY]} />
       <directionalLight

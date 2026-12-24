@@ -1,5 +1,5 @@
 /**
- * 마굿간 안 물건 (3D 모델, config/models 의 MODELS.barnProps): 건초 뭉치 · 건초 더미 · 도구 걸이 · 양동이 ·
+ * 헛간 안 물건 (3D 모델, config/models 의 MODELS.barnProps): 건초 뭉치 · 건초 더미 · 도구 걸이 · 양동이 ·
  * 사과 상자 · 손수레 · 우유 통 · 벽 등불. 여물통은 바깥 우리 것을 같이 쓴다.
  * 모델이 아직 없으면 코드로 만든 임시 모양을 쓴다. 자리는 barnLayout.ts 의 PLACE · LANTERNS.
  *
@@ -108,7 +108,7 @@ export function BarnProps(): React.ReactElement {
 
 const LANTERN_PLACEMENTS: ModelPlacement[] = LANTERNS.map((l) => ({ x: l.x, y: l.y, z: l.z, rot: l.rot }));
 
-/** 벽 등불. 마굿간은 어두워서 낮에도 켜 둔다. 밤에는 번짐이 더 진하다 */
+/** 벽 등불. 헛간은 어두워서 낮에도 켜 둔다. 밤에는 번짐이 더 진하다 */
 export function Lanterns(): React.ReactElement {
   return (
     <group>

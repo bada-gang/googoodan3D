@@ -52,7 +52,7 @@ export const MODELS = {
   },
   /** 씨앗을 심은 뒤 첫 싹 (모든 나무 공통) */
   sprout: 'model_plant_sprout',
-  /** 마굿간 안 장식 (world/scenes/barn). 놓기만 하고 상호작용은 없다 */
+  /** 헛간 안 장식 (world/scenes/barn). 놓기만 하고 상호작용은 없다 */
   barnProps: {
     hayBale: 'model_barn_hay_bale',
     hayPile: 'model_barn_hay_pile',
@@ -199,7 +199,7 @@ export const MODEL_MANIFEST: ModelSpec[] = [
   model(MODELS.scenery.pine, 'models/scenery/pine.glb', 'small', 5),
   model(MODELS.scenery.bush, 'models/scenery/bush.glb', 'small', 1.1),
 
-  // 마굿간 안 장식 (키 m). 한 장면에 열 개 남짓이라 small
+  // 헛간 안 장식 (키 m). 한 장면에 열 개 남짓이라 small
   model(MODELS.barnProps.hayBale, 'models/barn/hay_bale.glb', 'small', 0.72),
   model(MODELS.barnProps.hayPile, 'models/barn/hay_pile.glb', 'small', 1.25),
   model(MODELS.barnProps.toolRack, 'models/barn/tool_rack.glb', 'small', 2.0),

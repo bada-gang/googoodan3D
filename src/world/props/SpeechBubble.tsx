@@ -1,7 +1,7 @@
 /**
  * 3D 세상에 띄우는 말풍선: 둥근 흰 풍선 + 아래 꼬리 + 게임 글꼴(Jua) 글자. 늘 카메라를 보는 판 하나 (그리기 1번).
  * 그림 파일 없이 캔버스에 그린다. 위아래로 살짝 떠다닌다.
- * 쓰는 곳: 마당 마굿간 문 위 "쥐가 들어왔다!"(yard/pen/BarnMouseBubble), 마굿간 쥐 위 "찍찍.."(barn/NightMouse).
+ * 쓰는 곳: 마당 헛간 문 위 "쥐가 들어왔다!"(yard/pen/BarnMouseBubble), 헛간 쥐 위 "찍찍.."(barn/NightMouse).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';

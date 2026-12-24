@@ -1,10 +1,10 @@
 /**
- * 마굿간 안. 동물 우리의 헛간 문으로 들어온다 (yard/pen/AnimalPen 의 '마굿간 들어가기').
+ * 헛간 안. 동물 우리의 헛간 문으로 들어온다 (yard/pen/AnimalPen 의 '헛간 들어가기').
  * 지금은 장식만 있고 상호작용은 나가기뿐이다.
  *
  * - 집 안처럼 카메라를 고정하고(BARN_VIEW) 앞벽 없이 들여다본다.
  * - 출입구는 화면 아래 가운데(6시 방향). 들어오면 아래에서 위(안쪽)를 보고 선다.
- * - 약간 어둡게 (rendering/lighting 의 마굿간 빛 배율). 창 · 판자 틈만 밝다.
+ * - 약간 어둡게 (rendering/lighting 의 헛간 빛 배율). 창 · 판자 틈만 밝다.
  * - 가볍게 (그리기 호출 30번대): 햇빛 줄기 · 먼지 · 바닥 빛은 뺐다 (사용자 요청).
  *   물건 · 칸막이 · 사다리 · 문짝 그림자는 들어올 때 한 번만 그려 바닥 그림에 굽는다 (rendering/bakedShadows,
  *   그 뒤로는 그림자 그리기 호출이 없다). 실시간 그림자는 캐릭터만.
@@ -50,7 +50,7 @@ export function BarnWorld(): React.ReactElement {
     position: () => ({ x: 0, z: FRONT_Z - 0.5 }),
     area: { minX: -ENTRANCE.halfWidth, maxX: ENTRANCE.halfWidth, minZ: FRONT_Z - 1.1, maxZ: FRONT_Z + 1 },
     prompts: () => [{ id: 'exit_barn', label: '밖으로 나가기', enabled: true }],
-    // 마굿간 문 앞, 우리 쪽(카메라 쪽)을 보고 선다
+    // 헛간 문 앞, 우리 쪽(카메라 쪽)을 보고 선다
     // 들어가기 버튼 범위(문 앞 0.75m) 밖에 세워 바로 다시 들어가지 않게
     onAction: () => goToScene('YardScene', { x: BARN.x, z: BARN.z + 3.1, facing: 0 }),
   });

@@ -32,7 +32,7 @@ import { InputSystem } from './systems/InputSystem';
 
 /** 집 안에서 벽 너머로 보이는 빈 곳의 색 (하늘이 보이면 어색하다) */
 const INDOOR_BACKGROUND = '#efe2cc';
-/** 마굿간 벽 너머 빈 곳 (지붕 그늘색) */
+/** 헛간 벽 너머 빈 곳 (지붕 그늘색) */
 const BARN_BACKGROUND = '#4a3324';
 
 export default function WorldRoot(): React.ReactElement {
@@ -77,7 +77,7 @@ export default function WorldRoot(): React.ReactElement {
       <DayNightSystem key={`daynight_${scene}`} outdoor={!indoor} />
       {!indoor && <NightStars />}
       {/* 장면이 바뀌면 카메라를 새 자리로 바로 옮긴다 (날아가면 어지럽다) */}
-      {/* 집 안 · 마굿간은 방 전체가 보이게 카메라를 고정한다 */}
+      {/* 집 안 · 헛간은 방 전체가 보이게 카메라를 고정한다 */}
       <CameraRig
         key={`camera_${scene}`}
         fixed={scene === 'HomeScene' ? HOME_VIEW : scene === 'BarnScene' ? BARN_VIEW : undefined}

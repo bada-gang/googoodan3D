@@ -1,9 +1,9 @@
 /**
- * 마굿간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 준비(로딩) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
+ * 헛간 밤 미니 게임 '쥐를 쫓아라!' 화면: 시작(오늘 밤 남은 기회) → 준비(로딩) → 게임 → 결과(+전체 랭킹, 기회가 남았으면 [한 번 더]).
  * 준비: 그림 풀기 · 캐릭터 뛰는 옆모습 찍기를 게임 전에 끝낸다 (chaseAssets — 게임 중 렉 줄이기).
  * 느린 태블릿을 생각해: 게임 캔버스는 화면 배율 1배, 가장자리 어둡게 · 달빛은 위에 겹친 캔버스에 크기가 바뀔 때만 한 번 (2026-11 사용자 결정).
  * 성능 확인: 주소에 ?fps (게임 화면 오른쪽 위에 fps).
- * 마굿간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
+ * 헛간의 쥐(scenes/barn/NightMouse)를 누르면 열린다 (uiStore overlay 'mouseChase').
  * 규칙은 chaseGame.ts, 그리기는 drawChase.ts, 숫자는 config/mouseChase, 저장은 state/game/mouseChaseSlice.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -175,7 +175,7 @@ export function MouseChaseOverlay(): React.ReactElement {
         <div className="flex w-fit flex-col items-center gap-2 rounded-2xl border-4 border-[var(--color-ink)] bg-white/85 px-8 py-4">
           <Icon src={iconUrl(ASSETS.mouseChase.mouseRun)} size={110} alt="" />
           <p className="font-game text-[1.7rem] leading-snug text-ink">
-            밤마다 마굿간에 쥐가 들어와요.
+            밤마다 헛간에 쥐가 들어와요.
             <br />
             건초 더미를 올라 쥐를 쫓아내요!
           </p>

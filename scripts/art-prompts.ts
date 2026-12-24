@@ -195,7 +195,7 @@ export const ART_PROMPTS: Record<string, string> = {
     'the view through a high loft window of a farm barn: the leafy round tops of tall green trees across the lower half, ' +
     'bright blue sky with a few soft white clouds filling the upper half. Calm, simple shapes, no buildings, no people, no animals, no window frame',
 
-  /* ---- 마굿간 밤 미니 게임 '쥐를 쫓아라!' ---- */
+  /* ---- 헛간 밤 미니 게임 '쥐를 쫓아라!' ---- */
   [ASSETS.mouseChase.wall]:
     'the inside wall of a cozy wooden barn at night: vertical wooden planks in calm deep blue moonlit tones (#2b3352 to #3a456b) with soft lighter wood grain, a few gentle pale moonlight streaks, simple and dark enough for bright game objects to stand out',
   [ASSETS.mouseChase.bale]:

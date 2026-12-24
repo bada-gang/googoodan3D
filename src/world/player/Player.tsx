@@ -71,7 +71,7 @@ function stiffenOnLoad(object: Object3D | null): void {
 
 export function Player(): React.ReactElement {
   const characterId = useGameStore((s) => characterOf(s.profile));
-  // 실내(집 안 · 마굿간)는 발밑 동그란 그림자 (BlobShadow)
+  // 실내(집 안 · 헛간)는 발밑 동그란 그림자 (BlobShadow)
   const indoor = useWorldScene((s) => isIndoorScene(s.scene));
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);

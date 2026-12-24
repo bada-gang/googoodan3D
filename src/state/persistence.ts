@@ -5,7 +5,7 @@
  *
  * 서버(Firestore) 쓰기를 아끼려고 (무료 한도: 하루 쓰기 수가 정해져 있다, 2026-11 사용자 요청):
  *  - 바뀐 것이 있으면 SAVE_EVERY_MS(20초)에 한 번 모아서 저장한다. 그 사이에 더 바뀌어도 기다리는 시간은 늘지 않는다.
- *  - 단, 레벨이 오를 때 · 장면을 옮길 때(집 · 시장 · 마굿간) · 앱을 닫거나 화면이 꺼질 때는 바로 저장한다.
+ *  - 단, 레벨이 오를 때 · 장면을 옮길 때(집 · 시장 · 헛간) · 앱을 닫거나 화면이 꺼질 때는 바로 저장한다.
  *  - 게임 진행 문서와 문제 통계 문서는 지난번 저장 뒤에 바뀐 것만 쓴다.
  * 그래서 갑자기 전원이 꺼지는 등 아무 신호 없이 끝나면 최대 20초 분량을 잃을 수 있다.
  */
@@ -133,7 +133,7 @@ export function startAutoSave(): () => void {
     }
   });
 
-  // 장면을 옮길 때(집 · 시장 · 마굿간 · 마당) 바로
+  // 장면을 옮길 때(집 · 시장 · 헛간 · 마당) 바로
   offSceneChange = gameEvents.on('scene:changed', saveNow);
   window.addEventListener('visibilitychange', onVisibilityChange);
   window.addEventListener('pagehide', onVisibilityChange);

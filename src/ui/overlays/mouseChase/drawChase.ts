@@ -94,7 +94,7 @@ export function drawChase(
   g.save();
   g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
-  // 배경: 밤 마굿간 판자 벽 (위로 올라갈수록 천천히 흘러내린다)
+  // 배경: 밤 헛간 판자 벽 (위로 올라갈수록 천천히 흘러내린다)
   g.fillStyle = '#232b47';
   g.fillRect(-20, -20, w + 40, h + 40);
   if (ready(images.wall)) {
@@ -172,7 +172,7 @@ export function drawChase(
 
   g.restore();
 
-  // 가장자리를 어둡게 (밤 마굿간의 깊이감) + 위쪽에서 들어오는 달빛. 색 번짐은 화면 크기가 바뀔 때만 새로 만든다
+  // 가장자리를 어둡게 (밤 헛간의 깊이감) + 위쪽에서 들어오는 달빛. 색 번짐은 화면 크기가 바뀔 때만 새로 만든다
   if (shadeInCanvas) drawChaseShade(g, w, h);
 }
 

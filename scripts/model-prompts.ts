@@ -199,7 +199,7 @@ export const MODEL_PROMPTS: Record<string, string> = {
   [MODELS.scenery.bush]: realPlant(
     'A wide low round wild bush: a dense mound of small leafy clumps in fresh greens (#5f9e55 and #7cbf6a), wider than tall, no flowers, no berries.',
   ),
-  /* ---- 마굿간 안 장식 ---- */
+  /* ---- 헛간 안 장식 ---- */
   [MODELS.barnProps.hayBale]: item(
     'A neat rectangular bale of golden straw hay (#e8c36a) tied with two brown twine bands around it, ' +
       'soft rounded chunky edges, the straw texture shown only by color streaks, a few short straw tufts. Simple chunky block shape.',
