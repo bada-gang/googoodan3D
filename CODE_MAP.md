@@ -99,7 +99,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 양봉 통 (돌보기 · 벌꿀 받기는 다른 가축과 같은 `pen/animalActions`) | `src/world/scenes/yard/apiary/Apiary.tsx` |
 | 통 둘레를 나는 꿀벌 (코드로 만든 모양 · 인스턴싱) | `src/world/scenes/yard/apiary/BeeSwarm.tsx` |
 | 집 안: 숫자(방 크기 · 문 · 창 · 카메라 `HOME_VIEW` · 그림자 색) / 방 모양(바닥 · 벽 · 창 · 문 · 굽도리, 합쳐 그림) / 장면(걷기 · 꾸미기 · 문) | `src/world/scenes/home/homeLayout.ts` / `HomeStructure.tsx` / `HomeWorld.tsx` |
-| 헛간에 동물 넣기 (6마리까지, 정해진 자리에 서 있음, 2026-12): 옮기기 창 `src/ui/overlays/BarnAnimalsOverlay.tsx`, 문 앞 버튼 `src/world/scenes/barn/barnMove.ts`, 그리기 `BarnAnimals.tsx` (우리와 같은 부품 `yard/pen/Animal.tsx` 의 stall), 자리 `barnLayout.ts` 의 ANIMAL_SPOTS | 저장 `state/game/animalSlice.ts` 의 barnSlot, 마릿수 `config/balance.ts` 의 BARN_CAPACITY |
+| 헛간에 동물 넣기 (4마리까지, 정해진 자리에 서 있음, 2026-12): 옮기기 창 `src/ui/overlays/BarnAnimalsOverlay.tsx`, 문 앞 버튼 `src/world/scenes/barn/barnMove.ts`, 그리기 `BarnAnimals.tsx` (우리와 같은 부품 `yard/pen/Animal.tsx` 의 stall), 자리 `barnLayout.ts` 의 ANIMAL_SPOTS | 저장 `state/game/animalSlice.ts` 의 barnSlot, 마릿수 `config/balance.ts` 의 BARN_CAPACITY |
 | 헛간 안: 크기 · 카메라 · 물건 자리 · 부딪힘 · 색 (숫자는 여기만) | `src/world/scenes/barn/barnLayout.ts` |
 | 헛간 안: 들어오기 · 나가기, 무엇을 그리는지 | `src/world/scenes/barn/BarnWorld.tsx` |
 | 헛간 안: 바닥 · 벽 · 기둥 · 입구 문짝 · 칸막이 · 다락 · 사다리 | `src/world/scenes/barn/BarnStructure.tsx` |

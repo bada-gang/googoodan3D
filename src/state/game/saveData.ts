@@ -2,12 +2,12 @@
  * 저장 데이터 모양: 새 게임의 처음 상태, 오래된 저장본 메꾸기(migrate).
  * 저장 자체는 persistence.ts 가 맡는다. 여기는 데이터 모양만 다룬다.
  */
-import { START_INVENTORY, START_MONEY } from '@/config/balance';
+import { BARN_CAPACITY, START_INVENTORY, START_MONEY } from '@/config/balance';
 import { FURNITURE_BY_ID, SELL_PRICE, SUPPLIES, TREE_SPECIES, speciesOfSeed } from '@/config/catalog';
 import { isFishId } from '@/config/fishing';
 import { isRodId } from '@/config/rods';
 import { PLOT_COUNT } from '@/config/layout';
-import type { FarmPlot, GameSaveData, PlayerProfile } from '@/types/game';
+import type { AnimalInstance, FarmPlot, GameSaveData, PlayerProfile } from '@/types/game';
 
 export const SCHEMA_VERSION = 1;
 
@@ -70,6 +70,13 @@ function isKnownItem(itemId: string): boolean {
   return false;
 }
 
+/** 헛간 자리가 줄어서 없어진 자리에 있던 동물은 목장으로 내보낸다 (어디에도 안 보이게 되지 않게) */
+function fitBarn(animal: AnimalInstance): AnimalInstance {
+  if ((animal.barnSlot ?? 0) < BARN_CAPACITY) return animal;
+  const { barnSlot: _gone, ...rest } = animal;
+  return rest;
+}
+
 /**
  * 저장 데이터가 오래되었거나 손상된 경우를 메꾼다.
  *
@@ -107,7 +114,7 @@ export function migrate(save: GameSaveData, profile: PlayerProfile): GameSaveDat
     home: { ...base.home, ...(save.home ?? {}) },
     yard: { ...base.yard, ...(save.yard ?? {}) },
     inventory,
-    animals: Array.isArray(save.animals) ? save.animals : [],
+    animals: Array.isArray(save.animals) ? save.animals.map(fitBarn) : [],
     records: save.records ?? {},
     chests: save.chests ?? 0,
     miniGameScores: Array.isArray(save.miniGameScores) ? save.miniGameScores : [],

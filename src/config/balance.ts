@@ -132,7 +132,7 @@ export const ANIMAL_REST = {
 } as const;
 
 /** 헛간에 넣을 수 있는 동물 수 (자리: world/scenes/barn/barnLayout 의 ANIMAL_SPOTS) */
-export const BARN_CAPACITY = 6;
+export const BARN_CAPACITY = 4; // 2026-12 사용자 요청: 6 → 4
 
 /* --------------------------------- 랜덤 상자 -------------------------------- */
 
