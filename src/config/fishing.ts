@@ -1,5 +1,5 @@
 /**
- * 낚시: 낚을 수 있는 것 목록(물고기 20종 + 물속 보물 8종: 이름 · 값 · 얼마나 자주 걸리는지 · 잡기 어려움)과 낚시 규칙 숫자.
+ * 낚시: 낚을 수 있는 것 목록(물고기 27종 + 물속 보물 9종: 이름 · 값 · 얼마나 자주 걸리는지 · 잡기 어려움)과 낚시 규칙 숫자.
  *
  * 한 번 낚기: 낚시터에서 곱셈 문제를 맞히면 찌를 달아 던진다 → 입질이 오면 좌우로 움직이는 막대를
  * 알맞은 칸에서 멈춘다 → 칸 안이면 잡는다. 하루에 던질 수 있는 횟수는 정해져 있다.
@@ -13,7 +13,7 @@ export type CatchKind = 'fish' | 'treasure';
 
 /**
  * 입질 때 보여 주는 크기. "작은 물고기가 물었어요" 처럼 (무엇인지는 잡아야 안다).
- * thing 은 물고기가 아닌 묵직한 물건, legend 는 가장 드문 레어템 (전설의 연어 · 고래수염 · 금화 주머니 · 마법 빗 · 용왕의 왕관). 화면에서 빛나는 효과를 준다
+ * thing 은 물고기가 아닌 묵직한 물건, legend 는 가장 드문 레어템 (전설의 연어 · 실러캔스 · 고래수염 · 금화 주머니 · 머리핀 · 용왕의 왕관 · 요술 램프). 화면에서 빛나는 효과를 준다
  */
 export type FishSize = 'small' | 'medium' | 'big' | 'thing' | 'legend';
 
@@ -38,43 +38,52 @@ const fish = (def: Omit<FishDef, 'kind'>): FishDef => ({ ...def, kind: 'fish' })
 const treasure = (def: Omit<FishDef, 'kind'>): FishDef => ({ ...def, kind: 'treasure' });
 
 /*
- * 걸리는 정도(weight)는 합이 100 이라 그대로 % 다 (물고기 90.3, 보물 9.7). 드물수록 값과 막대 난이도를 올린다.
+ * 걸리는 정도(weight)는 합이 100 이라 그대로 % 다 (물고기 92, 보물 8). 드물수록 값과 막대 난이도를 올린다.
  *  - 낚시는 돈벌이가 되지 않게 값을 낮게 둔다 (사용자 요청). 물고기는 송사리 3원부터 철갑상어 57원까지 3원씩, 전설의 연어 165원 (2026-11 1원씩 정한 값을 2026-12 3배로 — 농사와 차이가 너무 커서, 사용자 요청)
- *  - 보물 · 전설은 33씩: 오리 장난감 33 · 유리병 66 · 지도 99 · 진주 132 · (전설의 연어 165) · 고래수염 198 · 금화 231 · 머리핀 264 · 왕관 297 (11씩 정한 값의 3배)
+ *  - 보물 · 전설은 33씩: 오리 장난감 33 · 유리병 66 · 지도 99 · 진주 132 · (전설의 연어 165) · 고래수염 198 · 금화 231 · 머리핀 264 · 왕관 297 · 요술 램프 330 (11씩 정한 값의 3배). 실러캔스만 그 사이 180
+ *  - 2026-12 8종 추가: 새것의 확률 합이 21.9 라 원래 있던 28종은 모두 같은 비율(×0.781)로 줄였다. 비슷한 값끼리 확률 · 난이도를 맞춰 평균 수입은 거의 그대로다
  *  - 한 번 던질 때 평균 약 35원 (하루 20번이면 약 700원 — 1레벨 농사의 절반쯤) (막대를 놓치는 것까지 치면 그보다 적다)
  * 금붕어는 작지만 드물다 (입질 때 '작은 물고기'로 보여 깜짝 놀라게)
  */
 export const FISH: Record<FishId, FishDef> = {
-  minnow: fish({ id: 'minnow', name: '송사리', price: 3, weight: 6.7, size: 'small', speed: 0.9, zone: 0.28, color: '#b9c9d6' }),
-  paleChub: fish({ id: 'paleChub', name: '피라미', price: 6, weight: 6.7, size: 'small', speed: 0.9, zone: 0.28, color: '#9cc7c0' }),
-  loach: fish({ id: 'loach', name: '미꾸라지', price: 9, weight: 6.7, size: 'small', speed: 0.9, zone: 0.27, color: '#a08a5c' }),
-  crab: fish({ id: 'crab', name: '꽃게', price: 12, weight: 6.7, size: 'small', speed: 1, zone: 0.27, color: '#e0674a' }),
-  crucian: fish({ id: 'crucian', name: '붕어', price: 15, weight: 6.7, size: 'medium', speed: 1, zone: 0.26, color: '#b8a36a' }),
+  minnow: fish({ id: 'minnow', name: '송사리', price: 3, weight: 5.23, size: 'small', speed: 0.9, zone: 0.28, color: '#b9c9d6' }),
+  paleChub: fish({ id: 'paleChub', name: '피라미', price: 6, weight: 5.23, size: 'small', speed: 0.9, zone: 0.28, color: '#9cc7c0' }),
+  loach: fish({ id: 'loach', name: '미꾸라지', price: 9, weight: 5.23, size: 'small', speed: 0.9, zone: 0.27, color: '#a08a5c' }),
+  crab: fish({ id: 'crab', name: '꽃게', price: 12, weight: 5.23, size: 'small', speed: 1, zone: 0.27, color: '#e0674a' }),
+  crucian: fish({ id: 'crucian', name: '붕어', price: 15, weight: 5.23, size: 'medium', speed: 1, zone: 0.26, color: '#b8a36a' }),
   // 고등어 · 오징어 · 뱀장어 · 문어 등은 바다 낚시에서도 잡힌다 (나중에 바다 낚시터를 만들면 같이 쓴다)
-  mackerel: fish({ id: 'mackerel', name: '고등어', price: 18, weight: 6.7, size: 'medium', speed: 1, zone: 0.25, color: '#5f8fae' }),
-  hairtail: fish({ id: 'hairtail', name: '갈치', price: 21, weight: 5.7, size: 'medium', speed: 1, zone: 0.25, color: '#d7dde6' }),
-  squid: fish({ id: 'squid', name: '오징어', price: 24, weight: 5.2, size: 'medium', speed: 1.1, zone: 0.24, color: '#f0c9b8' }),
-  flounder: fish({ id: 'flounder', name: '넙치', price: 27, weight: 5.2, size: 'medium', speed: 1.1, zone: 0.24, color: '#b8996f' }),
-  catfish: fish({ id: 'catfish', name: '메기', price: 30, weight: 4.7, size: 'medium', speed: 1.1, zone: 0.23, color: '#6f6a5e' }),
-  pufferfish: fish({ id: 'pufferfish', name: '가시복어', price: 33, weight: 4.7, size: 'medium', speed: 1.1, zone: 0.23, color: '#efd98c' }),
-  trout: fish({ id: 'trout', name: '무지개송어', price: 36, weight: 4.2, size: 'big', speed: 1.2, zone: 0.22, color: '#e59a9a' }),
-  carp: fish({ id: 'carp', name: '비단잉어', price: 39, weight: 3.7, size: 'big', speed: 1.2, zone: 0.21, color: '#e8743b' }),
-  eel: fish({ id: 'eel', name: '뱀장어', price: 42, weight: 3.2, size: 'big', speed: 1.3, zone: 0.2, color: '#3f6f8a' }),
-  stingray: fish({ id: 'stingray', name: '가오리', price: 45, weight: 3.2, size: 'big', speed: 1.3, zone: 0.2, color: '#8fa9bd' }),
-  octopus: fish({ id: 'octopus', name: '문어', price: 48, weight: 2.8, size: 'big', speed: 1.3, zone: 0.2, color: '#d9775f' }),
-  tuna: fish({ id: 'tuna', name: '참치', price: 51, weight: 2.3, size: 'big', speed: 1.3, zone: 0.19, color: '#355c8a' }),
-  goldfish: fish({ id: 'goldfish', name: '금붕어', price: 54, weight: 2.1, size: 'small', speed: 1.4, zone: 0.19, color: '#f08a3c' }),
-  sturgeon: fish({ id: 'sturgeon', name: '철갑상어', price: 57, weight: 1.8, size: 'big', speed: 1.4, zone: 0.19, color: '#7f8c8e' }),
-  salmon: fish({ id: 'salmon', name: '폭포를 거스르는 전설의 연어', price: 165, weight: 1.3, size: 'legend', speed: 1.4, zone: 0.19, color: '#f2785a' }),
-  rubberDuck: treasure({ id: 'rubberDuck', name: '노란 오리 장난감', price: 33, weight: 3, size: 'thing', speed: 1, zone: 0.26, color: '#f6d24a' }),
-  bottle: treasure({ id: 'bottle', name: '유리병 편지', price: 66, weight: 2, size: 'thing', speed: 1.2, zone: 0.23, color: '#9fd3c7' }),
-  treasureMap: treasure({ id: 'treasureMap', name: '보물 지도', price: 99, weight: 1, size: 'thing', speed: 1.3, zone: 0.21, color: '#d9b77a' }),
-  pearl: treasure({ id: 'pearl', name: '대왕 진주 조개', price: 132, weight: 1, size: 'thing', speed: 1.3, zone: 0.19, color: '#f3d9e2' }),
-  baleen: treasure({ id: 'baleen', name: '흰수염고래의 수염 한 줌', price: 198, weight: 0.7, size: 'legend', speed: 1.3, zone: 0.19, color: '#bfe3f2' }),
-  coinPouch: treasure({ id: 'coinPouch', name: '해적왕의 금화 주머니', price: 231, weight: 0.7, size: 'legend', speed: 1.4, zone: 0.19, color: '#c98a4b' }),
+  mackerel: fish({ id: 'mackerel', name: '고등어', price: 18, weight: 5.23, size: 'medium', speed: 1, zone: 0.25, color: '#5f8fae' }),
+  shrimp: fish({ id: 'shrimp', name: '새우', price: 9, weight: 5, size: 'small', speed: 0.9, zone: 0.27, color: '#f2a58c' }),
+  hairtail: fish({ id: 'hairtail', name: '갈치', price: 21, weight: 4.45, size: 'medium', speed: 1, zone: 0.25, color: '#d7dde6' }),
+  clownfish: fish({ id: 'clownfish', name: '흰동가리', price: 21, weight: 4.4, size: 'small', speed: 1, zone: 0.25, color: '#f58a3a' }),
+  squid: fish({ id: 'squid', name: '오징어', price: 24, weight: 4.06, size: 'medium', speed: 1.1, zone: 0.24, color: '#f0c9b8' }),
+  flounder: fish({ id: 'flounder', name: '넙치', price: 27, weight: 4.06, size: 'medium', speed: 1.1, zone: 0.24, color: '#b8996f' }),
+  jellyfish: fish({ id: 'jellyfish', name: '해파리', price: 24, weight: 4, size: 'medium', speed: 1.1, zone: 0.24, color: '#c9b8ef' }),
+  catfish: fish({ id: 'catfish', name: '메기', price: 30, weight: 3.67, size: 'medium', speed: 1.1, zone: 0.23, color: '#6f6a5e' }),
+  pufferfish: fish({ id: 'pufferfish', name: '가시복어', price: 33, weight: 3.67, size: 'medium', speed: 1.1, zone: 0.23, color: '#efd98c' }),
+  seaBream: fish({ id: 'seaBream', name: '참돔', price: 36, weight: 3.3, size: 'medium', speed: 1.2, zone: 0.22, color: '#ee7f86' }),
+  trout: fish({ id: 'trout', name: '무지개송어', price: 36, weight: 3.28, size: 'big', speed: 1.2, zone: 0.22, color: '#e59a9a' }),
+  carp: fish({ id: 'carp', name: '비단잉어', price: 39, weight: 2.89, size: 'big', speed: 1.2, zone: 0.21, color: '#e8743b' }),
+  eel: fish({ id: 'eel', name: '뱀장어', price: 42, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#3f6f8a' }),
+  anglerfish: fish({ id: 'anglerfish', name: '아귀', price: 42, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#7a5f56' }),
+  stingray: fish({ id: 'stingray', name: '가오리', price: 45, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#8fa9bd' }),
+  octopus: fish({ id: 'octopus', name: '문어', price: 48, weight: 2.19, size: 'big', speed: 1.3, zone: 0.2, color: '#d9775f' }),
+  tuna: fish({ id: 'tuna', name: '참치', price: 51, weight: 1.8, size: 'big', speed: 1.3, zone: 0.19, color: '#355c8a' }),
+  sunfish: fish({ id: 'sunfish', name: '개복치', price: 51, weight: 1.7, size: 'big', speed: 1.3, zone: 0.19, color: '#a9bccb' }),
+  goldfish: fish({ id: 'goldfish', name: '금붕어', price: 54, weight: 1.64, size: 'small', speed: 1.4, zone: 0.19, color: '#f08a3c' }),
+  sturgeon: fish({ id: 'sturgeon', name: '철갑상어', price: 57, weight: 1.41, size: 'big', speed: 1.4, zone: 0.19, color: '#7f8c8e' }),
+  salmon: fish({ id: 'salmon', name: '폭포를 거스르는 전설의 연어', price: 165, weight: 1.02, size: 'legend', speed: 1.4, zone: 0.19, color: '#f2785a' }),
+  coelacanth: fish({ id: 'coelacanth', name: '공룡과 함께 살았던 실러캔스', price: 180, weight: 0.6, size: 'legend', speed: 1.4, zone: 0.19, color: '#3f5fa3' }),
+  rubberDuck: treasure({ id: 'rubberDuck', name: '노란 오리 장난감', price: 33, weight: 2.34, size: 'thing', speed: 1, zone: 0.26, color: '#f6d24a' }),
+  bottle: treasure({ id: 'bottle', name: '유리병 편지', price: 66, weight: 1.56, size: 'thing', speed: 1.2, zone: 0.23, color: '#9fd3c7' }),
+  treasureMap: treasure({ id: 'treasureMap', name: '보물 지도', price: 99, weight: 0.78, size: 'thing', speed: 1.3, zone: 0.21, color: '#d9b77a' }),
+  pearl: treasure({ id: 'pearl', name: '대왕 진주 조개', price: 132, weight: 0.78, size: 'thing', speed: 1.3, zone: 0.19, color: '#f3d9e2' }),
+  baleen: treasure({ id: 'baleen', name: '흰수염고래의 수염 한 줌', price: 198, weight: 0.55, size: 'legend', speed: 1.3, zone: 0.19, color: '#bfe3f2' }),
+  coinPouch: treasure({ id: 'coinPouch', name: '해적왕의 금화 주머니', price: 231, weight: 0.55, size: 'legend', speed: 1.4, zone: 0.19, color: '#c98a4b' }),
   // id 는 저장된 가방 · 도감과 맞아야 해서 옛 이름(mermaidComb, 마법 빗)을 그대로 둔다. 지금은 머리핀이다
-  mermaidComb: treasure({ id: 'mermaidComb', name: '인어공주의 목소리로 만든 머리핀', price: 264, weight: 0.7, size: 'legend', speed: 1.4, zone: 0.19, color: '#f4b8d0' }),
-  crown: treasure({ id: 'crown', name: '간이 필요한 용왕의 왕관', price: 297, weight: 0.6, size: 'legend', speed: 1.4, zone: 0.19, color: '#f6c453' }),
+  mermaidComb: treasure({ id: 'mermaidComb', name: '인어공주의 목소리로 만든 머리핀', price: 264, weight: 0.55, size: 'legend', speed: 1.4, zone: 0.19, color: '#f4b8d0' }),
+  crown: treasure({ id: 'crown', name: '간이 필요한 용왕의 왕관', price: 297, weight: 0.47, size: 'legend', speed: 1.4, zone: 0.19, color: '#f6c453' }),
+  magicLamp: treasure({ id: 'magicLamp', name: '소원이 딱 하나 남은 요술 램프', price: 330, weight: 0.4, size: 'legend', speed: 1.4, zone: 0.19, color: '#e9b949' }),
 };
 
 /** 도감 · 가게에 보이는 순서: 물고기 → 보물, 각각 자주 걸리는 것부터 (같으면 싼 것부터) */
@@ -85,20 +94,27 @@ export const FISH_ORDER: FishId[] = [
   'crab',
   'crucian',
   'mackerel',
+  'shrimp',
   'hairtail',
+  'clownfish',
   'squid',
   'flounder',
+  'jellyfish',
   'catfish',
   'pufferfish',
+  'seaBream',
   'trout',
   'carp',
   'eel',
+  'anglerfish',
   'stingray',
   'octopus',
   'tuna',
+  'sunfish',
   'goldfish',
   'sturgeon',
   'salmon',
+  'coelacanth',
   'rubberDuck',
   'bottle',
   'treasureMap',
@@ -107,6 +123,7 @@ export const FISH_ORDER: FishId[] = [
   'coinPouch',
   'mermaidComb',
   'crown',
+  'magicLamp',
 ];
 
 /**
@@ -115,11 +132,13 @@ export const FISH_ORDER: FishId[] = [
  */
 export const FANFARE: Partial<Record<FishId, 'salmon' | 'crown'>> = {
   salmon: 'salmon',
+  coelacanth: 'salmon',
   pearl: 'salmon',
   baleen: 'crown',
   coinPouch: 'crown',
   mermaidComb: 'crown',
   crown: 'crown',
+  magicLamp: 'crown',
 };
 
 /** 도감에서 아직 못 잡은 칸에 적는 말 */

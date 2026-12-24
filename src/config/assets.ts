@@ -63,6 +63,13 @@ export const ASSETS = {
     goldfish: 'fish_goldfish',
     sturgeon: 'fish_sturgeon',
     salmon: 'fish_salmon',
+    shrimp: 'fish_shrimp',
+    clownfish: 'fish_clownfish',
+    jellyfish: 'fish_jellyfish',
+    seaBream: 'fish_sea_bream',
+    anglerfish: 'fish_anglerfish',
+    sunfish: 'fish_sunfish',
+    coelacanth: 'fish_coelacanth',
     // 물속 보물
     rubberDuck: 'catch_rubber_duck',
     bottle: 'catch_bottle',
@@ -72,6 +79,7 @@ export const ASSETS = {
     coinPouch: 'catch_coin_pouch',
     mermaidComb: 'catch_mermaid_comb',
     crown: 'catch_crown',
+    magicLamp: 'catch_magic_lamp',
   },
   seeds: {
     apple: 'seedbag_apple',
