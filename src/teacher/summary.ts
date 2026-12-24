@@ -6,7 +6,8 @@
  */
 import { PROBLEM_SETS, TABLES, type ProblemSet } from '@/config/curriculum';
 import type { GameSaveData, PlayerProfile } from '@/types/game';
-import { formatProblem, type LearningStats, type ProblemRecord } from '@/types/learning';
+import { formatProblem } from '@/math/problemSets';
+import type { LearningStats, ProblemRecord } from '@/types/learning';
 
 /** 단 목록은 @/config/curriculum 한 곳에만 있다. 교사 화면 코드는 그대로 다시 내보낸다. */
 export { TABLES };
@@ -30,7 +31,7 @@ export interface WeakProblem {
   key: string;
   left: number;
   right: number;
-  /** 화면에 보일 식. "6 × 7", "42 ÷ 6", "43 − 7" */
+  /** 화면에 보일 식. "6 × 7", "42 ÷ 6", "43 − 7", "17/5 → 대분수" */
   label: string;
   attempts: number;
   wrong: number;
@@ -50,7 +51,7 @@ export interface StudentRow {
   totalCorrect: number;
   accuracy: number | null;
   byTable: TableAccuracy[];
-  /** 나눗셈 · 뺄셈 묶음별 정답률 */
+  /** 나눗셈 · 뺄셈 · 분수 묶음별 정답률 */
   bySet: SetAccuracy[];
   /** 틀린 횟수 순 전체 목록. 화면에서 필요한 만큼 잘라 쓴다. */
   weakProblems: WeakProblem[];
@@ -89,7 +90,7 @@ export function tableAccuracies(byTable: LearningStats['byTable']): TableAccurac
   });
 }
 
-/** 네 묶음을 모두 돌려준다 (안 푼 묶음도 줄에 남긴다) */
+/** 문제 묶음을 모두 돌려준다 (안 푼 묶음도 줄에 남긴다) */
 export function setAccuracies(bySet: LearningStats['bySet']): SetAccuracy[] {
   return PROBLEM_SETS.map((set) => {
     const row = bySet?.[set];

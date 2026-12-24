@@ -5,7 +5,6 @@
  * 학생 데이터는 게임과 똑같은 저장소 인터페이스로만 읽는다.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { PROBLEM_SET_LABEL } from '@/config/curriculum';
 import { GAME_TITLE } from '@/config/strings';
 import { MAX_STUDENTS_PER_CLASS } from '@/types/game';
 import { AddStudentForm } from './AddStudentForm';
@@ -16,6 +15,8 @@ import { StudentDetail } from './StudentDetail';
 import { StudentTable } from './StudentTable';
 import { formatAccuracy, summarizeClass, type StudentRow } from './summary';
 import { useClassData } from './useClassData';
+import { MathText } from '@/ui/common/MathText';
+import { SetAccuracyBars } from './SetAccuracyBars';
 import { AccuracyBar, Banner, Button, Card, EmptyNote } from './ui';
 
 /** 마지막으로 본 반 (이 브라우저에만 기억) */
@@ -180,18 +181,7 @@ export function TeacherApp(): React.ReactElement {
                   />
                 ))}
               </div>
-              <h3 className="font-game mt-5 text-[1.1rem] text-ink">나눗셈 · 뺄셈 정답률</h3>
-              <div className="mt-3 flex flex-col gap-2">
-                {summary.bySet.map((row) => (
-                  <AccuracyBar
-                    key={row.set}
-                    label={PROBLEM_SET_LABEL[row.set]}
-                    labelClass="w-40"
-                    value={row.accuracy}
-                    attempts={row.attempts}
-                  />
-                ))}
-              </div>
+              <SetAccuracyBars rows={summary.bySet} />
             </div>
 
             <div>
@@ -206,7 +196,7 @@ export function TeacherApp(): React.ReactElement {
                       className="rounded-lg border border-berry/30 bg-berry/10 px-3 py-2"
                     >
                       <span className="font-game block text-[1.15rem] leading-tight text-ink">
-                        {problem.label}
+                        <MathText text={problem.label} />
                       </span>
                       <span className="block text-[0.8rem] text-ink-soft tabular-nums">
                         {problem.wrong}번 틀림

@@ -14,9 +14,28 @@ export type Table = (typeof TABLES)[number];
  * 문제 범위는 math/problemSets.ts 에 있다.
  * 이름표(div1 · div2 …)는 저장된 학생 선택 · 기록과 이어져 있어 바꾸지 않는다. 내용이 바뀌면 이름(LABEL)만 바꾼다.
  */
-export const PROBLEM_SETS = ['div1', 'div2', 'div2r', 'sub'] as const;
+const CALC_SETS = ['div1', 'div2', 'div2r', 'sub'] as const;
+
+/**
+ * 분수 (2026-12 사용자 요청): 초등 3학년, 2022 개정 교육과정 [4수01-09] ~ [4수01-12]. 앞 넷은 3-1, 뒤 넷은 3-2 에서 배운다.
+ * 문제 범위 · 오답은 math/fractions.
+ */
+const FRACTION_SETS = ['frpic', 'frcmp', 'frunit', 'frdec', 'frof', 'frkind', 'frmix', 'frimp'] as const;
+
+export const PROBLEM_SETS = [...CALC_SETS, ...FRACTION_SETS] as const;
 
 export type ProblemSet = (typeof PROBLEM_SETS)[number];
+export type FractionSet = (typeof FRACTION_SETS)[number];
+
+export function isFractionSet(set: string): set is FractionSet {
+  return (FRACTION_SETS as readonly string[]).includes(set);
+}
+
+/** 고르는 화면 · 선생님 화면에서 묶음을 모아 보이는 단위 */
+export const PROBLEM_GROUPS: { label: string; sets: readonly ProblemSet[] }[] = [
+  { label: '나눗셈 · 뺄셈', sets: CALC_SETS },
+  { label: '분수', sets: FRACTION_SETS },
+];
 
 /** 학생 화면 · 교사 화면에 보이는 묶음 이름 */
 export const PROBLEM_SET_LABEL: Record<ProblemSet, string> = {
@@ -26,6 +45,14 @@ export const PROBLEM_SET_LABEL: Record<ProblemSet, string> = {
   div2: '두 자리 ÷ 한 자리',
   div2r: '나머지가 있는 나눗셈',
   sub: '받아내림 뺄셈',
+  frpic: '색칠한 부분 분수로 쓰기',
+  frcmp: '분수의 크기 비교',
+  frunit: '단위분수의 크기 비교',
+  frdec: '분수와 소수',
+  frof: '분수만큼 구하기',
+  frkind: '진 · 가 · 대분수 찾기',
+  frmix: '가분수 → 대분수',
+  frimp: '대분수 → 가분수',
 };
 
 /** 묶음 버튼 아래 작은 예시 */
@@ -34,6 +61,14 @@ export const PROBLEM_SET_EXAMPLE: Record<ProblemSet, string> = {
   div2: '84 ÷ 4',
   div2r: '45 ÷ 6 = 7 … 3',
   sub: '43 − 7',
+  frpic: '8칸 중 3칸 = 3/8',
+  frcmp: '3/7 < 5/7',
+  frunit: '1/5 < 1/3',
+  frdec: '7/10 = 0.7',
+  frof: '12의 2/3 = 8',
+  frkind: '7/4은 가분수',
+  frmix: '17/5 = 3 2/5',
+  frimp: '3 2/5 = 17/5',
 };
 
 export function isProblemSet(value: unknown): value is ProblemSet {

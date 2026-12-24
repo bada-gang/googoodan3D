@@ -1,5 +1,5 @@
 /**
- * 문제 팝업 (곱셈구구 · 나눗셈 · 뺄셈). (명세 15, 19, 55, 56, 57)
+ * 문제 팝업 (곱셈구구 · 나눗셈 · 뺄셈 · 분수). (명세 15, 19, 55, 56, 57)
  *
  * - 시험지가 아니라 게임 세계의 종이 카드처럼 보이게 한다.
  * - 문제는 아주 크게, 선택지는 2×2 큰 버튼.
@@ -15,6 +15,8 @@ import { cancelMath, completeMath, retryWithNewQuestion, submitAnswer } from '..
 import { starIcon } from '../common/icons';
 import { GameButton, Icon } from '../common/ui';
 import { KeyHint, useKeys } from '../common/keyboard';
+import { MathText } from '../common/MathText';
+import { PartsPicture } from '../common/PartsPicture';
 
 type Phase = 'asking' | 'correct' | 'failed';
 
@@ -95,6 +97,7 @@ export function MathQuestionOverlay(): React.ReactElement | null {
   };
 
   const solved = question.solved;
+  const shown = phase === 'asking' ? question.prompt : solved;
 
   return (
     <div className="pointer-events-auto absolute inset-0 z-50 flex items-center justify-center p-[2%]">
@@ -105,11 +108,26 @@ export function MathQuestionOverlay(): React.ReactElement | null {
         <p className="font-game text-center text-[1.35rem] leading-tight text-ink-soft">{title}</p>
 
         {/* 문제 — 맞혔거나 답을 알려줄 때는 완성된 식을 보여 준다 */}
-        <div className="panel-paper relative flex w-full items-center justify-center px-6 py-6">
-          <p className="font-game text-center text-[4.4rem] leading-none text-ink stroke-ink">
-            {phase === 'asking' ? question.prompt : solved}
-          </p>
-          {phase === 'correct' && <StarBurst />}
+        <div className="panel-paper relative flex w-full flex-col items-center justify-center gap-3 px-6 py-6">
+          {question.caption && phase === 'asking' && (
+            <p className="font-game text-center text-[1.6rem] leading-none text-ink">{question.caption}</p>
+          )}
+          <div className="flex items-center justify-center gap-6">
+            {/* 그림 문제는 답을 알려 줄 때도 그림을 남겨 두고 옆에 답을 쓴다 */}
+            {question.figure && <PartsPicture figure={question.figure} />}
+            {shown && (
+              <p
+                className={[
+                  'font-game text-center leading-none text-ink stroke-ink',
+                  // 글로 묻는 문제 · 분수 네 개를 늘어놓은 답은 한 줄에 들어가게 작게
+                  question.op === 'frac' && shown.length > 11 ? 'text-[2.9rem]' : 'text-[4.4rem]',
+                ].join(' ')}
+              >
+                <MathText text={shown} />
+              </p>
+            )}
+          </div>
+          {phase === 'correct' && <StarBurst leftOnly={!!question.figure} />}
         </div>
 
         {phase === 'correct' && (
@@ -120,8 +138,11 @@ export function MathQuestionOverlay(): React.ReactElement | null {
           <div className="flex flex-col items-center gap-2">
             {/* 꾸짖지 않는다. 답을 알려주고 새 문제로 넘긴다. (명세 57) */}
             <p className="font-game animate-pop-in text-center text-[1.9rem] text-ink">
-              정답은 <span className="text-berry">{question.correctAnswer}</span>
-              {answerEnding(question.correctAnswer)}. {hint}
+              정답은{' '}
+              <span className="text-berry">
+                <MathText text={question.correctAnswer} />
+              </span>
+              {answerEnding(question.correctAnswer)}. <MathText text={hint} />
             </p>
             <p className="font-game text-center text-[1.25rem] text-ink-soft">
               새 문제를 맞히면 계속할 수 있어요
@@ -147,7 +168,7 @@ export function MathQuestionOverlay(): React.ReactElement | null {
                   ].join(' ')}
                 >
                   {inChase && <KeyHint label={String(index + 1)} />}
-                  {choice}
+                  <MathText text={choice} />
                 </button>
               );
             })}
@@ -157,7 +178,7 @@ export function MathQuestionOverlay(): React.ReactElement | null {
         {/* 오답 안내: 붉은 번쩍임 없이 부드럽게 (명세 57) */}
         {phase === 'asking' && wrongChoices.length > 0 && (
           <p className="font-game animate-pop-in text-center text-[1.35rem] text-ink-soft">
-            한 번 더 생각해 볼까요? {hint}
+            한 번 더 생각해 볼까요? <MathText text={hint} />
           </p>
         )}
 
@@ -183,14 +204,15 @@ export function MathQuestionOverlay(): React.ReactElement | null {
   );
 }
 
-/** 정답 순간의 작은 별 반짝임 */
-function StarBurst(): React.ReactElement {
-  const spots = [
+/** 정답 순간의 작은 별 반짝임. 그림 문제는 오른쪽에 답이 있어 왼쪽 별만 (답을 가리지 않게) */
+function StarBurst({ leftOnly }: { leftOnly: boolean }): React.ReactElement {
+  const all = [
     { left: '6%', top: '12%', size: 40, delay: 0 },
     { left: '86%', top: '18%', size: 32, delay: 90 },
     { left: '18%', top: '68%', size: 28, delay: 150 },
     { left: '76%', top: '70%', size: 36, delay: 60 },
   ];
+  const spots = leftOnly ? all.filter((spot) => parseFloat(spot.left) < 50) : all;
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {spots.map((spot, index) => (

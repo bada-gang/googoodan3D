@@ -15,7 +15,8 @@ const RIEUL = 8;
 const DIGIT_FINAL = [21, RIEUL, NO_FINAL, 16, NO_FINAL, NO_FINAL, 1, RIEUL, RIEUL, NO_FINAL];
 
 function finalOf(word: string): number {
-  const text = word.trim();
+  // 분수는 "오분의 이"처럼 분자로 끝나게 읽는다: "2/5" → 2, "3 2/5" → 2
+  const text = word.trim().replace(/(\d+)\/\d+$/, '$1');
   const last = text.charCodeAt(text.length - 1);
   if (last >= 0xac00 && last <= 0xd7a3) return (last - 0xac00) % 28;
   if (last >= 0x30 && last <= 0x39) {

@@ -75,7 +75,8 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 자동 저장 시점 (20초마다 모아서, 레벨업 · 장면 이동 · 앱 닫기는 바로, 바뀐 문서만 — Firebase 쓰기 절약) | `src/state/persistence.ts` (`SAVE_EVERY_MS`) |
 | 문제 출제 (어떤 문제를 낼지, 고른 묶음끼리 같은 확률) | `src/math/questionGenerator.ts` |
 | 나눗셈 · 뺄셈 묶음 (문제 범위 · 헷갈리는 오답 · 힌트) | `src/math/problemSets.ts` |
-| 묶음 이름 · 예시 (선택 화면 · 교사 화면) | `src/config/curriculum.ts` |
+| 분수 묶음 8개 (3학년, 2026-12): 문제 목록 · 열쇠 `src/math/fractions/pools.ts` / 식 · 정답 · 오답 · 힌트 · 교사 화면 이름 `questions.ts` / 표기 `notation.ts` | 분수를 세로로 그리기 `src/ui/common/MathText.tsx`, 색칠한 부분 그림 `src/ui/common/PartsPicture.tsx` |
+| 묶음 이름 · 예시 · 모아 보이는 단위(PROBLEM_GROUPS) (선택 화면 · 교사 화면) | `src/config/curriculum.ts` |
 | 출제기 점검 (정답 · 선택지 확인, 유형별 비율): `npx tsx --tsconfig tsconfig.scripts.json scripts/check-questions.ts` | `scripts/check-questions.ts` |
 | 조사 (닭이 · 염소가, 레벨 2가): 이름 뒤에 조사를 직접 쓰지 말고 `josa(이름, '이/가')`. 점검: `npx tsx --tsconfig tsconfig.scripts.json scripts/check-josa.ts` | `src/config/josa.ts`, `scripts/check-josa.ts` |
 | 오답 선택지 | `src/math/distractors.ts` |
@@ -137,7 +138,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 
 | 하고 싶은 것 | 파일 |
 | --- | --- |
-| 반 고르기 → 반 비밀번호(숫자 4자리, 있으면) → 이름 고르기 → 학생 비밀번호(반에서 켰으면) → 연습할 것 고르기(구구단 · 나눗셈 · 뺄셈) → 게임 (학급이 없으면 반 고르기를 건너뜀) | `src/App.tsx`, `src/ui/screens/` |
+| 반 고르기 → 반 비밀번호(숫자 4자리, 있으면) → 이름 고르기 → 학생 비밀번호(반에서 켰으면) → 연습할 것 고르기(구구단 · 나눗셈 · 뺄셈 · 분수) → 게임 (학급이 없으면 반 고르기를 건너뜀) | `src/App.tsx`, `src/ui/screens/` |
 | 학생이 이름 · 캐릭터 바꾸기 (연습할 것 고르기 화면) | `src/ui/screens/TableSelectScreen.tsx` |
 | 학생 비밀번호 (2026-12): 처음 정하기 · 누르기 화면 `src/ui/screens/StudentPinScreen.tsx`, 숫자판 `src/ui/common/PinPad.tsx` (반 비밀번호와 함께 씀), 반마다 켜고 끄기 `src/teacher/ClassBar.tsx` (`ClassRoom.studentPins`), 초기화 `src/teacher/StudentDetail.tsx` (`PlayerProfile.pin`) | 이름 고를 때 그 학생 문서 하나만 새로 읽음 `src/ui/screens/ProfileSelectScreen.tsx` |
 | 학급 만들기 · 이름 · 비밀번호 바꾸기 · 지우기, 학생 반 옮기기 (선생님 화면) | `src/teacher/ClassBar.tsx`, `src/teacher/StudentDetail.tsx` |

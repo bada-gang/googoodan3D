@@ -110,7 +110,7 @@ export function generateQuestion({
   const group = groups[Math.floor(Math.random() * groups.length)];
   if (group !== 'mul') {
     const picked = pickFrom(drawPool(group), stats, recent);
-    return buildSetQuestion(group, picked.left, picked.right);
+    return buildSetQuestion(group, picked);
   }
 
   const activeTables = tables.length > 0 ? tables : [2];

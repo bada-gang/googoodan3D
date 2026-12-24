@@ -1,5 +1,6 @@
 /**
  * 곱셈구구 말고 고를 수 있는 문제 묶음: 문제 범위 · 선택지(헷갈리기 쉬운 오답) · 힌트.
+ * 분수 묶음은 fractions/ 폴더에 있고, 여기서 이어 준다.
  *
  *  - div1  구구단으로 푸는 나눗셈: 2~9단 × 1~9 를 거꾸로 (나누는 수 2~9, 몫 1~9, 72문제)
  *          (2026-11 전까지는 '한 자리 ÷ 한 자리' 23문제였는데 17개가 ÷1 · 같은 수 나누기라 바꿨다)
@@ -9,21 +10,25 @@
  */
 import { REMAINDER_ONE_DIGIT_RATIO } from '@/config/balance';
 import { josa } from '@/config/josa';
-import type { ProblemSet } from '@/config/curriculum';
-import type { MathOp, MathQuestion } from '@/types/learning';
+import { isFractionSet, type FractionSet, type ProblemSet } from '@/config/curriculum';
+import type { MathOp, MathQuestion, ProblemRecord } from '@/types/learning';
 import { buildChoices } from './distractors';
+import { drawFractionKeys, fractionKeys } from './fractions/pools';
+import { buildFractionQuestion, fractionHint, fractionLabel } from './fractions/questions';
+
+/** 나눗셈 · 뺄셈 묶음 */
+type CalcSet = Exclude<ProblemSet, FractionSet>;
 
 export interface SetCandidate {
   key: string;
+  /** 분수는 0 (키에 다 있다) */
   left: number;
   right: number;
 }
 
-const OP: Record<ProblemSet, MathOp> = { div1: 'div', div2: 'div', div2r: 'div', sub: 'sub' };
+const OP: Record<CalcSet, MathOp> = { div1: 'div', div2: 'div', div2r: 'div', sub: 'sub' };
 
-export function setOp(set: ProblemSet): MathOp {
-  return OP[set];
-}
+const fromKey = (key: string): SetCandidate => ({ key, left: 0, right: 0 });
 
 function keyOf(op: MathOp, left: number, right: number): string {
   return op === 'div' ? `${left}/${right}` : `${left}-${right}`;
@@ -35,6 +40,11 @@ const pools = new Map<ProblemSet, SetCandidate[]>();
 export function setPool(set: ProblemSet): SetCandidate[] {
   const cached = pools.get(set);
   if (cached) return cached;
+  if (isFractionSet(set)) {
+    const keys = fractionKeys(set).map(fromKey);
+    pools.set(set, keys);
+    return keys;
+  }
   const list: SetCandidate[] = [];
   const add = (left: number, right: number) => list.push({ key: keyOf(OP[set], left, right), left, right });
   if (set === 'div1') {
@@ -63,6 +73,7 @@ const subPools = new Map<ProblemSet, SetCandidate[][]>();
  * 나머지가 있는 나눗셈은 몫이 한 자리 수인 문제를 85%, 두 자리 수인 문제를 15% 낸다 (config/balance REMAINDER_ONE_DIGIT_RATIO).
  */
 export function drawPool(set: ProblemSet): SetCandidate[] {
+  if (isFractionSet(set)) return drawFractionKeys(set).map(fromKey);
   if (set !== 'div2r') return setPool(set);
   let split = subPools.get(set);
   if (!split) {
@@ -92,10 +103,10 @@ function numberPool(answer: number, candidates: number[]): string[] {
 
 let seq = 0;
 
-export function buildSetQuestion(set: ProblemSet, left: number, right: number): MathQuestion {
+export function buildSetQuestion(set: ProblemSet, { key, left, right }: SetCandidate): MathQuestion {
+  if (isFractionSet(set)) return buildFractionQuestion(set, key);
   seq += 1;
   const op = OP[set];
-  const key = keyOf(op, left, right);
   const base = { id: `s${seq}_${key}`, key, set, op, left, right, product: 0, table: 0, kind: 'basic' as const };
 
   if (set === 'sub') {
@@ -158,6 +169,7 @@ export const iga = (n: number) => josa(String(n), '이/가');
 
 /** 오답일 때 보여 줄 힌트 */
 export function setHint(question: MathQuestion): string {
+  if (question.op === 'frac') return fractionHint(question.key);
   const { left, right } = question;
   if (question.op === 'sub') {
     const ones = left % 10;
@@ -170,4 +182,13 @@ export function setHint(question: MathQuestion): string {
     return `${right} × 10 = ${right * 10}부터 생각해 봐요. ${right} × ? = ${left}`;
   }
   return `${right} × ? = ${iga(left)} 되는 수를 떠올려 봐요`;
+}
+
+const OP_SIGN: Record<Exclude<MathOp, 'frac'>, string> = { mul: '×', div: '÷', sub: '−' };
+
+/** 선생님 화면에 보이는 문제 이름. "6 × 7", "42 ÷ 6", "43 − 7", "17/5 → 대분수" */
+export function formatProblem(record: Pick<ProblemRecord, 'key' | 'left' | 'right' | 'op'>): string {
+  const op = record.op ?? 'mul';
+  if (op === 'frac') return fractionLabel(record.key);
+  return `${record.left} ${OP_SIGN[op]} ${record.right}`;
 }

@@ -1,6 +1,6 @@
 /**
  * 문제 풀이 학습 관련 타입. (명세 35)
- * 곱셈구구가 기본이고, 나눗셈 · 받아내림 뺄셈 묶음(config/curriculum 의 PROBLEM_SETS)도 같은 틀로 낸다.
+ * 곱셈구구가 기본이고, 나눗셈 · 받아내림 뺄셈 · 분수 묶음(config/curriculum 의 PROBLEM_SETS)도 같은 틀로 낸다.
  */
 import type { ProblemSet } from '@/config/curriculum';
 
@@ -19,16 +19,23 @@ export type MathContext =
 export type QuestionKind = 'basic' | 'blankRight' | 'blankLeft';
 
 /** 연산 종류. 기록의 문제 키와 교사 화면의 식 표시에 쓴다 */
-export type MathOp = 'mul' | 'div' | 'sub';
+export type MathOp = 'mul' | 'div' | 'sub' | 'frac';
+
+/** 문제에 붙는 그림: 똑같이 나눈 모양에서 색칠한 칸 (분수) */
+export interface PartsFigure {
+  shape: 'bar' | 'circle';
+  parts: number;
+  filled: number;
+}
 
 export interface MathQuestion {
   id: string;
-  /** 기록에 쓰는 문제 키. "6x7", "42/6", "43-7" */
+  /** 기록에 쓰는 문제 키. "6x7", "42/6", "43-7", 분수는 "frmix:17:5" (math/fractions/pools) */
   key: string;
   /** 'mul' 이면 곱셈구구, 아니면 문제 묶음 */
   set: 'mul' | ProblemSet;
   op: MathOp;
-  /** 곱셈: 단 · 곱하는 수, 나눗셈: 나뉠 수 · 나누는 수, 뺄셈: 빼어질 수 · 빼는 수 */
+  /** 곱셈: 단 · 곱하는 수, 나눗셈: 나뉠 수 · 나누는 수, 뺄셈: 빼어질 수 · 빼는 수. 분수는 0 (키에 다 있다) */
   left: number;
   right: number;
   /** 정답 글자 (선택지와 같은 모양). 예: "42", "7 … 3" */
@@ -38,6 +45,10 @@ export interface MathQuestion {
   kind: QuestionKind;
   /** 화면에 보여줄 식. 예: "6 × 7 = ?" 또는 "3 × ? = 12" */
   prompt: string;
+  /** 식 위에 작게 붙는 물음 (분수: "대분수로 나타내면?") */
+  caption?: string;
+  /** 식 대신 보여 줄 그림 (색칠한 부분) */
+  figure?: PartsFigure;
   /** 맞혔거나 답을 알려 줄 때 보여 줄 완성된 식. 예: "45 ÷ 6 = 7 … 3" */
   solved: string;
   choices: string[];
@@ -113,9 +124,3 @@ export function problemKey(left: number, right: number): string {
   return `${left}x${right}`;
 }
 
-const OP_SIGN: Record<MathOp, string> = { mul: '×', div: '÷', sub: '−' };
-
-/** 교사 화면 등에 보이는 식. "6 × 7", "42 ÷ 6", "43 − 7" */
-export function formatProblem(record: Pick<ProblemRecord, 'left' | 'right' | 'op'>): string {
-  return `${record.left} ${OP_SIGN[record.op ?? 'mul']} ${record.right}`;
-}

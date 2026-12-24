@@ -184,11 +184,14 @@ export function ProfileSelectScreen({
 export function ScreenShell({
   title,
   subtitle,
+  wide = false,
   children,
 }: {
   /** 보통은 글자, 연습 고르기 화면처럼 그림을 넣을 때는 요소 */
   title: React.ReactNode;
   subtitle?: string;
+  /** 넓은 판 (연습 고르기 화면) */
+  wide?: boolean;
   children: React.ReactNode;
 }): React.ReactElement {
   const background = realImageUrl(ASSETS.environment.title);
@@ -202,7 +205,12 @@ export function ScreenShell({
             { background: 'linear-gradient(#bfe6f5 0%, #e8f6fb 55%, #bde184 56%, #a8d66f 100%)' }
       }
     >
-      <div className="panel-wood relative z-10 flex max-h-[700px] w-[900px] flex-col items-center gap-3 px-8 py-7">
+      <div
+        className={[
+          'panel-wood relative z-10 flex max-h-[720px] flex-col items-center gap-3 px-8 py-7',
+          wide ? 'w-[1180px]' : 'w-[900px]',
+        ].join(' ')}
+      >
         <h1 className="font-game text-[2.6rem] leading-none text-ink stroke-ink">{title}</h1>
         {subtitle && <p className="font-game text-[1.3rem] text-ink-soft">{subtitle}</p>}
         {/* 스크롤 상자가 버튼 그림자 · 빛나는 테두리를 자르지 않게, 패널 여백까지 넓혀 두고 안쪽을 그만큼 띄운다 */}

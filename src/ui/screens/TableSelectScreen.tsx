@@ -1,13 +1,20 @@
 /**
  * 연습할 문제 고르기 화면. 게임에 들어갈 때마다 반드시 표시한다. (명세 11, 12)
- * 곱셈구구 단(여러 개)과 다른 문제 묶음(나눗셈 · 받아내림 뺄셈, 여러 개)을 함께 고를 수 있다.
+ * 곱셈구구 단(여러 개)과 다른 문제 묶음(나눗셈 · 받아내림 뺄셈 · 분수, 여러 개)을 함께 고를 수 있다.
  * 이 선택은 현재 세션에만 적용되고 저장하지 않는다.
  *
  * 캐릭터 바꾸기 · 이름 바꾸기도 여기 둔다. 이름을 이미 고른 뒤라 "누구 것을 바꿀까요"를 물을 필요가 없고,
  * 이름 카드가 "게임 시작"과 "캐릭터 바꾸기" 두 가지를 겸하지 않아도 된다.
  */
-import { useEffect, useState } from 'react';
-import { PROBLEM_SETS, PROBLEM_SET_EXAMPLE, PROBLEM_SET_LABEL, TABLES, type ProblemSet } from '@/config/curriculum';
+import { Fragment, useEffect, useState } from 'react';
+import {
+  PROBLEM_GROUPS,
+  PROBLEM_SETS,
+  PROBLEM_SET_EXAMPLE,
+  PROBLEM_SET_LABEL,
+  TABLES,
+  type ProblemSet,
+} from '@/config/curriculum';
 import { particle } from '@/config/josa';
 import { pickPracticeTables } from '@/math/practiceNeeds';
 import { repositories } from '@/data';
@@ -18,6 +25,7 @@ import { AvatarGrid } from '../common/AvatarGrid';
 import { CharacterPicker } from '../common/CharacterPicker';
 import { avatarIcon } from '../common/icons';
 import { GameButton, Icon } from '../common/ui';
+import { MathText } from '../common/MathText';
 import { ScreenShell } from './ProfileSelectScreen';
 import { audio } from '@/audio/sfx';
 
@@ -192,6 +200,7 @@ export function TableSelectScreen({
 
   return (
     <ScreenShell
+      wide
       title={
         // 화면이 좁아 한 줄에 안 들어가면 쉼표 뒤에서 두 줄로 나뉜다
         <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[2.3rem]">
@@ -231,8 +240,8 @@ export function TableSelectScreen({
           </GameButton>
         </div>
 
-        {/* 왼쪽 곱셈구구 · 오른쪽 나눗셈 · 뺄셈. 둘을 섞어 여러 개 고를 수 있다. 두 칸 너비를 같게 해 구분선이 화면 가운데 */}
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-stretch gap-6">
+        {/* 왼쪽부터 곱셈구구 · 나눗셈 뺄셈 · 분수 (config/curriculum 의 PROBLEM_GROUPS). 섞어서 여러 개 고를 수 있다 */}
+        <div className="flex w-full items-stretch justify-center gap-5">
           {/* 곱셈구구: 단 여덟 개(4 × 2) + 퀵버튼. 2학년이 여덟 개를 보고 약한 단을 스스로 고르기는 어렵다. */}
           <div className="flex flex-col items-center gap-3">
             <span className="font-game text-[1.35rem] text-ink">곱셈구구</span>
@@ -246,7 +255,7 @@ export function TableSelectScreen({
                     onClick={() => toggle(table)}
                     aria-pressed={on}
                     className={[
-                      'btn-game h-[84px] w-[88px] whitespace-nowrap !px-0 text-[1.8rem]',
+                      'btn-game h-[84px] w-[84px] whitespace-nowrap !px-0 text-[1.8rem]',
                       on ? 'btn-gold ring-4 ring-white/70' : '',
                     ].join(' ')}
                   >
@@ -265,32 +274,20 @@ export function TableSelectScreen({
             </div>
           </div>
 
-          <div className="w-[3px] self-stretch rounded-full bg-ink/15" aria-hidden />
-
-          {/* 다른 문제 묶음 (2 × 2) */}
-          <div className="flex flex-col items-center gap-3">
-            <span className="font-game text-[1.35rem] text-ink">나눗셈 · 뺄셈</span>
-            <div className="grid grid-cols-2 gap-2.5">
-              {PROBLEM_SETS.map((set) => {
-                const on = sets.includes(set);
-                return (
-                  <button
-                    key={set}
-                    type="button"
-                    onClick={() => toggleSet(set)}
-                    aria-pressed={on}
-                    className={[
-                      'btn-game flex h-[84px] w-[190px] flex-col items-center justify-center !gap-0 !px-2 leading-tight',
-                      on ? 'btn-gold ring-4 ring-white/70' : '',
-                    ].join(' ')}
-                  >
-                    <span className="text-[1.2rem]">{PROBLEM_SET_LABEL[set]}</span>
-                    <span className="text-[0.95rem] opacity-75">{PROBLEM_SET_EXAMPLE[set]}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {PROBLEM_GROUPS.map((group) => (
+            <Fragment key={group.label}>
+              <div className="w-[3px] self-stretch rounded-full bg-ink/15" aria-hidden />
+              <div className="flex flex-col items-center gap-3">
+                <span className="font-game text-[1.35rem] text-ink">{group.label}</span>
+                {/* 네 줄씩 세로로 채운다: 분수는 왼쪽 줄이 3학년 1학기, 오른쪽 줄이 2학기 */}
+                <div className="grid grid-flow-col grid-rows-4 gap-2">
+                  {group.sets.map((set) => (
+                    <SetButton key={set} set={set} on={sets.includes(set)} onClick={() => toggleSet(set)} />
+                  ))}
+                </div>
+              </div>
+            </Fragment>
+          ))}
         </div>
 
         <div className="flex min-h-[2.6rem] items-center gap-3">
@@ -341,11 +338,32 @@ export function TableSelectScreen({
   );
 }
 
+/** 문제 묶음 버튼: 이름과 작은 예시 */
+function SetButton({ set, on, onClick }: { set: ProblemSet; on: boolean; onClick: () => void }): React.ReactElement {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      className={[
+        'btn-game flex h-[72px] w-[196px] flex-col items-center justify-center !gap-0.5 !px-2 leading-tight',
+        on ? 'btn-gold ring-4 ring-white/70' : '',
+      ].join(' ')}
+    >
+      <span className="text-[1.15rem] whitespace-nowrap">{PROBLEM_SET_LABEL[set]}</span>
+      <span className="text-[1.1rem] opacity-80">
+        <MathText text={PROBLEM_SET_EXAMPLE[set]} />
+      </span>
+    </button>
+  );
+}
+
 /** "2단, 3단 · 받아내림 뺄셈" 처럼 고른 것을 한 줄로 */
 function describeChoice(tables: number[], sets: ProblemSet[]): string {
   const parts: string[] = [];
   if (tables.length === TABLES.length) parts.push('구구단 전체');
   else if (tables.length > 0) parts.push(`${[...tables].sort((a, b) => a - b).join('단, ')}단`);
   for (const set of PROBLEM_SETS) if (sets.includes(set)) parts.push(PROBLEM_SET_LABEL[set]);
-  return parts.join(' · ');
+  // 많이 고르면 줄이 길어져서 앞의 셋만 적는다
+  return parts.length > 4 ? `${parts.slice(0, 3).join(' · ')} 외 ${parts.length - 3}가지` : parts.join(' · ');
 }
