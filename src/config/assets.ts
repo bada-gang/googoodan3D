@@ -142,6 +142,8 @@ export const ASSETS = {
     homeWindow: 'env_home_window',
     /** 헛간 다락 창 풍경: 높은 창이라 나무 윗부분과 하늘 (scenes/barn BarnStructure) */
     barnWindow: 'env_barn_window',
+    /** 아지트 둥근 창 풍경: 나무 위에서 내려다본 구구 마을 (scenes/hideout HideoutStructure) */
+    hideoutWindow: 'env_hideout_window',
   },
   /** 캐릭터 고르기 그림. 캐릭터 3D 모델의 원본 그림으로 만든다 */
   portraits: {

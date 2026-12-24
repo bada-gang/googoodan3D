@@ -90,6 +90,7 @@
     "env_title",
     "env_home_window",
     "env_barn_window",
+    "env_hideout_window",
     "particle_star",
     "particle_sparkle",
     "mc_barn_wall",

@@ -18,6 +18,8 @@ export interface InteractionPrompt {
   hint?: string;
   /** 강조 표시 (수확 가능 등) */
   highlight?: boolean;
+  /** 키보드 E · 엔터로 누르는 버튼. 없으면 첫 번째 버튼 */
+  primary?: boolean;
 }
 
 export type ToastTone = 'info' | 'reward' | 'warn';

@@ -1,6 +1,6 @@
 /**
  * 나만의 아지트 안 모양 (시안 A, 2026-12): 판자 바닥 · 세로 판자 벽 · 둥근 창 · 들보,
- * 방을 뚫고 자란 나무 줄기와 잎, 앞 난간과 그 너머의 잎, 줄사다리가 걸린 구멍. 모두 코드로 만든 모양이다 (새 그림 없음).
+ * 방을 뚫고 자란 나무 줄기와 잎, 앞 난간과 그 너머의 잎, 줄사다리가 걸린 구멍. 모두 코드로 만든 모양이고, 그림은 창밖 풍경 한 장뿐이다.
  * 색만 다른 부품은 하나로 합쳐(props/coloredParts) 이 파일의 그리기는 바닥 · 벽 · 부품 · 창밖 풍경 = 4번이다.
  * 자리 숫자는 hideoutLayout.ts.
  */
@@ -212,7 +212,7 @@ export function RoundWindow(): React.ReactElement {
   return (
     <WindowView
       round
-      assetKey={ASSETS.environment.homeWindow}
+      assetKey={ASSETS.environment.hideoutWindow}
       width={WINDOW.size}
       height={WINDOW.size}
       position={[WINDOW.x, WINDOW.y, BACK_Z + WALL_THICKNESS / 2 + 0.03]}

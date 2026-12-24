@@ -135,11 +135,12 @@ export function InteractionSystem(): null {
 
     const offAction = gameEvents.on('action:press', ({ actionId }) => press(actionId));
 
-    // 키보드: E 또는 엔터로 첫 번째 버튼 (개발 · 키보드 사용자용)
+    // 키보드: E 또는 엔터로 대표 버튼(primary), 없으면 첫 번째 버튼 (개발 · 키보드 사용자용)
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== 'KeyE' && event.code !== 'Enter') return;
       if (useUiStore.getState().overlay !== null) return;
-      const first = active.current?.prompts().find((p) => p.enabled);
+      const enabled = active.current?.prompts().filter((p) => p.enabled) ?? [];
+      const first = enabled.find((p) => p.primary) ?? enabled[0];
       if (first) press(first.id);
     };
     window.addEventListener('keydown', onKey);

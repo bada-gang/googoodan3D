@@ -195,6 +195,14 @@ export const ART_PROMPTS: Record<string, string> = {
     'the view through a high loft window of a farm barn: the leafy round tops of tall green trees across the lower half, ' +
     'bright blue sky with a few soft white clouds filling the upper half. Calm, simple shapes, no buildings, no people, no animals, no window frame',
 
+  // 둥근 창이라 가운데 정사각형만 보인다 — 중요한 것은 가운데에
+  [ASSETS.environment.hideoutWindow]:
+    'a bird\'s-eye view looking down over a tiny cozy farm village from the top of a tall tree: ' +
+    'gathered in the CENTER of the image, one cream cottage with a terracotta red-orange tiled roof, one red wooden barn with white trim beside a small fenced green meadow, ' +
+    'a few neat brown vegetable plots with small round fruit trees, a sandy path winding between them toward two little market stalls with striped awnings and a small blue pond. ' +
+    'Soft green hills and a thin band of bright blue sky with soft clouds at the top. Big simple chunky shapes readable at a very small size, ' +
+    'no people, no animals, no text, no window frame, no branches in front',
+
   /* ---- 헛간 밤 미니 게임 '쥐를 쫓아라!' ---- */
   [ASSETS.mouseChase.wall]:
     'the inside wall of a cozy wooden barn at night: vertical wooden planks in calm deep blue moonlit tones (#2b3352 to #3a456b) with soft lighter wood grain, a few gentle pale moonlight streaks, simple and dark enough for bright game objects to stand out',

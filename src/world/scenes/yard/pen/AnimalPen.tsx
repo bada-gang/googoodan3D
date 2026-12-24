@@ -36,7 +36,8 @@ export function AnimalPen(): React.ReactElement {
     silentTap: true,
     position: () => ({ x: BARN.x, z: BARN.z + BARN_DOOR_FRONT }),
     range: BARN_DOOR_RANGE,
-    prompts: () => [{ id: 'enter_barn', label: '헛간 들어가기', enabled: true }, ...barnMovePrompts()],
+    // 들어가기가 오른쪽 끝 (2026-12 사용자 요청)
+    prompts: () => [...barnMovePrompts(), { id: 'enter_barn', label: '헛간 들어가기', enabled: true, primary: true }],
     onAction: (actionId) => (actionId === MOVE_ANIMALS ? openBarnAnimals() : goToScene('BarnScene')),
   });
 
