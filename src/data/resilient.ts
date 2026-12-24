@@ -89,6 +89,7 @@ export function createResilientBundle(
     updateLook: (id, look) => run((b) => b.player.updateLook(id, look)),
     rename: (id, name) => run((b) => b.player.rename(id, name)),
     setClass: (id, classId) => run((b) => b.player.setClass(id, classId)),
+    setPin: (id, pin) => run((b) => b.player.setPin(id, pin)),
     touchLastPlayed: (id) => run((b) => b.player.touchLastPlayed(id)),
     deleteProfile: (id) => run((b) => b.player.deleteProfile(id)),
   };
@@ -97,6 +98,7 @@ export function createResilientBundle(
     listClasses: () => direct((b) => b.classes.listClasses()),
     createClass: (name, password) => direct((b) => b.classes.createClass(name, password)),
     setClassPassword: (id, password) => direct((b) => b.classes.setClassPassword(id, password)),
+    setStudentPins: (id, on) => direct((b) => b.classes.setStudentPins(id, on)),
     renameClass: (id, name) => direct((b) => b.classes.renameClass(id, name)),
     deleteClass: (id) => direct((b) => b.classes.deleteClass(id)),
   };

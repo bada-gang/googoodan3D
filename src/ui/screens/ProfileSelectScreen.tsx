@@ -1,7 +1,8 @@
 /**
  * 학생 이름 선택 / 만들기 화면. (명세 8, 9, 10)
  * 앞 화면에서 고른 반의 학생만 보여 준다 (학급이 없으면 모두).
- * 이메일·비밀번호 로그인은 쓰지 않고, 이름과 캐릭터로 구분한다.
+ * 이메일 로그인은 쓰지 않고, 이름과 캐릭터로 구분한다.
+ * 선생님이 그 반에서 학생 비밀번호를 켰으면 이름을 고른 뒤 StudentPinScreen 을 거친다.
  *
  * 캐릭터 바꾸기는 여기가 아니라 구구단 선택 화면에 있다 —
  * 이름을 고른 뒤라야 "누구 것을 바꾸는지" 물어볼 필요가 없다.
@@ -16,6 +17,7 @@ import { AvatarGrid } from '../common/AvatarGrid';
 import { CharacterPicker } from '../common/CharacterPicker';
 import { avatarIcon, realImageUrl } from '../common/icons';
 import { EmptyNote, GameButton, Icon } from '../common/ui';
+import { StudentPinScreen } from './StudentPinScreen';
 import { audio } from '@/audio/sfx';
 
 export function ProfileSelectScreen({
@@ -35,6 +37,26 @@ export function ProfileSelectScreen({
   const [avatar, setAvatar] = useState<AvatarId>('rabbit');
   const [character, setCharacter] = useState<CharacterId>('boy');
   const [busy, setBusy] = useState(false);
+  /** 비밀번호를 정하거나 누르는 중인 학생 */
+  const [locked, setLocked] = useState<PlayerProfile | null>(null);
+
+  /** 비밀번호는 여기까지만 쓴다. 게임 진행도 저장에 섞여 들어가지 않게 떼어 낸다 */
+  const enter = ({ pin: _pin, ...profile }: PlayerProfile) => onReady(profile);
+
+  const choose = async (profile: PlayerProfile) => {
+    if (busy) return;
+    if (!classRoom?.studentPins) {
+      enter(profile);
+      return;
+    }
+    // 목록을 읽은 뒤에 비밀번호를 정했거나 선생님이 초기화했을 수 있다. 이 학생 문서만 새로 읽는다 (못 읽으면 목록의 것)
+    setBusy(true);
+    const fresh = await repositories()
+      .player.getProfile(profile.id)
+      .catch(() => null);
+    setBusy(false);
+    setLocked(fresh ?? profile);
+  };
 
   useEffect(() => {
     // 반을 골랐으면 그 반 학생만 서버에서 읽는다 (모든 반 학생을 읽고 거르면 읽기가 반 수만큼 늘어난다)
@@ -61,12 +83,18 @@ export function ProfileSelectScreen({
     audio.unlock();
     try {
       const profile = await repositories().player.createProfile(trimmed, avatar, character, classRoom?.id ?? null);
-      onReady(profile);
+      setBusy(false);
+      if (classRoom?.studentPins) setLocked(profile);
+      else enter(profile);
     } catch (error) {
       console.error('[profile] 이름을 저장하지 못했습니다.', error);
       setBusy(false);
     }
   };
+
+  if (locked) {
+    return <StudentPinScreen profile={locked} onPass={() => enter(locked)} onBack={() => setLocked(null)} />;
+  }
 
   return (
     <ScreenShell title={GAME_TITLE} subtitle={classRoom?.name}>
@@ -116,7 +144,7 @@ export function ProfileSelectScreen({
                 onClick={() => {
                   audio.unlock();
                   audio.play('tap');
-                  onReady(profile);
+                  void choose(profile);
                 }}
                 className="panel-paper flex min-h-[124px] items-center gap-3 px-4 py-3 text-left transition active:translate-y-[3px]"
               >

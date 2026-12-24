@@ -111,6 +111,9 @@ export class FirebasePlayerRepository implements PlayerRepository {
     await updateDoc(doc(firestore(), PLAYERS, playerId), { classId });
   }
 
+  async setPin(playerId: string, pin: string | null): Promise<void> {
+    await updateDoc(doc(firestore(), PLAYERS, playerId), { pin });
+  }
 
   async touchLastPlayed(playerId: string): Promise<void> {
     await updateDoc(doc(firestore(), PLAYERS, playerId), {
@@ -180,6 +183,10 @@ export class FirebaseClassRepository implements ClassRepository {
 
   async setClassPassword(classId: string, password: string | null): Promise<void> {
     await updateDoc(doc(firestore(), CLASSES, classId), { password });
+  }
+
+  async setStudentPins(classId: string, on: boolean): Promise<void> {
+    await updateDoc(doc(firestore(), CLASSES, classId), { studentPins: on });
   }
 
   async deleteClass(classId: string): Promise<void> {

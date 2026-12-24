@@ -25,17 +25,22 @@ export interface ClassRoom {
   name: string;
   createdAt: string;
   /**
-   * 반에 들어갈 때 누르는 숫자 비밀번호 (CLASS_PASSWORD_LENGTH 자리). 없으면 묻지 않는다.
+   * 반에 들어갈 때 누르는 숫자 비밀번호 (PIN_LENGTH 자리). 없으면 묻지 않는다.
    * ⚠ 잠금장치가 아니라 다른 반 학생이 들어오지 않게 하는 정도다 — 선생님 화면에서 보이도록 그대로 저장한다.
    */
   password?: string | null;
+  /**
+   * 학생마다 자기 비밀번호를 쓰는 반인지 (2026-12 사용자 요청, 선생님 화면에서 켜고 끈다). 없으면 안 쓴다.
+   * 켜면 이름을 고른 뒤 처음에는 비밀번호를 정하고, 다음부터는 눌러야 들어간다 (screens/StudentPinScreen).
+   */
+  studentPins?: boolean;
 }
 
-/** 학급 비밀번호 자리 수 (숫자만) */
-export const CLASS_PASSWORD_LENGTH = 4;
+/** 반 비밀번호 · 학생 비밀번호 자리 수 (숫자만) */
+export const PIN_LENGTH = 4;
 
-export function isValidClassPassword(value: string): boolean {
-  return new RegExp(`^\\d{${CLASS_PASSWORD_LENGTH}}$`).test(value);
+export function isValidPin(value: string): boolean {
+  return new RegExp(`^\\d{${PIN_LENGTH}}$`).test(value);
 }
 
 /** 만들 수 있는 학급 수 (선생님 화면에서 막는다) */
@@ -71,6 +76,12 @@ export interface PlayerProfile {
    * 선생님이 첫 학급을 만들 때 그 반으로 옮겨진다.
    */
   classId?: string | null;
+  /**
+   * 학생 비밀번호 (PIN_LENGTH 자리 숫자). 아직 안 정했거나 선생님이 초기화했으면 없다(null).
+   * ⚠ 반 비밀번호처럼 잠금장치가 아니라 친구 이름으로 들어가는 장난을 막는 정도다. 선생님 화면에도 숫자는 보여 주지 않는다.
+   * 게임을 시작한 뒤에는 쓰지 않는다 — 이름을 고르는 화면이 떼어 내고 넘긴다 (진행도 저장에 섞이지 않게).
+   */
+  pin?: string | null;
 }
 
 /** characterId 가 없는 프로필(교사가 미리 만든 이름 등)은 남자아이로 시작한다. */

@@ -5,14 +5,15 @@
  * 학급 목록과 비밀번호는 선생님 화면에서 만든다. 학급이 하나도 없거나 목록을 못 읽으면(서버 규칙 문제 등)
  * 이 화면을 건너뛰고 모든 이름을 보여 준다 — 학급 기능이 생기기 전과 같다. 이 화면 때문에 수업이 멈추면 안 된다.
  *
- * 비밀번호는 2학년이 태블릿 자판 없이 누를 수 있게 큰 숫자판으로 받는다. 한 번 맞히면 이 탭을 닫거나
+ * 비밀번호는 2학년이 태블릿 자판 없이 누를 수 있게 큰 숫자판(common/PinPad)으로 받는다. 한 번 맞히면 이 탭을 닫거나
  * 새로 고칠 때까지 같은 반은 다시 묻지 않는다 (선생님이 비밀번호를 바꾸면 다시 묻는다).
  */
 import { useEffect, useState } from 'react';
 import { GAME_TITLE } from '@/config/strings';
 import { repositories } from '@/data';
-import { CLASS_PASSWORD_LENGTH, type ClassRoom } from '@/types/game';
+import type { ClassRoom } from '@/types/game';
 import { EmptyNote, GameButton } from '../common/ui';
+import { PinPad } from '../common/PinPad';
 import { ScreenShell } from './ProfileSelectScreen';
 import { audio } from '@/audio/sfx';
 
@@ -109,7 +110,7 @@ export function ClassSelectScreen({
   );
 }
 
-/** 반 비밀번호 숫자판. 자리 수를 다 누르면 바로 맞는지 본다. */
+/** 반 비밀번호 누르기 */
 function PasswordPad({
   room,
   onPass,
@@ -119,90 +120,17 @@ function PasswordPad({
   onPass: () => void;
   onBack: () => void;
 }): React.ReactElement {
-  const [digits, setDigits] = useState('');
-  const [wrong, setWrong] = useState(false);
-  /** 틀릴 때마다 바뀌어 흔들기 애니메이션을 다시 튼다 */
-  const [shake, setShake] = useState(0);
-
-  const press = (digit: string) => {
-    if (digits.length >= CLASS_PASSWORD_LENGTH) return;
-    audio.play('tap');
-    setWrong(false);
-    const next = digits + digit;
-    setDigits(next);
-    if (next.length < CLASS_PASSWORD_LENGTH) return;
-    if (next === room.password) {
-      audio.play('correct');
-      onPass();
-    } else {
-      // 다 누른 칸을 잠깐 보여 준 뒤 비운다
-      window.setTimeout(() => {
-        audio.play('wrong');
-        setWrong(true);
-        setShake((n) => n + 1);
-        setDigits('');
-      }, 250);
-    }
+  const check = (digits: string): string | null => {
+    if (digits !== room.password) return '비밀번호가 달라요. 다시 눌러 주세요';
+    audio.play('correct');
+    onPass();
+    return null;
   };
-
-  const erase = () => {
-    audio.play('tap');
-    setDigits((d) => d.slice(0, -1));
-  };
-
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-
   return (
     <ScreenShell title={room.name}>
       <div className="flex flex-col items-center gap-4">
-        <p className="font-game text-[1.5rem] text-ink">우리 반 비밀번호를 눌러 주세요</p>
-
-        <div key={shake} className={['flex gap-3', shake > 0 ? 'animate-shake-soft' : ''].join(' ')}>
-          {Array.from({ length: CLASS_PASSWORD_LENGTH }, (_, i) => (
-            <div
-              key={i}
-              className={[
-                'panel-paper flex h-[64px] w-[58px] items-center justify-center',
-                wrong ? 'ring-4 ring-[var(--color-berry)]' : i === digits.length ? 'ring-4 ring-[var(--color-gold)]' : '',
-              ].join(' ')}
-            >
-              {i < digits.length && <span className="h-5 w-5 rounded-full bg-[var(--color-ink)]" />}
-            </div>
-          ))}
-        </div>
-
-        <p className="font-game min-h-[1.6rem] text-[1.2rem] text-[var(--color-berry)]">
-          {wrong ? '비밀번호가 달라요. 다시 눌러 주세요' : ''}
-        </p>
-
-        <div className="grid grid-cols-3 gap-3">
-          {keys.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => press(key)}
-              className="btn-game h-[64px] w-[96px] text-[2rem]"
-            >
-              {key}
-            </button>
-          ))}
-          <button type="button" onClick={erase} className="btn-game h-[64px] w-[96px] whitespace-nowrap !px-0 text-[1.2rem]">
-            지우기
-          </button>
-          <button type="button" onClick={() => press('0')} className="btn-game h-[64px] w-[96px] text-[2rem]">
-            0
-          </button>
-          <span />
-        </div>
-
-        <GameButton
-          onClick={() => {
-            // 딸깍은 GameButton 이 낸다 (여기서 또 내면 두 번 겹쳐 들린다)
-            onBack();
-          }}
-        >
-          다른 반 고르기
-        </GameButton>
+        <PinPad label="우리 반 비밀번호를 눌러 주세요" onComplete={check} />
+        <GameButton onClick={onBack}>다른 반 고르기</GameButton>
       </div>
     </ScreenShell>
   );

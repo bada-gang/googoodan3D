@@ -114,6 +114,7 @@ export function TeacherApp(): React.ReactElement {
           }}
           onRename={state.renameClass}
           onSetPassword={state.setClassPassword}
+          onSetStudentPins={state.setStudentPins}
           onDelete={state.deleteClass}
         />
       )}
@@ -230,6 +231,7 @@ export function TeacherApp(): React.ReactElement {
           classes={classes}
           counts={counts}
           onMove={state.moveStudent}
+          onResetPin={state.resetPin}
         />
       )}
 

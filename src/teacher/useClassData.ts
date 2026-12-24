@@ -57,6 +57,10 @@ export interface UseClassData {
   createClass: (name: string, password: string | null) => Promise<ClassRoom>;
   renameClass: (classId: string, name: string) => Promise<void>;
   setClassPassword: (classId: string, password: string | null) => Promise<void>;
+  /** 이 반의 학생 비밀번호 쓰기를 켜고 끈다 */
+  setStudentPins: (classId: string, on: boolean) => Promise<void>;
+  /** 학생 비밀번호를 지운다 (다음에 들어올 때 다시 정한다) */
+  resetPin: (playerId: string) => Promise<void>;
   deleteClass: (classId: string) => Promise<void>;
   /** 학생을 다른 반으로 옮긴다 */
   moveStudent: (playerId: string, classId: string | null) => Promise<void>;
@@ -280,6 +284,16 @@ export function useClassData(enabled: boolean): UseClassData {
     setClasses((prev) => prev.map((c) => (c.id === classId ? { ...c, password } : c)));
   }, []);
 
+  const setStudentPins = useCallback(async (classId: string, on: boolean) => {
+    await repositories().classes.setStudentPins(classId, on);
+    setClasses((prev) => prev.map((c) => (c.id === classId ? { ...c, studentPins: on } : c)));
+  }, []);
+
+  const resetPin = useCallback(async (playerId: string) => {
+    await repositories().player.setPin(playerId, null);
+    patchProfile(playerId, { pin: null });
+  }, []);
+
   const deleteClass = useCallback(async (classId: string) => {
     // 학생이 남은 반은 지우지 않는다 — 그 학생들이 어느 반 이름 목록에도 안 나오게 된다. 그 반만 서버에서 센다
     if ((await repositories().player.listProfiles(classId)).length > 0) throw new Error('학생이 남아 있는 반은 지울 수 없어요');
@@ -311,6 +325,8 @@ export function useClassData(enabled: boolean): UseClassData {
     createClass,
     renameClass,
     setClassPassword,
+    setStudentPins,
+    resetPin,
     deleteClass,
     moveStudent,
     resetStudent,

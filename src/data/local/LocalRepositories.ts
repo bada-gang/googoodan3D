@@ -83,6 +83,10 @@ export class LocalPlayerRepository implements PlayerRepository {
     this.patch(playerId, { classId });
   }
 
+  async setPin(playerId: string, pin: string | null): Promise<void> {
+    this.patch(playerId, { pin });
+  }
+
   private patch(playerId: string, patch: Partial<PlayerProfile>): void {
     const profiles = readJson<PlayerProfile[]>(KEYS.profiles, []);
     const target = profiles.find((p) => p.id === playerId);
@@ -157,6 +161,10 @@ export class LocalClassRepository implements ClassRepository {
 
   async setClassPassword(classId: string, password: string | null): Promise<void> {
     this.patch(classId, { password });
+  }
+
+  async setStudentPins(classId: string, on: boolean): Promise<void> {
+    this.patch(classId, { studentPins: on });
   }
 
   private patch(classId: string, patch: Partial<ClassRoom>): void {

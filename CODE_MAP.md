@@ -137,8 +137,9 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 
 | 하고 싶은 것 | 파일 |
 | --- | --- |
-| 반 고르기 → 반 비밀번호(숫자 4자리, 있으면) → 이름 고르기 → 연습할 것 고르기(구구단 · 나눗셈 · 뺄셈) → 게임 (학급이 없으면 반 고르기를 건너뜀) | `src/App.tsx`, `src/ui/screens/` |
+| 반 고르기 → 반 비밀번호(숫자 4자리, 있으면) → 이름 고르기 → 학생 비밀번호(반에서 켰으면) → 연습할 것 고르기(구구단 · 나눗셈 · 뺄셈) → 게임 (학급이 없으면 반 고르기를 건너뜀) | `src/App.tsx`, `src/ui/screens/` |
 | 학생이 이름 · 캐릭터 바꾸기 (연습할 것 고르기 화면) | `src/ui/screens/TableSelectScreen.tsx` |
+| 학생 비밀번호 (2026-12): 처음 정하기 · 누르기 화면 `src/ui/screens/StudentPinScreen.tsx`, 숫자판 `src/ui/common/PinPad.tsx` (반 비밀번호와 함께 씀), 반마다 켜고 끄기 `src/teacher/ClassBar.tsx` (`ClassRoom.studentPins`), 초기화 `src/teacher/StudentDetail.tsx` (`PlayerProfile.pin`) | 이름 고를 때 그 학생 문서 하나만 새로 읽음 `src/ui/screens/ProfileSelectScreen.tsx` |
 | 학급 만들기 · 이름 · 비밀번호 바꾸기 · 지우기, 학생 반 옮기기 (선생님 화면) | `src/teacher/ClassBar.tsx`, `src/teacher/StudentDetail.tsx` |
 | 선생님 화면 데이터 읽기 (이름 목록은 전부, 진행도 · 통계는 고른 반만 · 읽은 학생은 기억 · [새로고침]) | `src/teacher/useClassData.ts` |
 | 선생님 화면에서 학생 레벨 · 돈 바꾸기 (칸 `src/teacher/ValueSetter.tsx`, 저장 `useClassData.ts` 의 `setLevel` · `setMoney`) | `src/teacher/StudentDetail.tsx` 의 관리 칸 |

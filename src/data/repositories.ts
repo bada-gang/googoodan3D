@@ -32,6 +32,8 @@ export interface PlayerRepository {
   rename(playerId: string, displayName: string): Promise<void>;
   /** 선생님이 학생을 다른 반으로 옮긴다 */
   setClass(playerId: string, classId: string | null): Promise<void>;
+  /** 학생 비밀번호를 정한다. null 이면 지운다 (다음에 들어올 때 다시 정한다) */
+  setPin(playerId: string, pin: string | null): Promise<void>;
   touchLastPlayed(playerId: string): Promise<void>;
   deleteProfile(playerId: string): Promise<void>;
 }
@@ -43,6 +45,8 @@ export interface ClassRepository {
   renameClass(classId: string, name: string): Promise<void>;
   /** 반 비밀번호를 바꾼다. null 이면 비밀번호 없이 들어간다 */
   setClassPassword(classId: string, password: string | null): Promise<void>;
+  /** 이 반 학생들이 자기 비밀번호를 쓰는지 켜고 끈다. 꺼도 정해 둔 비밀번호는 남는다 */
+  setStudentPins(classId: string, on: boolean): Promise<void>;
   /** 학급만 지운다. 학생이 남아 있는 반은 화면에서 지우지 못하게 막는다. */
   deleteClass(classId: string): Promise<void>;
 }

@@ -26,6 +26,7 @@ export function StudentDetail({
   classes,
   counts,
   onMove,
+  onResetPin,
 }: {
   row: StudentRow;
   /** 옮길 수 있는 반들. 비어 있으면 반 옮기기를 보여 주지 않는다 */
@@ -33,6 +34,8 @@ export function StudentDetail({
   /** 반마다 학생 수 (꽉 찬 반으로는 옮기지 못한다) */
   counts: Record<string, number>;
   onMove: (playerId: string, classId: string | null) => Promise<void>;
+  /** 학생 비밀번호 초기화 */
+  onResetPin: (playerId: string) => Promise<void>;
   onClose: () => void;
   onReset: (playerId: string) => Promise<void>;
   onRemove: (playerId: string) => Promise<void>;
@@ -49,6 +52,8 @@ export function StudentDetail({
     setFailed(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row.profile.id]);
+
+  const classRoom = classes.find((c) => c.id === row.profile.classId);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -199,6 +204,24 @@ export function StudentDetail({
                 </label>
                 <p className="mt-1 text-[0.85rem] text-ink-soft">
                   다른 반으로 옮기면 그 반 이름 목록에 나타나요. 진행도는 그대로예요.
+                </p>
+              </div>
+            )}
+
+            {/* 학생 비밀번호: 숫자는 보여 주지 않고 정했는지만 알려 준다. 반에서 쓰거나 정해 둔 것이 있을 때만 */}
+            {(classRoom?.studentPins || row.profile.pin) && (
+              <div className="mt-3 border-b border-ink/10 pb-4">
+                <div className="flex flex-wrap items-center gap-2 text-[0.95rem] text-ink">
+                  비밀번호 <strong>{row.profile.pin ? '정했어요' : '아직 안 정했어요'}</strong>
+                  <Button
+                    disabled={busy || !row.profile.pin}
+                    onClick={() => void run(() => onResetPin(row.profile.id), false)}
+                  >
+                    비밀번호 초기화
+                  </Button>
+                </div>
+                <p className="mt-1 text-[0.85rem] text-ink-soft">
+                  초기화하면 다음에 들어올 때 새로 정해요. 진행도는 그대로예요.
                 </p>
               </div>
             )}

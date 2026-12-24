@@ -3,16 +3,17 @@
  *
  * 학급을 만들면 학생 게임 첫 화면이 '우리 반을 선택하세요' 로 시작한다 (학급이 없으면 그 화면을 건너뛴다).
  * 학생은 반을 고른 뒤 그 반 비밀번호(숫자 4자리)를 눌러야 들어간다.
+ * 학생마다 자기 비밀번호를 쓸지도 반마다 여기서 켜고 끈다 (초기화는 학생 상세, StudentDetail).
  * 학급은 MAX_CLASSES(10)개까지 만들 수 있다.
  * 처음 만드는 학급으로는 반이 없는 학생(학급 기능 전에 만든 학생)이 모두 옮겨진다.
  */
 import { josa } from '@/config/josa';
 import { useState } from 'react';
 import {
-  CLASS_PASSWORD_LENGTH,
   MAX_CLASSES,
   MAX_CLASS_NAME_LENGTH,
-  isValidClassPassword,
+  PIN_LENGTH,
+  isValidPin,
   type ClassRoom,
 } from '@/types/game';
 import { Banner, Button, Card } from './ui';
@@ -39,6 +40,7 @@ export function ClassBar({
   onCreate,
   onRename,
   onSetPassword,
+  onSetStudentPins,
   onDelete,
 }: {
   classes: ClassRoom[];
@@ -52,6 +54,7 @@ export function ClassBar({
   onCreate: (name: string, password: string) => Promise<void>;
   onRename: (classId: string, name: string) => Promise<void>;
   onSetPassword: (classId: string, password: string) => Promise<void>;
+  onSetStudentPins: (classId: string, on: boolean) => Promise<void>;
   onDelete: (classId: string) => Promise<void>;
 }): React.ReactElement {
   const [editing, setEditing] = useState<Editing>(null);
@@ -73,7 +76,7 @@ export function ClassBar({
     !busy &&
     editing !== null &&
     (!needsName || (trimmed !== '' && !taken)) &&
-    (!needsPassword || isValidClassPassword(password));
+    (!needsPassword || isValidPin(password));
 
   const open = (next: Editing, startName = '', startPassword = '') => {
     setEditing(next);
@@ -177,6 +180,22 @@ export function ClassBar({
               <span className="text-berry">없음 — 아무나 이 반에 들어갈 수 있어요</span>
             )}
           </p>
+          <div className="flex flex-wrap items-center gap-2 text-[0.95rem] text-ink">
+            <span>
+              학생 비밀번호 <strong>{current.studentPins ? '사용 중' : '사용 안 함'}</strong>
+            </span>
+            <Button
+              disabled={busy}
+              onClick={() => void run(() => onSetStudentPins(current.id, !current.studentPins))}
+            >
+              {current.studentPins ? '사용 안 하기' : '사용하기'}
+            </Button>
+            <span className="text-[0.85rem] text-ink-soft">
+              {current.studentPins
+                ? `학생이 이름을 고른 뒤 자기 비밀번호를 눌러야 들어가요. 처음 들어올 때 숫자 ${PIN_LENGTH}자리를 정하고, 잊어버리면 학생 이름을 눌러 초기화해 주세요.`
+                : `사용하면 학생이 처음 들어올 때 숫자 ${PIN_LENGTH}자리를 정하고, 다음부터 그 숫자를 눌러야 들어가요.`}
+            </span>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => open({ mode: 'rename', id: current.id }, current.name)}>
               이름 바꾸기
@@ -229,9 +248,9 @@ export function ClassBar({
               autoFocus={!needsName}
               inputMode="numeric"
               onChange={(event) =>
-                setPassword(event.target.value.replace(/\D/g, '').slice(0, CLASS_PASSWORD_LENGTH))
+                setPassword(event.target.value.replace(/\D/g, '').slice(0, PIN_LENGTH))
               }
-              placeholder={`비밀번호 숫자 ${CLASS_PASSWORD_LENGTH}자리`}
+              placeholder={`비밀번호 숫자 ${PIN_LENGTH}자리`}
               aria-label="학급 비밀번호"
               className={`${INPUT} w-48 tracking-[0.2em]`}
             />
@@ -245,7 +264,7 @@ export function ClassBar({
           {needsName && taken && <span className="text-[0.85rem] text-berry">같은 이름의 학급이 있어요.</span>}
           {needsPassword && (
             <span className="w-full text-[0.85rem] text-ink-soft">
-              학생이 반을 고른 뒤 이 숫자 {CLASS_PASSWORD_LENGTH}자리를 눌러야 들어가요. 다른 반 학생이 들어오지
+              학생이 반을 고른 뒤 이 숫자 {PIN_LENGTH}자리를 눌러야 들어가요. 다른 반 학생이 들어오지
               않게 하는 정도의 잠금이에요.
             </span>
           )}
