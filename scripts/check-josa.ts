@@ -22,5 +22,5 @@ line(...WALLPAPERS.map((w) => josa(w.name, '을/를')));
 console.log('낚시');
 for (const id of FISH_ORDER) line(caughtMessage(id));
 console.log('레벨 · 숫자');
-line(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20].map((n) => `레벨 ${josa(String(n), '이/가')}`));
+line(...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 30].map((n) => `레벨 ${josa(String(n), '이/가')}`));
 line(...['12', '7 … 3', '10', '6', '24'].map((a) => `${a}${particle(a, '이에요/예요')}`));

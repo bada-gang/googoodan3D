@@ -25,8 +25,8 @@ export const EXP_BONUS: Record<string, number> = {
   MINIGAME: 2,
 };
 
-/** 최대 레벨 (2026-11 사용자 요청: 12 → 20). 13레벨부터는 새로 열리는 나무 · 가축이 없다 */
-export const MAX_LEVEL = 20;
+/** 최대 레벨 (사용자 요청: 2026-11 12 → 20, 2026-12 20 → 30). 11레벨부터는 새로 열리는 나무 · 가축이 없다 */
+export const MAX_LEVEL = 30;
 
 /** 해당 레벨에서 다음 레벨로 가는 데 필요한 경험치 */
 export function expToNextLevel(level: number): number {
