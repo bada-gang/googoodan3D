@@ -23,7 +23,7 @@ import { stepMovement } from '../systems/movement';
 import { groundHeight, player } from '../state/runtime';
 import { hasWoodFloor, isIndoorScene, useWorldScene } from '../state/sceneStore';
 import { BlobShadow } from './BlobShadow';
-import { LIE, SIT, hipHeight, seatHop, seatedRoot } from './seatPose';
+import { LIE, SIT, hipHeight, rockAngle, seatHop, seatedRoot } from './seatPose';
 import { stiffenFeet } from './stiffenFeet';
 
 /** 발소리 간격 (초) */
@@ -110,7 +110,8 @@ export function Player(): React.ReactElement {
     const y = root.current.position.y + (groundY - root.current.position.y) * Math.min(1, dt * 18);
     const seat = player.seat;
     const legBone = limbs.current.legL;
-    const seated = seat && seatedRoot(seat, legBone ? hipHeight(body.current, legBone) : 0.35);
+    const rock = seat ? rockAngle(seat, player.seatChangedAt) : 0;
+    const seated = seat && seatedRoot(seat, legBone ? hipHeight(body.current, legBone) : 0.35, rock);
     if (hopFrom.current.changedAt !== player.seatChangedAt) {
       hopFrom.current.changedAt = player.seatChangedAt;
       hopFrom.current.position.copy(root.current.position);
@@ -209,6 +210,7 @@ export function Player(): React.ReactElement {
       const lying = seat.pose === 'lie';
       if (lying) lean = LIE.lean;
       else {
+        lean = rock;
         legForward = SIT.leg;
         kneeL = SIT.shin;
         kneeR = SIT.shin;

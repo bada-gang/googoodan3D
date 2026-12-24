@@ -16,6 +16,7 @@ import { Color, type Material, type Mesh, type MeshStandardMaterial, type Object
 import { create } from 'zustand';
 import { FURNITURE_BY_ID } from '@/config/catalog';
 import { FURNITURE_3D } from '@/config/furniture3d';
+import { SEATS } from '@/config/seats';
 import { furnitureModelKey } from '@/config/models';
 import { PALETTE } from '@/config/artTokens';
 import { gameEvents } from '@/bridge/eventBus';
@@ -28,11 +29,13 @@ import { DRAWN_RUGS, DrawnRug } from '../props/DrawnRug';
 import { CodeFurniture, isCodeFurniture } from '../props/CodeFurniture';
 import { NightGlow } from '../rendering/dayNight';
 import { CampfireFlame } from '../props/CampfireFlame';
+import { Rocker } from '../props/Rocker';
 import { PondDucks } from '../props/PondDucks';
 import { StaticShadow } from '../rendering/bakedShadows';
 import { burstStars } from '../effects/effects';
 import { toast } from './gameplay';
 import { PlacedAction } from './PlacedAction';
+import { seatId } from './seating';
 import { PLAYER_RADIUS, obstacles, player } from '../state/runtime';
 
 /** 놓는 자리를 이 간격에 맞춘다 (m). 줄 맞춰 놓기 쉽게 */
@@ -360,7 +363,13 @@ function PlacedFurniture({ item, wallY }: { item: PlacedItem; wallY: number | un
         if (tapPlaced(item)) event.stopPropagation();
       }}
     >
-      <FurnitureBody itemId={item.itemId} castShadow={!size?.walkable} />
+      {SEATS[item.itemId]?.rocks ? (
+        <Rocker seatId={seatId(item)}>
+          <FurnitureBody itemId={item.itemId} />
+        </Rocker>
+      ) : (
+        <FurnitureBody itemId={item.itemId} castShadow={!size?.walkable} />
+      )}
       {size?.glow && <NightGlow y={size.glow.y} size={size.glow.size} />}
       {/* 모닥불: 일렁이는 불꽃 그림 판 (props/CampfireFlame) */}
       {size?.flame && <CampfireFlame y={size.flame.y} size={size.flame.size} />}

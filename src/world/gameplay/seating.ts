@@ -22,6 +22,7 @@ export function takeSeat(item: PlacedItem): void {
     id: seatId(item),
     pose: seat.pose,
     height: seat.height,
+    rocks: seat.rocks ?? false,
     from: { x: player.position.x, z: player.position.z },
     ready: false,
   };

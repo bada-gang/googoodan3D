@@ -75,6 +75,14 @@ export function StaticShadow({ children, receive = false }: { children: ReactNod
   return <group ref={group}>{children}</group>;
 }
 
+/** 자리를 볼 물체. 제자리에서 흔들리는 것(props/Rocker 의 swaying) 안이면 그 바깥의 가만히 있는 묶음을 본다 */
+function stillObject(mesh: Mesh): Object3D {
+  for (let node: Object3D | null = mesh; node; node = node.parent) {
+    if (node.userData.swaying && node.parent) return node.parent;
+  }
+  return mesh;
+}
+
 /**
  * 정적 물체를 표시하고(그림자 레이어, 실시간 그림자 끔) 그 목록을 글로 돌려준다.
  * 자리 · 방향도 넣는다 — 꾸미기로 놓은 마당 물건은 돌리면 같은 물체가 방향만 바뀐다.
@@ -83,7 +91,7 @@ export function StaticShadow({ children, receive = false }: { children: ReactNod
 function markStaticCasters(): string {
   const ids: string[] = [];
   const key = (mesh: Mesh) => {
-    const e = mesh.matrixWorld.elements;
+    const e = stillObject(mesh).matrixWorld.elements;
     return `${mesh.id}@${e[12].toFixed(1)},${e[14].toFixed(1)},${e[0].toFixed(1)}`;
   };
   for (const [root, { receive }] of staticRoots) {

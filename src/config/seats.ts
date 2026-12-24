@@ -10,6 +10,8 @@ export interface Seat {
   height: number;
   /** 엉덩이 자리의 앞뒤. 누우면 몸 가운데 자리 */
   z: number;
+  /** 앉으면 앞뒤로 살짝 흔들린다 (흔들의자, world/props/Rocker) */
+  rocks?: boolean;
 }
 
 export const SEATS: Record<string, Seat> = {
@@ -17,7 +19,7 @@ export const SEATS: Record<string, Seat> = {
   bed_starlight: { pose: 'lie', height: 0.55, z: 0 },
   sofa_cozy: { pose: 'sit', height: 0.56, z: 0.26 },
   beanbag: { pose: 'sit', height: 0.32, z: 0.12 },
-  rocking_chair: { pose: 'sit', height: 0.57, z: 0.06 },
+  rocking_chair: { pose: 'sit', height: 0.57, z: 0.06, rocks: true },
   chair_basic: { pose: 'sit', height: 0.47, z: 0.1 },
   bench_wood: { pose: 'sit', height: 0.43, z: 0.08 },
 };

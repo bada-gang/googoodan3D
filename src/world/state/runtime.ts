@@ -16,6 +16,8 @@ export interface SeatState {
   pose: 'sit' | 'lie';
   /** 앉는 면 높이 (m) */
   height: number;
+  /** 흔들의자 */
+  rocks: boolean;
   /** 앉기 전에 서 있던 자리 */
   from: { x: number; z: number };
   /** 조이스틱 · 키를 한 번 놓은 뒤부터 걷기 입력으로 일어난다 (누른 채 앉자마자 일어나지 않게) */

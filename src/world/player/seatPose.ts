@@ -21,14 +21,30 @@ const BACK = 0.12;
 /** 누웠을 때 침대 가운데에서 발까지 (키 1.2m 의 절반보다 조금 짧게 — 머리가 베개에 온다) */
 const HALF_BODY = 0.54;
 
+/** 흔들의자: 기우는 각도 (라디안, 약 4도)와 한 번 오가는 시간 (초). 앉은 뒤 1초에 걸쳐 커진다 */
+const ROCK_ANGLE = 0.07;
+const ROCK_SECONDS = 2.8;
+
+/** 지금 흔들의자가 기운 각도 (x 축, + 는 앞으로). 의자와 캐릭터가 같이 쓴다. 흔들의자가 아니면 0 */
+export function rockAngle(seat: SeatState, changedAt: number): number {
+  if (!seat.rocks) return 0;
+  const t = (performance.now() - changedAt) / 1000 - HOP_SECONDS;
+  if (t <= 0) return 0;
+  return -Math.sin((t / ROCK_SECONDS) * Math.PI * 2) * ROCK_ANGLE * Math.min(1, t);
+}
+
 /** 캐릭터 발 기준 엉덩이(다리 뼈 시작) 높이 */
 export function hipHeight(body: Group, leg: Bone): number {
   return body.worldToLocal(leg.getWorldPosition(new Vector3())).y;
 }
 
 /** 앉거나 누웠을 때 캐릭터 발 자리: 바닥에서의 높이와, 보는 방향으로 밀리는 거리 */
-export function seatedRoot(seat: SeatState, hip: number): { y: number; forward: number } {
-  if (seat.pose === 'sit') return { y: seat.height - hip + BOTTOM, forward: 0 };
+export function seatedRoot(seat: SeatState, hip: number, rock: number): { y: number; forward: number } {
+  if (seat.pose === 'sit') {
+    // 흔들의자는 바닥을 축으로 기운다: 몸도 그 축을 따라 앞뒤로 밀린다 (엉덩이 자리가 축 바로 위라 z 는 무시한다)
+    const y = seat.height - hip + BOTTOM;
+    return { y: y * Math.cos(rock), forward: y * Math.sin(rock) };
+  }
   return { y: seat.height + BACK, forward: HALF_BODY };
 }
 
