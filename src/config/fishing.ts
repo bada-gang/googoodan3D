@@ -64,7 +64,7 @@ export const FISH: Record<FishId, FishDef> = {
   seaBream: fish({ id: 'seaBream', name: '참돔', price: 36, weight: 3.3, size: 'medium', speed: 1.2, zone: 0.22, color: '#ee7f86' }),
   trout: fish({ id: 'trout', name: '무지개송어', price: 36, weight: 3.28, size: 'big', speed: 1.2, zone: 0.22, color: '#e59a9a' }),
   carp: fish({ id: 'carp', name: '비단잉어', price: 39, weight: 2.89, size: 'big', speed: 1.2, zone: 0.21, color: '#e8743b' }),
-  eel: fish({ id: 'eel', name: '뱀장어', price: 42, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#3f6f8a' }),
+  eel: fish({ id: 'eel', name: '뱀장어', price: 42, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#4f5140' }),
   anglerfish: fish({ id: 'anglerfish', name: '아귀', price: 42, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#7a5f56' }),
   stingray: fish({ id: 'stingray', name: '가오리', price: 45, weight: 2.5, size: 'big', speed: 1.3, zone: 0.2, color: '#8fa9bd' }),
   octopus: fish({ id: 'octopus', name: '문어', price: 48, weight: 2.19, size: 'big', speed: 1.3, zone: 0.2, color: '#d9775f' }),
