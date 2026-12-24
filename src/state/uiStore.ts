@@ -48,9 +48,9 @@ interface UiState {
    * (world/WorldRoot 의 frameloop). 지금은 쥐를 쫓아라! 게임 화면이 켠다
    */
   worldPaused: boolean;
-  /** 게임 시작 로딩: 마당 · 시장 모델을 몇 개 받았는지 (world/rendering/OutdoorPreload). 아직 시작 전이면 null */
+  /** 게임 시작 로딩: 마당 · 시장 · 마굿간 모델을 몇 개 받았는지 (world/rendering/StartPreload). 아직 시작 전이면 null */
   preload: { done: number; total: number } | null;
-  /** 마당 · 시장 모델을 다 받았는지 (그 전에는 booting 을 끄지 않는다) */
+  /** 마당 · 시장 · 마굿간 모델을 다 받았는지 (그 전에는 booting 을 끄지 않는다) */
   modelsReady: boolean;
 
   setScreen: (screen: AppScreen) => void;

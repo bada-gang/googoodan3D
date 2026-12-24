@@ -41,7 +41,7 @@ export function GameScreen(): React.ReactElement {
         </>
       )}
 
-      {/* 게임 시작 로딩: 마당 · 시장 모델을 다 받을 때까지 (world/rendering/OutdoorPreload) — 받는 중인 임시 모양이 보이지 않게 덮는다 */}
+      {/* 게임 시작 로딩: 마당 · 시장 · 마굿간 모델을 다 받을 때까지 (world/rendering/StartPreload) — 받는 중인 임시 모양이 보이지 않게 덮는다 */}
       {booting && (
         <div className="pointer-events-auto absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-sky-soft">
           <p className="font-game animate-pulse text-[2.2rem] text-ink">구구 마을로 접속 중...</p>

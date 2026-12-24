@@ -58,7 +58,7 @@ export function GltfModel({
  * 파일 하나를 못 불러와도(없는 파일, 깨진 파일, 끊긴 연결) 3D 화면 전체가 멈추지 않게,
  * 그 자리만 임시 모양으로 바꾼다.
  */
-class LoadFailureGuard extends Component<
+export class LoadFailureGuard extends Component<
   { fallback: ReactNode; label: string; children: ReactNode },
   { failed: boolean }
 > {
