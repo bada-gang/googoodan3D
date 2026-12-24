@@ -9,6 +9,7 @@ import { josa } from '@/config/josa';
 import type { MathQuestion } from '@/types/learning';
 import { shuffle } from '../distractors';
 import { frac, mixed, valueOf } from './notation';
+import type { FractionForm } from './pools';
 
 const CHOICES = 4;
 const pickOne = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -43,7 +44,7 @@ function choicesOf(answer: string, wrong: string[]): string[] {
   return shuffle([answer, ...picked]);
 }
 
-/* -------------------------------- 묶음마다 -------------------------------- */
+/* -------------------------------- 모양마다 -------------------------------- */
 
 function picture(num: number, den: number): Built {
   const answer = frac(num, den);
@@ -220,9 +221,9 @@ function toImproper(whole: number, num: number, den: number): Built {
 /* --------------------------------- 밖에서 --------------------------------- */
 
 function build(key: string): Built {
-  const [set, ...args] = key.split(':');
+  const [form, ...args] = key.split(':');
   const n = args.map(Number);
-  switch (set as FractionSet) {
+  switch (form as FractionForm) {
     case 'frpic':
       return picture(n[0], n[1]);
     case 'frcmp':
@@ -268,9 +269,9 @@ export function buildFractionQuestion(set: FractionSet, key: string): MathQuesti
 
 /** 오답일 때 보여 줄 힌트 */
 export function fractionHint(key: string): string {
-  const [set, ...args] = key.split(':');
+  const [form, ...args] = key.split(':');
   const n = args.map(Number);
-  switch (set as FractionSet) {
+  switch (form as FractionForm) {
     case 'frpic':
       return '전체 칸 수가 분모(아래), 색칠한 칸 수가 분자(위)예요';
     case 'frcmp':
@@ -292,9 +293,9 @@ export function fractionHint(key: string): string {
 
 /** 선생님 화면의 "자주 틀리는 문제"에 보일 이름 */
 export function fractionLabel(key: string): string {
-  const [set, ...args] = key.split(':');
+  const [form, ...args] = key.split(':');
   const n = args.map(Number);
-  switch (set as FractionSet) {
+  switch (form as FractionForm) {
     case 'frpic':
       return `색칠한 부분 ${frac(n[0], n[1])}`;
     case 'frcmp':

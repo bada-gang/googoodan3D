@@ -17,10 +17,11 @@ export type Table = (typeof TABLES)[number];
 const CALC_SETS = ['div1', 'div2', 'div2r', 'sub'] as const;
 
 /**
- * 분수 (2026-12 사용자 요청): 초등 3학년, 2022 개정 교육과정 [4수01-09] ~ [4수01-12]. 앞 넷은 3-1, 뒤 넷은 3-2 에서 배운다.
- * 문제 범위 · 오답은 math/fractions.
+ * 분수 (2026-12 사용자 요청): 초등 3학년, 2022 개정 교육과정 [4수01-09] ~ [4수01-12]. 앞 셋은 3-1, 뒤 셋은 3-2 에서 배운다.
+ * frcmp 는 분모가 같은 비교 + 단위분수 비교, frmix 는 가분수 → 대분수 + 대분수 → 가분수 (2026-12 사용자 요청으로 합침).
+ * 문제 범위 · 오답 · 섞는 비율은 math/fractions.
  */
-const FRACTION_SETS = ['frpic', 'frcmp', 'frunit', 'frdec', 'frof', 'frkind', 'frmix', 'frimp'] as const;
+const FRACTION_SETS = ['frpic', 'frcmp', 'frdec', 'frof', 'frkind', 'frmix'] as const;
 
 export const PROBLEM_SETS = [...CALC_SETS, ...FRACTION_SETS] as const;
 
@@ -47,12 +48,10 @@ export const PROBLEM_SET_LABEL: Record<ProblemSet, string> = {
   sub: '받아내림 뺄셈',
   frpic: '색칠한 부분 분수로 쓰기',
   frcmp: '분수의 크기 비교',
-  frunit: '단위분수의 크기 비교',
   frdec: '분수와 소수',
   frof: '분수만큼 구하기',
   frkind: '진 · 가 · 대분수 찾기',
-  frmix: '가분수 → 대분수',
-  frimp: '대분수 → 가분수',
+  frmix: '가분수 ↔ 대분수',
 };
 
 /** 묶음 버튼 아래 작은 예시 */
@@ -63,12 +62,10 @@ export const PROBLEM_SET_EXAMPLE: Record<ProblemSet, string> = {
   sub: '43 − 7',
   frpic: '8칸 중 3칸 = 3/8',
   frcmp: '3/7 < 5/7',
-  frunit: '1/5 < 1/3',
   frdec: '7/10 = 0.7',
   frof: '12의 2/3 = 8',
   frkind: '7/4은 가분수',
   frmix: '17/5 = 3 2/5',
-  frimp: '3 2/5 = 17/5',
 };
 
 export function isProblemSet(value: unknown): value is ProblemSet {

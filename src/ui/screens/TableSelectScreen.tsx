@@ -279,8 +279,8 @@ export function TableSelectScreen({
               <div className="w-[3px] self-stretch rounded-full bg-ink/15" aria-hidden />
               <div className="flex flex-col items-center gap-3">
                 <span className="font-game text-[1.35rem] text-ink">{group.label}</span>
-                {/* 네 줄씩 세로로 채운다: 분수는 왼쪽 줄이 3학년 1학기, 오른쪽 줄이 2학기 */}
-                <div className="grid grid-flow-col grid-rows-4 gap-2">
+                {/* 세로로 채운다: 나눗셈 · 뺄셈은 네 줄, 분수는 세 줄씩 (왼쪽이 3학년 1학기, 오른쪽이 2학기) */}
+                <div className={`grid grid-flow-col gap-2 ${group.sets.length > 4 ? 'grid-rows-3' : 'grid-rows-4'}`}>
                   {group.sets.map((set) => (
                     <SetButton key={set} set={set} on={sets.includes(set)} onClick={() => toggleSet(set)} />
                   ))}

@@ -1,6 +1,7 @@
 /**
  * 분수 묶음의 문제 목록 (초등 3학년, 2022 개정 교육과정 [4수01-09] ~ [4수01-12]).
- * 문제 하나 = 열쇠 글자 하나. "묶음:값:값…" 꼴이고, 학습 기록도 이 열쇠로 쌓는다 — 뜻이 바뀌면 안 된다.
+ * 문제 하나 = 열쇠 글자 하나. "모양:값:값…" 꼴이고, 학습 기록도 이 열쇠로 쌓는다 — 뜻이 바뀌면 안 된다.
+ * 고르는 묶음 하나에 모양이 둘 들어 있기도 하다 (FORMS): frcmp = frcmp + frunit, frmix = frmix + frimp.
  *
  *  3-1  frpic  색칠한 부분        frpic:분자:분모
  *       frcmp  분모가 같은 비교   frcmp:max|min:분모:p|m   (p 진분수끼리, m 가분수 · 대분수가 섞인 것 — 3-2)
@@ -20,12 +21,25 @@ const OF_MAX_TOTAL = 40;
 /** 대분수의 자연수 부분 한도 */
 const MAX_WHOLE = 4;
 
+/** 문제 모양: 열쇠의 맨 앞 글자 */
+export type FractionForm = FractionSet | 'frunit' | 'frimp';
+
+/** 묶음마다 들어 있는 모양. 둘이면 반반 낸다 */
+const FORMS: Record<FractionSet, readonly FractionForm[]> = {
+  frpic: ['frpic'],
+  frcmp: ['frcmp', 'frunit'],
+  frdec: ['frdec'],
+  frof: ['frof'],
+  frkind: ['frkind'],
+  frmix: ['frmix', 'frimp'],
+};
+
 type Args = (string | number)[];
 
-function build(set: FractionSet): Args[] {
+function build(form: FractionForm): Args[] {
   const list: Args[] = [];
   const add = (...args: Args) => list.push(args);
-  switch (set) {
+  switch (form) {
     case 'frpic':
       for (let den = 2; den <= PIC_MAX_DEN; den += 1) for (let num = 1; num < den; num += 1) add(num, den);
       break;
@@ -69,31 +83,39 @@ function build(set: FractionSet): Args[] {
   return list;
 }
 
-const pools = new Map<FractionSet, string[]>();
+const pools = new Map<FractionForm, string[]>();
 
-/** 묶음의 모든 문제 열쇠 (한 번 만들어 두고 쓴다) */
-export function fractionKeys(set: FractionSet): string[] {
-  let keys = pools.get(set);
+/** 한 모양의 모든 문제 열쇠 (한 번 만들어 두고 쓴다) */
+function formKeys(form: FractionForm): string[] {
+  let keys = pools.get(form);
   if (!keys) {
-    keys = build(set).map((args) => [set, ...args].join(':'));
-    pools.set(set, keys);
+    keys = build(form).map((args) => [form, ...args].join(':'));
+    pools.set(form, keys);
   }
   return keys;
 }
 
+/** 묶음의 모든 문제 열쇠 */
+export function fractionKeys(set: FractionSet): string[] {
+  return FORMS[set].flatMap(formKeys);
+}
+
 /**
  * 이번 문제를 고를 범위. 한 묶음에 모양이 다른 문제가 섞여 있으면 모양부터 고른다 — 가짓수가 많은 모양만 나오지 않게.
- * (분모가 같은 비교: 진분수끼리 60% · 가분수와 대분수 40%, 분수와 소수: 세 모양 똑같이)
+ * (크기 비교: 분모가 같은 것 · 단위분수 반반, 가분수 ↔ 대분수: 두 방향 반반,
+ *  분모가 같은 비교 안에서는 진분수끼리 60% · 가분수와 대분수 40%, 분수와 소수: 세 모양 똑같이)
  */
 export function drawFractionKeys(set: FractionSet): string[] {
-  const keys = fractionKeys(set);
-  if (set === 'frcmp') {
-    const form = Math.random() < 0.6 ? 'p' : 'm';
-    return keys.filter((k) => k.endsWith(`:${form}`));
+  const forms = FORMS[set];
+  const form = forms[Math.floor(Math.random() * forms.length)];
+  const keys = formKeys(form);
+  if (form === 'frcmp') {
+    const kind = Math.random() < 0.6 ? 'p' : 'm';
+    return keys.filter((k) => k.endsWith(`:${kind}`));
   }
-  if (set === 'frdec') {
-    const form = ['to', 'from', 'count'][Math.floor(Math.random() * 3)];
-    return keys.filter((k) => k.startsWith(`frdec:${form}:`));
+  if (form === 'frdec') {
+    const kind = ['to', 'from', 'count'][Math.floor(Math.random() * 3)];
+    return keys.filter((k) => k.startsWith(`frdec:${kind}:`));
   }
   return keys;
 }

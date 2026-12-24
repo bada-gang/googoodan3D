@@ -75,7 +75,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 자동 저장 시점 (20초마다 모아서, 레벨업 · 장면 이동 · 앱 닫기는 바로, 바뀐 문서만 — Firebase 쓰기 절약) | `src/state/persistence.ts` (`SAVE_EVERY_MS`) |
 | 문제 출제 (어떤 문제를 낼지, 고른 묶음끼리 같은 확률) | `src/math/questionGenerator.ts` |
 | 나눗셈 · 뺄셈 묶음 (문제 범위 · 헷갈리는 오답 · 힌트) | `src/math/problemSets.ts` |
-| 분수 묶음 8개 (3학년, 2026-12): 문제 목록 · 열쇠 `src/math/fractions/pools.ts` / 식 · 정답 · 오답 · 힌트 · 교사 화면 이름 `questions.ts` / 표기 `notation.ts` | 분수를 세로로 그리기 `src/ui/common/MathText.tsx`, 색칠한 부분 그림 `src/ui/common/PartsPicture.tsx` |
+| 분수 묶음 6개 (3학년, 2026-12): 문제 목록 · 열쇠 · 한 묶음에 섞는 모양(FORMS) `src/math/fractions/pools.ts` / 식 · 정답 · 오답 · 힌트 · 교사 화면 이름 `questions.ts` / 표기 `notation.ts` | 분수를 세로로 그리기 `src/ui/common/MathText.tsx`, 색칠한 부분 그림 `src/ui/common/PartsPicture.tsx` |
 | 묶음 이름 · 예시 · 모아 보이는 단위(PROBLEM_GROUPS) (선택 화면 · 교사 화면) | `src/config/curriculum.ts` |
 | 출제기 점검 (정답 · 선택지 확인, 유형별 비율): `npx tsx --tsconfig tsconfig.scripts.json scripts/check-questions.ts` | `scripts/check-questions.ts` |
 | 조사 (닭이 · 염소가, 레벨 2가): 이름 뒤에 조사를 직접 쓰지 말고 `josa(이름, '이/가')`. 점검: `npx tsx --tsconfig tsconfig.scripts.json scripts/check-josa.ts` | `src/config/josa.ts`, `scripts/check-josa.ts` |
