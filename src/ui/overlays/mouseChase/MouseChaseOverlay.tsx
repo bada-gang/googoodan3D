@@ -135,7 +135,7 @@ export function MouseChaseOverlay(): React.ReactElement {
                 {gotMedal ? '최고 기록 달성! 메달을 받았어요.' : '최고 기록 달성! 메달은 하룻밤에 한 번만 받아요.'}
               </p>
             ) : (
-              <p className="font-game text-[1.4rem] text-ink-soft">내 최고 기록 {best}칸</p>
+              <p className="font-game text-[1.4rem] text-ink-soft">내 최고 기록 <span style={{ color: TURN_COLOR }}>{best}칸</span></p>
             )}
             <ChaseRanking onShowPast={() => setPastOpen(true)} />
             {/* 오늘 밤 기회가 남았으면 [한 번 더] — 쥐에게 다시 가지 않아도 된다. 두 버튼은 보통 크기 (랭킹이 잘 보이게),
