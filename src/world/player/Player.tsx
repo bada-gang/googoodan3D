@@ -6,6 +6,7 @@
  *  - 서 있기: 숨쉬듯 아주 조금 커졌다 작아졌다, 팔도 살랑 (가만히 있어도 움직인다 — ART_DIRECTION 5)
  *  - 기쁨(정답): 두 팔을 번쩍 들고 폴짝 + 한 바퀴
  *  - 행동(문제 요청): 앞으로 까딱하며 두 팔을 앞으로
+ *  - 앉기 · 눕기: 가구 위로 폴짝 옮겨 가 자세를 잡는다 (seatPose, 어디에 앉는지는 gameplay/seating)
  *
  * 뼈 방향: 모델은 +z 를 본다. 팔다리 뼈를 x 축으로 음수만큼 돌리면 앞으로 나간다,
  * 팔을 z 축으로 돌리면 옆으로 들린다 (arm_L 은 +, arm_R 은 −).
@@ -20,8 +21,9 @@ import { audio } from '@/audio/sfx';
 import { GltfModel } from '../rendering/assets';
 import { stepMovement } from '../systems/movement';
 import { groundHeight, player } from '../state/runtime';
-import { isIndoorScene, useWorldScene } from '../state/sceneStore';
+import { hasWoodFloor, isIndoorScene, useWorldScene } from '../state/sceneStore';
 import { BlobShadow } from './BlobShadow';
+import { LIE, SIT, hipHeight, seatHop, seatedRoot } from './seatPose';
 import { stiffenFeet } from './stiffenFeet';
 
 /** 발소리 간격 (초) */
@@ -75,6 +77,9 @@ export function Player(): React.ReactElement {
   const indoor = useWorldScene((s) => isIndoorScene(s.scene));
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
+  const blob = useRef<Group>(null);
+  /** 앉거나 일어나기 직전의 몸 자리 · 방향 (거기서 새 자리로 폴짝 옮겨 간다) */
+  const hopFrom = useRef({ changedAt: 0, position: new Vector3(), facing: 0, lean: 0 });
   const walkPhase = useRef(0);
   const stepTimer = useRef(0);
   const limbs = useRef<Limbs>({});
@@ -103,8 +108,32 @@ export function Player(): React.ReactElement {
     // 밭처럼 높은 곳에 오르내릴 때는 톡 튀지 않게 빨리 따라간다
     const groundY = groundHeight(player.position.x, player.position.z);
     const y = root.current.position.y + (groundY - root.current.position.y) * Math.min(1, dt * 18);
-    root.current.position.set(player.position.x, y, player.position.z);
+    const seat = player.seat;
+    const legBone = limbs.current.legL;
+    const seated = seat && seatedRoot(seat, legBone ? hipHeight(body.current, legBone) : 0.35);
+    if (hopFrom.current.changedAt !== player.seatChangedAt) {
+      hopFrom.current.changedAt = player.seatChangedAt;
+      hopFrom.current.position.copy(root.current.position);
+      hopFrom.current.facing = root.current.rotation.y;
+      hopFrom.current.lean = body.current.rotation.x;
+    }
+    root.current.position.set(
+      player.position.x + (seated ? Math.sin(player.facing) * seated.forward : 0),
+      seated ? seated.y : y,
+      player.position.z + (seated ? Math.cos(player.facing) * seated.forward : 0),
+    );
     root.current.rotation.y = player.facing;
+    const hop = seatHop(player.seatChangedAt);
+    if (hop) {
+      const { position, facing } = hopFrom.current;
+      if (!seated) root.current.position.y = groundY;
+      root.current.position.lerpVectors(position, root.current.position, hop.ease);
+      root.current.position.y += hop.lift;
+      const turn = Math.atan2(Math.sin(player.facing - facing), Math.cos(player.facing - facing));
+      root.current.rotation.y = facing + turn * hop.ease;
+    }
+    // 가구 위에서는 발밑 그림자를 감춘다 (공중에 뜬 동그라미로 보인다)
+    if (blob.current) blob.current.visible = !seat;
 
     const t = performance.now() / 1000;
     let bob = 0;
@@ -138,8 +167,8 @@ export function Player(): React.ReactElement {
       stepTimer.current += dt;
       if (stepTimer.current > STEP_INTERVAL) {
         stepTimer.current = 0;
-        // 집 안은 나무 바닥, 밖은 풀밭 발소리
-        audio.play('step', useWorldScene.getState().scene === 'HomeScene' ? 'wood' : 'grass');
+        // 집 안 · 아지트는 나무 바닥, 밖은 풀밭 발소리
+        audio.play('step', hasWoodFloor(useWorldScene.getState().scene) ? 'wood' : 'grass');
       }
     } else {
       walkPhase.current = 0;
@@ -174,6 +203,23 @@ export function Player(): React.ReactElement {
     const fishing = player.pose === 'fishing' && !walking;
     if (fishing) armSwing = 0;
 
+    // 앉기 · 눕기 (숨쉬기만 남는다)
+    let legForward = 0;
+    if (seat) {
+      const lying = seat.pose === 'lie';
+      if (lying) lean = LIE.lean;
+      else {
+        legForward = SIT.leg;
+        kneeL = SIT.shin;
+        kneeR = SIT.shin;
+      }
+      armSwing = 0;
+      armForward = -(lying ? LIE.arm : SIT.arm);
+      raise = lying ? LIE.raise : SIT.raise;
+    }
+
+    if (hop) lean = hopFrom.current.lean + (lean - hopFrom.current.lean) * hop.ease;
+
     body.current.position.y = bob;
     body.current.rotation.set(lean, spin, tilt);
     body.current.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
@@ -182,8 +228,8 @@ export function Player(): React.ReactElement {
     const k = 1 - Math.exp(-(walking ? LIMB_FOLLOW_WALK : LIMB_FOLLOW) * dt);
     const { legL, legR, shinL, shinR, armL, armR } = limbs.current;
     // legSwing > 0 이면 왼다리가 앞(각도 −), 오른다리가 뒤
-    ease(legL, legSwing > 0 ? -legSwing * LEG_FORWARD : -legSwing * LEG_BACK, 0, k);
-    ease(legR, legSwing > 0 ? legSwing * LEG_BACK : legSwing * LEG_FORWARD, 0, k);
+    ease(legL, legSwing > 0 ? -legSwing * LEG_FORWARD : -legSwing * LEG_BACK + legForward, 0, k);
+    ease(legR, legSwing > 0 ? legSwing * LEG_BACK : legSwing * LEG_FORWARD + legForward, 0, k);
     // 무릎은 뒤로만 굽는다 (정강이를 +x 로 돌리면 발이 뒤로 간다)
     ease(shinL, kneeL, 0, k);
     ease(shinR, kneeR, 0, k);
@@ -199,7 +245,11 @@ export function Player(): React.ReactElement {
   return (
     <group ref={root}>
       {/* 실내에서는 실시간 그림자 대신 발밑 동그란 그림자 */}
-      {indoor && <BlobShadow />}
+      {indoor && (
+        <group ref={blob}>
+          <BlobShadow />
+        </group>
+      )}
       <group ref={body}>
         <GltfModel
           modelKey={MODELS.characters[characterId]}

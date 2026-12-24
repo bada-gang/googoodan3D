@@ -5,7 +5,7 @@
  *  - 벽지 · 바닥재 전부, 잡화 낚싯대 3개 전부 (쓰는 것은 기본 낚싯대)
  *  - 모든 동물을 최대 마릿수까지 (꿀벌 3통 포함)
  *  - 밭 8칸에 열매 맺은 나무 (새 나무부터)
- *  - 물 · 먹이 50개, 씨앗 종류마다 2개, 가구 · 장식 하나씩, 물고기 · 보물 하나씩(도감에도)
+ *  - 물 · 먹이 50개, 씨앗 종류마다 2개, 가구 · 장식 하나씩, 물고기 · 보물 하나씩(도감에도), 영롱한 키위 · 특별한 우유 · 메달 2개씩
  *
  * 학급 서버(Firebase)에 저장되는 개발 서버(5173)에서는 하지 않는다 — 진짜 학생 기록을 바꾸면 안 된다.
  * 오프라인 서버(npm run dev:offline, 5174)에서만 채운다.
@@ -72,6 +72,8 @@ export function fillEverything(): void {
   for (const tree of TREE_LIST) topUp(seedIdOf(tree.id), 2);
   for (const item of FURNITURE) topUp(item.id, 1);
   for (const fish of FISH_ORDER) topUp(fish, 1);
+  // 아지트 비밀 상자에 넣어 볼 보물 (전설 물고기는 위에서 하나씩)
+  for (const treasure of ['shiny_kiwi', 'shiny_milk', 'medal']) topUp(treasure, 2);
   // 화면 알림 없이 조용히 (시험 준비 알림은 사용자가 볼 필요가 없다 — 사용자 요청)
   console.info('[dev] ?dev-all: 전부 채웠다');
 }

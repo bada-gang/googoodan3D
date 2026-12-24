@@ -24,6 +24,8 @@ export interface Interactable {
    * 안에 들어오면 다른 물건보다 먼저 고른다.
    */
   area?: Rect;
+  /** 다른 물건도 가까이 있으면 양보한다 (의자가 밭 · 문 버튼을 가로채지 않게) */
+  yields?: boolean;
   prompts: () => InteractionPrompt[];
   onAction: (actionId: string) => void;
   /** 버튼 "딸깍" 소리를 내지 않는다. 장면 이동처럼 행동이 자기 소리(문 소리)를 내면 겹치지 않게 */
@@ -31,6 +33,8 @@ export interface Interactable {
 }
 
 export const DEFAULT_RANGE = 1.8;
+/** 양보하는 물건을 뒤로 미루는 값 (어떤 상호작용 거리보다 크게) */
+const YIELD = 100;
 
 export interface Rect {
   minX: number;
@@ -83,6 +87,11 @@ export function InteractionSystem(): null {
     let nearest: Interactable | null = null;
     let nearestDistance = Number.POSITIVE_INFINITY;
     for (const { current: item } of registry.values()) {
+      // 앉거나 누워 있으면 그 가구만 (일어나기)
+      if (player.seat) {
+        if (item.id === player.seat.id) nearest = item;
+        continue;
+      }
       if (item.area) {
         // 네모 범위: 안에 있으면 가장 먼저 (거리 −1)
         if (playerInside(item.area) && nearestDistance > -1) {
@@ -92,9 +101,12 @@ export function InteractionSystem(): null {
         continue;
       }
       const distance = distanceToPlayer(item.position());
-      if (distance <= (item.range ?? DEFAULT_RANGE) && distance < nearestDistance) {
+      if (distance > (item.range ?? DEFAULT_RANGE)) continue;
+      // 양보하는 물건은 범위 안의 다른 어떤 물건보다 뒤로
+      const rank = item.yields ? distance + YIELD : distance;
+      if (rank < nearestDistance) {
         nearest = item;
-        nearestDistance = distance;
+        nearestDistance = rank;
       }
     }
     active.current = nearest;

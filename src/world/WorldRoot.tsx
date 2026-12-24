@@ -17,27 +17,33 @@ import { EffectsLayer } from './effects/effects';
 import { InteractionSystem } from './systems/interaction';
 import { Player } from './player/Player';
 import { HOME_VIEW, HomeWorld } from './scenes/home/HomeWorld';
+import { HIDEOUT_VIEW, HideoutWorld } from './scenes/hideout/HideoutWorld';
 import { TownWorld } from './scenes/town/TownWorld';
 import { YardWorld } from './scenes/yard/YardWorld';
 import { BARN_VIEW, BarnWorld } from './scenes/barn/BarnWorld';
 import { resetWorldScene, useWorldScene } from './state/scenes';
-import { isIndoorScene } from './state/sceneStore';
+import { isIndoorScene, type WorldSceneKey } from './state/sceneStore';
 import { DevHandle, FrameCap, FrameCounter } from './debug/DebugTools';
 import { DEBUG_HANDLES, setupDevTools } from './debug/devSetup';
 import { TEST_FLAGS } from './debug/testFlags';
 import { SoftEnvironment, Sun } from './rendering/lighting';
-import { CameraRig } from './systems/CameraRig';
+import { CameraRig, type FixedView } from './systems/CameraRig';
 import { StartPreload } from './rendering/StartPreload';
 import { InputSystem } from './systems/InputSystem';
 
-/** 집 안에서 벽 너머로 보이는 빈 곳의 색 (하늘이 보이면 어색하다) */
-const INDOOR_BACKGROUND = '#efe2cc';
-/** 헛간 벽 너머 빈 곳 (지붕 그늘색) */
-const BARN_BACKGROUND = '#4a3324';
+/** 지붕 아래 장면: 방 전체가 보이는 고정 카메라와, 벽 너머 빈 곳의 색 (하늘이 보이면 어색하다) */
+const INDOOR: Partial<Record<WorldSceneKey, { view: FixedView; background: string }>> = {
+  HomeScene: { view: HOME_VIEW, background: '#efe2cc' },
+  // 나무 위라 난간 너머는 잎 그늘색
+  HideoutScene: { view: HIDEOUT_VIEW, background: '#4d7f33' },
+  // 지붕 그늘색
+  BarnScene: { view: BARN_VIEW, background: '#4a3324' },
+};
 
 export default function WorldRoot(): React.ReactElement {
   const scene = useWorldScene((s) => s.scene);
   const indoor = isIndoorScene(scene);
+  const room = INDOOR[scene];
   const paused = useUiStore((s) => s.worldPaused);
 
   useEffect(() => {
@@ -60,10 +66,8 @@ export default function WorldRoot(): React.ReactElement {
     >
       {/* key 를 나눠야 바깥 · 집 안 배경이 각자 따로 만들어진다. 같은 자리라 하나를 같이 쓰면
           밤낮이 칠한 하늘색(노을 · 밤)이 집 안 배경에 남는다 */}
-      {scene === 'HomeScene' ? (
-        <color key="indoor" attach="background" args={[INDOOR_BACKGROUND]} />
-      ) : scene === 'BarnScene' ? (
-        <color key="barn" attach="background" args={[BARN_BACKGROUND]} />
+      {room ? (
+        <color key={scene} attach="background" args={[room.background]} />
       ) : (
         <>
           <color key="outdoor" attach="background" args={[PALETTE.skyTop]} />
@@ -77,11 +81,8 @@ export default function WorldRoot(): React.ReactElement {
       <DayNightSystem key={`daynight_${scene}`} outdoor={!indoor} />
       {!indoor && <NightStars />}
       {/* 장면이 바뀌면 카메라를 새 자리로 바로 옮긴다 (날아가면 어지럽다) */}
-      {/* 집 안 · 헛간은 방 전체가 보이게 카메라를 고정한다 */}
-      <CameraRig
-        key={`camera_${scene}`}
-        fixed={scene === 'HomeScene' ? HOME_VIEW : scene === 'BarnScene' ? BARN_VIEW : undefined}
-      />
+      {/* 지붕 아래 장면은 방 전체가 보이게 카메라를 고정한다 */}
+      <CameraRig key={`camera_${scene}`} fixed={room?.view} />
       <InputSystem />
       <InteractionSystem />
       {/* 게임 시작 로딩: 마당 · 시장 모델을 미리 받는다 (그동안 로딩 화면, ui/screens/GameScreen) */}
@@ -89,6 +90,7 @@ export default function WorldRoot(): React.ReactElement {
 
       {scene === 'YardScene' && <YardWorld />}
       {scene === 'HomeScene' && <HomeWorld />}
+      {scene === 'HideoutScene' && <HideoutWorld />}
       {scene === 'BarnScene' && <BarnWorld />}
       {scene === 'TownScene' && <TownWorld />}
       <Player />

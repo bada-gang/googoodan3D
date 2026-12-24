@@ -9,12 +9,11 @@
  */
 import { useEffect, useState } from 'react';
 import type { SurfaceDef } from '@/config/catalog';
-import { FLOORS, FURNITURE_BY_ID, WALLPAPERS } from '@/config/catalog';
+import { FLOORS, FURNITURE_BY_ID, WALLPAPERS, fitsArea } from '@/config/catalog';
 import { gameEvents } from '@/bridge/eventBus';
 import type { DecorateTool } from '@/bridge/events';
 import { useGameStore } from '@/state/gameStore';
-import { useUiStore } from '@/state/uiStore';
-import type { PlacementArea } from '@/types/game';
+import { decorateAreaOf, useUiStore } from '@/state/uiStore';
 import { furnitureIcon, surfaceStyle } from '../common/icons';
 import { EmptyNote, GameButton, Icon } from '../common/ui';
 import { audio } from '@/audio/sfx';
@@ -44,7 +43,7 @@ export function DecorateOverlay(): React.ReactElement {
   /** 학생이 직접 접어둔 상태 */
   const [minimized, setMinimized] = useState(false);
 
-  const area: PlacementArea = scene === 'HomeScene' ? 'home' : 'yard';
+  const area = decorateAreaOf(scene) ?? 'yard';
 
   useEffect(() => {
     gameEvents.emit('decorate:mode', { on: true, area });
@@ -60,7 +59,7 @@ export function DecorateOverlay(): React.ReactElement {
   useEffect(() => gameEvents.on('decorate:holding', (p) => setHolding(p.holding)), []);
 
   const ownedItems = Object.entries(inventory)
-    .filter(([itemId, count]) => count > 0 && FURNITURE_BY_ID[itemId]?.area === area)
+    .filter(([itemId, count]) => count > 0 && fitsArea(itemId, area))
     .map(([itemId, count]) => ({ def: FURNITURE_BY_ID[itemId], count }));
 
   const pick = (itemId: string) => {

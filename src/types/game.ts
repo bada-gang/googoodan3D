@@ -219,7 +219,8 @@ export type Inventory = Record<string, number>;
 
 /* -------------------------------- 집 꾸미기 -------------------------------- */
 
-export type PlacementArea = 'home' | 'yard';
+/** 물건을 놓는 곳: 집 안 · 마당 · 나만의 아지트 안 */
+export type PlacementArea = 'home' | 'yard' | 'hideout';
 
 /** 꾸미기로 놓은 물건. 3D 바닥 좌표(m)와 90° 단위 회전 */
 export interface PlacedItem {
@@ -240,6 +241,13 @@ export interface HomeState {
 
 export interface YardState {
   placed: PlacedItem[];
+}
+
+/** 나만의 아지트 안 (마당의 아지트로 올라간다. 아지트를 여러 채 놓아도 안은 하나다) */
+export interface HideoutState {
+  placed: PlacedItem[];
+  /** 비밀 상자에 넣어 둔 보물 (아이템 id -> 개수). 가방에서 빠지므로 팔리지 않는다 */
+  box: Inventory;
 }
 
 /* ---------------------------------- 낚시 ---------------------------------- */
@@ -283,6 +291,7 @@ export interface GameSaveData {
   inventory: Inventory;
   home: HomeState;
   yard: YardState;
+  hideout: HideoutState;
   /** 미니게임 최고 기록 */
   records: Record<string, number>;
   chests: number;

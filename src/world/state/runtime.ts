@@ -9,6 +9,19 @@ import { Vector3 } from 'three';
 
 export type Emote = 'happy' | 'interact';
 
+/** 앉거나 누운 상태 (gameplay/seating). 몸은 가구 위 자리에 있고, 걷기 시작하면 앉기 전 자리로 내려온다 */
+export interface SeatState {
+  /** 그 가구의 상호작용 id */
+  id: string;
+  pose: 'sit' | 'lie';
+  /** 앉는 면 높이 (m) */
+  height: number;
+  /** 앉기 전에 서 있던 자리 */
+  from: { x: number; z: number };
+  /** 조이스틱 · 키를 한 번 놓은 뒤부터 걷기 입력으로 일어난다 (누른 채 앉자마자 일어나지 않게) */
+  ready: boolean;
+}
+
 export const player = {
   position: new Vector3(),
   /** 바라보는 방향 (y 축 회전, 라디안). 0 이면 화면 아래(카메라 쪽)를 본다 */
@@ -19,6 +32,9 @@ export const player = {
   emote: null as { kind: Emote; startedAt: number } | null,
   /** 오래 이어지는 자세. 낚시 중에는 두 팔을 앞으로 내밀어 낚싯대를 쥔다 */
   pose: null as 'fishing' | null,
+  seat: null as SeatState | null,
+  /** 앉거나 일어난 시각 (performance.now). 그동안 몸이 자리로 폴짝 옮겨 간다 */
+  seatChangedAt: 0,
   /** 오른손 자리 (월드 좌표). 낚싯대를 쥐여 준다. 뼈대가 없는 임시 캐릭터면 handReady 가 false */
   hand: new Vector3(),
   handReady: false,

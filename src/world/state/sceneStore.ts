@@ -7,11 +7,16 @@ import { create } from 'zustand';
 import type { SceneKey } from '@/bridge/events';
 
 /** 3D 로 만든 장면. 미니게임은 아직 정하지 않았다 */
-export type WorldSceneKey = Extract<SceneKey, 'YardScene' | 'HomeScene' | 'BarnScene' | 'TownScene'>;
+export type WorldSceneKey = Extract<SceneKey, 'YardScene' | 'HomeScene' | 'HideoutScene' | 'BarnScene' | 'TownScene'>;
 
-/** 지붕 아래 장면 (집 안 · 헛간): 카메라 고정, 하늘 · 별 · 안개 없음 */
+/** 지붕 아래 장면 (집 안 · 아지트 안 · 헛간): 카메라 고정, 하늘 · 별 · 안개 없음 */
 export function isIndoorScene(scene: WorldSceneKey): boolean {
-  return scene === 'HomeScene' || scene === 'BarnScene';
+  return scene === 'HomeScene' || scene === 'HideoutScene' || scene === 'BarnScene';
+}
+
+/** 나무 바닥인 장면 (발소리) */
+export function hasWoodFloor(scene: WorldSceneKey): boolean {
+  return scene === 'HomeScene' || scene === 'HideoutScene';
 }
 
 export interface Spawn {

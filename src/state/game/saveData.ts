@@ -7,7 +7,7 @@ import { FURNITURE_BY_ID, SELL_PRICE, SUPPLIES, TREE_SPECIES, speciesOfSeed } fr
 import { isFishId } from '@/config/fishing';
 import { isRodId } from '@/config/rods';
 import { PLOT_COUNT } from '@/config/layout';
-import type { AnimalInstance, FarmPlot, GameSaveData, PlayerProfile } from '@/types/game';
+import type { AnimalInstance, FarmPlot, GameSaveData, Inventory, PlayerProfile } from '@/types/game';
 
 export const SCHEMA_VERSION = 1;
 
@@ -44,6 +44,7 @@ export function createInitialSave(profile: PlayerProfile): GameSaveData {
     inventory: { ...START_INVENTORY },
     home: { wallpaperId: 'wall_cream', floorId: 'floor_wood', placed: [] },
     yard: { placed: [] },
+    hideout: { placed: [], box: {} },
     records: {},
     chests: 0,
     miniGameScores: [],
@@ -99,11 +100,8 @@ export function migrate(save: GameSaveData, profile: PlayerProfile): GameSaveDat
     return { ...fresh, ...old, harvestCount: old.harvestCount ?? 0, id: fresh.id, index };
   });
 
-  const inventory = Object.fromEntries(
-    Object.entries(save.inventory ?? {}).filter(
-      ([itemId, count]) => count > 0 && isKnownItem(itemId),
-    ),
-  );
+  const known = (items: Inventory | undefined): Inventory =>
+    Object.fromEntries(Object.entries(items ?? {}).filter(([itemId, count]) => count > 0 && isKnownItem(itemId)));
 
   return {
     ...base,
@@ -113,7 +111,9 @@ export function migrate(save: GameSaveData, profile: PlayerProfile): GameSaveDat
     farm: { plots },
     home: { ...base.home, ...(save.home ?? {}) },
     yard: { ...base.yard, ...(save.yard ?? {}) },
-    inventory,
+    // 아지트에 들어갈 수 있게 되기 전 저장본에는 없다
+    hideout: { placed: save.hideout?.placed ?? [], box: known(save.hideout?.box) },
+    inventory: known(save.inventory),
     animals: Array.isArray(save.animals) ? save.animals.map(fitBarn) : [],
     records: save.records ?? {},
     chests: save.chests ?? 0,

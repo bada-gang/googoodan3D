@@ -35,6 +35,7 @@ function saveSnapshot(state: GameState): unknown[] {
     state.inventory,
     state.home,
     state.yard,
+    state.hideout,
     state.unlocked,
     state.records,
     state.miniGameScores,

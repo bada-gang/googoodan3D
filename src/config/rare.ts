@@ -9,3 +9,8 @@ import { isShinyId } from './shiny';
 export function isRare(id: string): boolean {
   return isLegendFish(id) || isShinyId(id);
 }
+
+/** 아지트 비밀 상자에 넣을 수 있는 보물: 레어템 + 쥐 쫓기 메달 */
+export function isTreasure(id: string): boolean {
+  return isRare(id) || id === 'medal';
+}

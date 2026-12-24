@@ -94,6 +94,16 @@ function resolveCollisions(): void {
 /** 한 프레임 이동. 걸었는지 돌려준다 (발소리·걷기 동작에 쓴다) */
 export function stepMovement(dt: number): boolean {
   const desired = movementBlocked() ? { x: 0, z: 0 } : desiredDirection();
+  // 앉아 있으면 그대로, 걸으려고 하면 일어난다
+  if (player.seat) {
+    const wantsToWalk = desired.x !== 0 || desired.z !== 0;
+    if (!wantsToWalk) player.seat.ready = true;
+    if (!wantsToWalk || !player.seat.ready) {
+      player.speed = 0;
+      return false;
+    }
+    leaveSeat();
+  }
   const blend = 1 - Math.exp(-ACCELERATION * dt);
   velocity.x += (desired.x * WALK_SPEED - velocity.x) * blend;
   velocity.z += (desired.z * WALK_SPEED - velocity.z) * blend;
@@ -119,11 +129,23 @@ export function stepMovement(dt: number): boolean {
   return true;
 }
 
+/** 일어나서 앉기 전에 서 있던 자리로. 앉아 있지 않으면 아무 일도 없다 */
+export function leaveSeat(): void {
+  if (!player.seat) return;
+  const { from } = player.seat;
+  player.seat = null;
+  player.seatChangedAt = performance.now();
+  player.position.x = from.x;
+  player.position.z = from.z;
+}
+
 /** 장면이 바뀌거나 처음 놓일 때 */
 export function placePlayer(x: number, z: number, facing = 0): void {
   player.position.set(x, 0, z);
   player.facing = facing;
   player.speed = 0;
+  player.seat = null;
+  player.seatChangedAt = 0;
   velocity.x = 0;
   velocity.z = 0;
 }

@@ -8,7 +8,7 @@
  *  - decorate:tool  옮기기 · 돌리기 · 치우기
  *  - decorate:holding / decorate:placed  들고 있는지, 놓았는지 패널에 알린다
  *
- * 장면(마당 · 집)은 DecorateSystem 에 놓을 수 있는 범위를 알려 주고,
+ * 장면(마당 · 집 · 아지트)은 DecorateSystem 에 놓을 수 있는 범위를 알려 주고,
  * 바닥을 누르면 decorateFloorTap 을 먼저 불러 본다 (꾸미기 중이면 걷지 않고 놓는다).
  */
 import { useCallback, useEffect, useMemo } from 'react';
@@ -32,6 +32,7 @@ import { PondDucks } from '../props/PondDucks';
 import { StaticShadow } from '../rendering/bakedShadows';
 import { burstStars } from '../effects/effects';
 import { toast } from './gameplay';
+import { PlacedAction } from './PlacedAction';
 import { PLAYER_RADIUS, obstacles, player } from '../state/runtime';
 
 /** 놓는 자리를 이 간격에 맞춘다 (m). 줄 맞춰 놓기 쉽게 */
@@ -90,8 +91,7 @@ gameEvents.on('decorate:tool', ({ tool }) => {
 });
 
 function placedList(area: PlacementArea): PlacedItem[] {
-  const state = useGameStore.getState();
-  return area === 'home' ? state.home.placed : state.yard.placed;
+  return useGameStore.getState()[area].placed;
 }
 
 /** 들고 있는 물건의 가구 id */
@@ -321,7 +321,7 @@ export function DecorateSystem({ rules: sceneRules }: { rules: DecorateRules }):
  */
 export function PlacedFurnitureLayer({ rules: sceneRules }: { rules: DecorateRules }): React.ReactElement {
   const area = sceneRules.area;
-  const placed = useGameStore((s) => (area === 'home' ? s.home.placed : s.yard.placed));
+  const placed = useGameStore((s) => s[area].placed);
   const movingId = useDecorate((s) => s.movingId);
   const items = placed.map((item) =>
     item.instanceId === movingId ? null : <PlacedFurniture key={item.instanceId} item={item} wallY={sceneRules.wall?.y} />,
@@ -366,6 +366,8 @@ function PlacedFurniture({ item, wallY }: { item: PlacedItem; wallY: number | un
       {size?.flame && <CampfireFlame y={size.flame.y} size={size.flame.size} />}
       {/* 오리 연못: 물 위의 장난감 오리 (props/PondDucks) */}
       {size?.ducks && <PondDucks y={size.ducks.y} />}
+      {/* 앉기 · 눕기 · 아지트 올라가기 버튼 (gameplay/PlacedAction) */}
+      <PlacedAction item={item} />
     </group>
   );
 }

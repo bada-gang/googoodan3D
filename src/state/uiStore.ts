@@ -21,7 +21,9 @@ export type OverlayKind =
   /** 헛간 밤 미니 게임 '쥐를 쫓아라!' (ui/overlays/mouseChase) */
   | 'mouseChase'
   /** 동물 옮기기: 목장 ↔ 헛간 (ui/overlays/BarnAnimalsOverlay) */
-  | 'barnAnimals';
+  | 'barnAnimals'
+  /** 아지트의 비밀 상자 (ui/overlays/SecretBoxOverlay) */
+  | 'secretBox';
 
 export interface ActiveMathRequest {
   requestId: string;
@@ -69,6 +71,13 @@ interface UiState {
   setWorldPaused: (paused: boolean) => void;
   setPreload: (preload: { done: number; total: number } | null) => void;
   setModelsReady: (ready: boolean) => void;
+}
+
+/** 이 장면에서 꾸미는 곳. 꾸밀 수 없는 장면(시장 · 헛간)이면 null */
+export function decorateAreaOf(scene: SceneKey): PlacementArea | null {
+  if (scene === 'YardScene') return 'yard';
+  if (scene === 'HomeScene') return 'home';
+  return scene === 'HideoutScene' ? 'hideout' : null;
 }
 
 let toastSeq = 0;

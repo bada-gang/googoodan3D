@@ -109,12 +109,16 @@ export type FurnitureShape =
   | 'picnic'
   | 'pond';
 
+/** 가구를 파는 칸 (아지트 안에는 집 안 가구를 놓는다) */
+export type ShopArea = Exclude<PlacementArea, 'hideout'>;
+
 export interface FurnitureDef {
   id: FurnitureId;
   name: string;
   category: FurnitureCategory;
   shape: FurnitureShape;
-  area: PlacementArea;
+  /** 가게에서 파는 칸이자 놓는 곳. 'home' 가구는 아지트 안에도 놓는다 (fitsArea) */
+  area: ShopArea;
   price: number;
   width: number;
   height: number;
@@ -197,8 +201,13 @@ export const FURNITURE: FurnitureDef[] = [
 
 export const FURNITURE_BY_ID: Record<string, FurnitureDef> = Object.fromEntries(FURNITURE.map((f) => [f.id, f]));
 
+/** 이 물건을 이곳에 놓을 수 있는지. 집 안 가구는 집과 아지트 안, 마당 장식은 마당에 */
+export function fitsArea(itemId: string, area: PlacementArea): boolean {
+  return FURNITURE_BY_ID[itemId]?.area === (area === 'yard' ? 'yard' : 'home');
+}
+
 /** 이 칸(집 안 · 마당)의 물건을 종류별로 묶는다 (CATEGORY_ORDER 순서, 빈 종류는 빼고) */
-export function furnitureByCategory(area: PlacementArea): { category: FurnitureCategory; items: FurnitureDef[] }[] {
+export function furnitureByCategory(area: ShopArea): { category: FurnitureCategory; items: FurnitureDef[] }[] {
   return CATEGORY_ORDER.map((category) => ({
     category,
     items: FURNITURE.filter((f) => f.area === area && f.category === category),

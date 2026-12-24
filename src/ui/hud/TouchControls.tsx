@@ -10,7 +10,7 @@ import { useRef, useState } from 'react';
 import { gameEvents } from '@/bridge/eventBus';
 import { useGameStore } from '@/state/gameStore';
 import { useSettingsStore } from '@/state/settingsStore';
-import { useUiStore } from '@/state/uiStore';
+import { decorateAreaOf, useUiStore } from '@/state/uiStore';
 import { basketIcon } from '../common/icons';
 import { Icon } from '../common/ui';
 import { audio } from '@/audio/sfx';
@@ -154,7 +154,7 @@ export function TouchControls(): React.ReactElement {
   const chests = useGameStore((s) => s.chests);
 
   const inMinigame = scene === 'FruitCatchScene';
-  const canDecorate = scene === 'HomeScene' || scene === 'YardScene';
+  const canDecorate = decorateAreaOf(scene) !== null;
 
   // 미니게임은 3D 마당이 아니라 자체 조작을 쓴다 (6단계)
   const moveCluster = inMinigame ? <div /> : <Joystick nudgeX={leftHanded ? -PAD_NUDGE : PAD_NUDGE} />;

@@ -16,7 +16,7 @@ src/
   audio/         효과음 · 배경음
   ui/            React 화면: 시작 화면, HUD, 문제 팝업, 가게 · 가방 · 꾸미기 · 설정 창
   world/         3D 월드 (React Three Fiber)
-    scenes/        장면별 내용: yard(마당 · 밭 · 동물 우리), home(집 안), town(시장)
+    scenes/        장면별 내용: yard(마당 · 밭 · 동물 우리), home(집 안), hideout(나만의 아지트 안), barn(헛간 안), town(시장)
     player/        내 캐릭터
     systems/       카메라 · 입력 · 이동 · 상호작용(가까이 가면 뜨는 버튼)
     gameplay/      월드 공통 규칙(문제 풀기 · 경험치 · 알림), 꾸미기(가구 놓기)
@@ -99,6 +99,9 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 양봉 통 (돌보기 · 벌꿀 받기는 다른 가축과 같은 `pen/animalActions`) | `src/world/scenes/yard/apiary/Apiary.tsx` |
 | 통 둘레를 나는 꿀벌 (코드로 만든 모양 · 인스턴싱) | `src/world/scenes/yard/apiary/BeeSwarm.tsx` |
 | 집 안: 숫자(방 크기 · 문 · 창 · 카메라 `HOME_VIEW` · 그림자 색) / 방 모양(바닥 · 벽 · 창 · 문 · 굽도리, 합쳐 그림) / 장면(걷기 · 꾸미기 · 문) | `src/world/scenes/home/homeLayout.ts` / `HomeStructure.tsx` / `HomeWorld.tsx` |
+| 나만의 아지트 안 (2026-12, 마당의 아지트에서 올라감): 숫자(방 · 카메라 · 창 · 줄기 · 상자 · 구멍 · 색) / 모양(바닥 · 벽 · 들보 · 나무 · 난간 · 구멍) / 장면(걷기 · 꾸미기 규칙) / 드나들기 | `src/world/scenes/hideout/hideoutLayout.ts` / `HideoutStructure.tsx` / `HideoutWorld.tsx` / `hideoutDoor.ts` (놓은 가구 저장: `hideout.placed`, 집 안 가구를 놓는다 — `config/decor.ts` 의 fitsArea) |
+| 아지트의 비밀 상자 (보물 보관함: 전설 물고기 · 영롱한/특별한 수확물 · 메달을 넣어 두면 안 팔림): 3D 상자 `src/world/scenes/hideout/SecretBox.tsx`, 창 `src/ui/overlays/SecretBoxOverlay.tsx` | 넣기 · 꺼내기 `src/state/game/hideoutSlice.ts`, 넣을 수 있는 것 `src/config/rare.ts` 의 isTreasure |
+| 가구에 앉기 · 눕기 (침대 · 소파 · 빈백 · 흔들의자 · 의자 · 벤치, 보상 없음): 가구마다 높이 · 자리 `src/config/seats.ts`, 버튼 `src/world/gameplay/PlacedAction.tsx` (아지트 올라가기 버튼도), 앉고 일어나기 `seating.ts` | 자세 `src/world/player/seatPose.ts` (뼈에 넣기 `Player.tsx`), 걸으면 일어나기 `systems/movement.ts` 의 leaveSeat |
 | 헛간에 동물 넣기 (4마리까지, 정해진 자리에 서 있음, 2026-12): 옮기기 창 `src/ui/overlays/BarnAnimalsOverlay.tsx`, 문 앞 버튼 `src/world/scenes/barn/barnMove.ts`, 그리기 `BarnAnimals.tsx` (우리와 같은 부품 `yard/pen/Animal.tsx` 의 stall), 자리 `barnLayout.ts` 의 ANIMAL_SPOTS | 저장 `state/game/animalSlice.ts` 의 barnSlot, 마릿수 `config/balance.ts` 의 BARN_CAPACITY |
 | 헛간 안: 크기 · 카메라 · 물건 자리 · 부딪힘 · 색 (숫자는 여기만) | `src/world/scenes/barn/barnLayout.ts` |
 | 헛간 안: 들어오기 · 나가기, 무엇을 그리는지 | `src/world/scenes/barn/BarnWorld.tsx` |
@@ -120,7 +123,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 실내(집 안 · 헛간) 캐릭터 발밑 동그란 그림자 (실내는 해의 실시간 그림자를 끔: `rendering/lighting.tsx` 의 `Sun`) | `src/world/player/BlobShadow.tsx` |
 | 걷는 빠르기 · 부딪힘 | `src/world/systems/movement.ts` |
 | 카메라 거리 · 각도 | `src/world/systems/CameraRig.tsx` (고정 카메라: 집 안 `homeLayout.ts` 의 `HOME_VIEW`, 헛간 `barnLayout.ts` 의 `BARN_VIEW`) |
-| 가까이 가면 뜨는 버튼의 거리 | `src/world/systems/interaction.tsx` |
+| 가까이 가면 뜨는 버튼의 거리 (의자처럼 다른 버튼에 양보하기: yields) | `src/world/systems/interaction.tsx` |
 | 별 터지기 · 물방울 개수 | `src/world/effects/particles.tsx` |
 | 떠오르는 글자 · 느낌표 | `src/world/effects/effects.tsx` |
 | 해 · 그림자 범위 · 환경맵 | `src/world/rendering/lighting.tsx` |
@@ -133,7 +136,7 @@ art-src/         생성 원본 (git 에 안 들어감 — 아래 "백업" 참고
 | 모델 · 질감 불러오기 | `src/world/rendering/assets.tsx` |
 | 같은 모델 여러 개를 한 번에 그리기 (인스턴싱, 움직이지 않는 장식) | `src/world/rendering/InstancedModel.tsx` |
 | 캔버스 설정 (화질 · 그림자 방식) | `src/world/WorldRoot.tsx`, `src/world/GameCanvas.tsx` |
-| 장면 바꾸기 (마당 ↔ 집 · 헛간 · 시장) | `src/world/state/scenes.ts` (지붕 아래 장면 목록: `sceneStore.ts` 의 `isIndoorScene`) |
+| 장면 바꾸기 (마당 ↔ 집 · 아지트 · 헛간 · 시장) | `src/world/state/scenes.ts` (지붕 아래 장면 목록: `sceneStore.ts` 의 `isIndoorScene`, 그 카메라 · 배경색: `WorldRoot.tsx` 의 INDOOR) |
 
 ### React 화면
 
