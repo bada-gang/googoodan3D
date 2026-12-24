@@ -36,6 +36,7 @@ import type {
   PlayerRepository,
   RepositoryBundle,
 } from '../repositories';
+import { cachedPastSeason } from '../local/pastSeasonCache';
 import { firestore } from './app';
 import { CLASSES, LEADERBOARDS, PLAYERS, SAVES, STATS } from './collections';
 import {
@@ -209,8 +210,11 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
   }
 
   async loadMouseChaseSeason(season: number): Promise<PastSeason | null> {
-    const snapshot = await getDoc(this.pastRef(season));
-    return snapshot.exists() ? (snapshot.data() as PastSeason) : null;
+    // 끝난 시즌은 바뀌지 않는다: 기기에 저장해 두고 다음부터는 서버를 읽지 않는다
+    return cachedPastSeason(season, async () => {
+      const snapshot = await getDoc(this.pastRef(season));
+      return snapshot.exists() ? (snapshot.data() as PastSeason) : null;
+    });
   }
 
   async resetMouseChase(): Promise<void> {

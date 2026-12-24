@@ -87,4 +87,6 @@ export const KEYS = {
   stats: (playerId: string) => `${NS}:stats:${playerId}`,
   attempts: (playerId: string) => `${NS}:attempts:${playerId}`,
   settings: `${NS}:settings`,
+  /** 서버에서 한 번 읽은 끝난 시즌 랭킹 (pastSeasonCache) */
+  pastSeason: (season: number) => `${NS}:mouseChase:pastSeason:${season}`,
 } as const;
