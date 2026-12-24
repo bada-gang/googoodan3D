@@ -46,7 +46,7 @@ function Hive({ bee, slot }: { bee: AnimalInstance; slot: number }): React.React
 
   // 통 자리를 동물 위치로 올린다 (돌보기 · 받기 연출이 이 자리에 뜬다). 걷지 않으니 처음 한 번만
   const motion = useMemo<AnimalMotion>(
-    () => ({ x: at.x, z: at.z, facing: at.rot, target: null, restUntil: 0, emote: null, walkPhase: 0, moving: false, visit: null, faceTo: null }),
+    () => ({ x: at.x, z: at.z, radius: 0, reach: ANIMAL_BODY.bee.reach, facing: at.rot, target: null, restUntil: 0, emote: null, walkPhase: 0, moving: false, visit: null, faceTo: null }),
     [at],
   );
   useEffect(() => {

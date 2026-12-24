@@ -7,7 +7,7 @@
  *  - 먹기: 앞으로 숙였다 들었다
  *  - 기쁨: 폴짝
  */
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { MODELS } from '@/config/models';
@@ -21,7 +21,7 @@ import { BlobShadow } from '../../../player/BlobShadow';
 import { ANIMAL_BODY } from './penLayout';
 import { useAnimalResting } from './animalRest';
 import { animalPrompts, handleAnimalAction } from './animalActions';
-import { type AnimalMotion, VISIT_EAT_MS, keepWaiting, motions, randomSpot, startSpot, troughVisit } from './animalWander';
+import { type AnimalMotion, VISIT_EAT_MS, motions, randomSpot, settle, startSpot, stepDirection, troughVisit } from './animalWander';
 
 /* ---------------------------------- 동물 ---------------------------------- */
 
@@ -54,6 +54,8 @@ export function Animal({
     const spot = stall ? { x: stall.x, z: stall.z } : startSpot(animal, index, size.radius);
     return {
       ...spot,
+      radius: size.radius,
+      reach: size.reach,
       facing: stall?.facing ?? Math.random() * Math.PI * 2,
       target: null,
       restUntil: performance.now() / 1000 + 1 + Math.random() * 3,
@@ -72,13 +74,19 @@ export function Animal({
     () => ({ kind: 'circle', x: motion.x, z: motion.z, radius: size.radius }),
     [motion, size.radius],
   );
-  useEffect(() => {
+  // 첫 화면을 그리기 전에(layout) 한 마리씩 차례로, 먼저 자리 잡은 동물과 겹치지 않게 놓는다
+  useLayoutEffect(() => {
+    if (!stall) settle(motion);
+    obstacle.x = motion.x;
+    obstacle.z = motion.z;
     motions.set(animal.id, motion);
     obstacles.set(`animal_${animal.id}`, obstacle);
     return () => {
       motions.delete(animal.id);
       obstacles.delete(`animal_${animal.id}`);
     };
+    // 헛간 자리(stall)는 들어올 때 정해져 바뀌지 않는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animal.id, motion, obstacle]);
 
   useInteractable({
@@ -101,42 +109,34 @@ export function Animal({
       motion.target = motion.visit.spot;
     }
     // 돌아다니기: 쉬다가 → 우리 안 아무 곳으로 걸어가기
-    if (!stall && !motion.target && !busy && now > motion.restUntil) motion.target = randomSpot(motion, size.radius);
+    if (!stall && !motion.target && !busy && now > motion.restUntil) motion.target = randomSpot(motion);
     motion.moving = false;
     if (motion.target && !busy) {
       const dx = motion.target.x - motion.x;
       const dz = motion.target.z - motion.z;
       const distance = Math.hypot(dx, dz);
-      // 다른 동물과 너무 가까우면 멈추고 다른 곳을 고른다
-      let blocker: AnimalMotion | null = null;
-      for (const [id, other] of motions) {
-        if (id === animal.id) continue;
-        const ahead = Math.hypot(other.x - (motion.x + (dx / distance) * 0.4), other.z - (motion.z + (dz / distance) * 0.4));
-        if (ahead < size.radius + 0.5) blocker = other;
-      }
-      const crowded = blocker !== null;
-      if (distance < 0.1 && motion.visit) {
+      const step = Math.min(distance, size.speed * dt);
+      const arrived = distance < 0.1;
+      // 다른 동물과 겹치게 되는 걸음은 딛지 않는다 (animalSpacing)
+      const direction = arrived ? null : stepDirection(motion, dx / distance, dz / distance, step, now);
+      if (arrived && motion.visit) {
         // 통에 닿았다: 통을 보고 먹기 · 마시기를 한 번 한 뒤 다시 자유롭게
         motion.faceTo = motion.visit.face;
         motion.visit = null;
         motion.target = null;
         motion.emote = { kind: 'eat', startedAt: performance.now(), duration: VISIT_EAT_MS };
         motion.restUntil = now + VISIT_EAT_MS / 1000 + 0.8;
-      } else if (blocker && motion.visit && keepWaiting(motion, blocker, now)) {
-        // 쉬러 가는 길에 막혔다: 포기하지 않는다. 막은 동물이 서 있으면 비켜 주고, 오래 막히면 비집고 지나간다
-      } else if (distance < 0.1 || (crowded && !motion.visit)) {
-        motion.target = null;
-        motion.restUntil = now + 1.6 + Math.random() * 3.4;
-      } else {
-        // 길이 트였을 때만 기다린 시간을 지운다 (비집고 지나가는 중에는 그대로)
-        if (motion.visit && !crowded) motion.visit.waitingSince = null;
-        const step = Math.min(distance, size.speed * dt);
-        motion.x += (dx / distance) * step;
-        motion.z += (dz / distance) * step;
-        let diff = Math.atan2(dx, dz) - motion.facing;
+      } else if (direction) {
+        motion.x += direction.x * step;
+        motion.z += direction.z * step;
+        let diff = Math.atan2(direction.x, direction.z) - motion.facing;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         motion.facing += diff * Math.min(1, dt * 5);
         motion.moving = true;
+      } else if (!motion.visit) {
+        // 도착했거나 막혔다: 쉬었다가 다른 곳을 고른다 (쉬러 가는 중이면 그 자리에서 잠깐 기다린다)
+        motion.target = null;
+        motion.restUntil = now + 1.6 + Math.random() * 3.4;
       }
     }
     // 통 앞에서 먹는 동안 통 쪽으로 천천히 돈다

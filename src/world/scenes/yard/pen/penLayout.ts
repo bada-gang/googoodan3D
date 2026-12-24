@@ -26,12 +26,12 @@ export const BARN = { x: pen.center.x, z: PEN_MIN_Z - BARN_HALF - 0.05 };
 /** 헛간 문 앞만 뒤 울타리를 튼다 (트인 자리는 헛간이 막는다) */
 export const BARN_OPENING = 2.6;
 
-/** 동물마다 크기 (부딪히는 반지름, 느낌표 높이, 걷는 빠르기) */
-export const ANIMAL_BODY: Record<AnimalSpeciesId, { radius: number; marker: number; speed: number; color: string }> = {
-  chicken: { radius: 0.3, marker: 1.1, speed: 0.9, color: PALETTE.chicken },
-  goat: { radius: 0.45, marker: 1.6, speed: 0.7, color: PALETTE.woodLight },
-  sheep: { radius: 0.5, marker: 1.55, speed: 0.6, color: PALETTE.sheep },
-  cow: { radius: 0.65, marker: 2.0, speed: 0.55, color: PALETTE.cow },
+/** 동물마다 크기 (캐릭터와 부딪히는 반지름, 몸 길이의 절반 = 동물끼리 띄우는 거리(모델을 재서 맞춤), 느낌표 높이, 걷는 빠르기) */
+export const ANIMAL_BODY: Record<AnimalSpeciesId, { radius: number; reach: number; marker: number; speed: number; color: string }> = {
+  chicken: { radius: 0.3, reach: 0.28, marker: 1.1, speed: 0.9, color: PALETTE.chicken },
+  goat: { radius: 0.45, reach: 0.52, marker: 1.6, speed: 0.7, color: PALETTE.woodLight },
+  sheep: { radius: 0.5, reach: 0.6, marker: 1.55, speed: 0.6, color: PALETTE.sheep },
+  cow: { radius: 0.65, reach: 0.85, marker: 2.0, speed: 0.55, color: PALETTE.cow },
   // 꿀벌: 걷지 않는 양봉 통 (반지름 · 느낌표 높이는 통 기준, yard/apiary)
-  bee: { radius: 0.55, marker: 1.55, speed: 0, color: '#f2c14e' },
+  bee: { radius: 0.55, reach: 0.4, marker: 1.55, speed: 0, color: '#f2c14e' },
 };
