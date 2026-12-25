@@ -35,6 +35,8 @@ export const ASSETS = {
     blueberry: 'crop_blueberry',
     tangerine: 'crop_tangerine',
     kiwi: 'crop_kiwi',
+    chestnut: 'crop_chestnut',
+    dragonfruit: 'crop_dragonfruit',
     egg: 'crop_egg',
     goatMilk: 'crop_goat_milk',
     wool: 'crop_wool',
@@ -92,6 +94,8 @@ export const ASSETS = {
     blueberry: 'seedbag_blueberry',
     tangerine: 'seedbag_tangerine',
     kiwi: 'seedbag_kiwi',
+    chestnut: 'seedbag_chestnut',
+    dragonfruit: 'seedbag_dragonfruit',
   },
   /**
    * 목록/상점에서 쓰는 동물 썸네일.

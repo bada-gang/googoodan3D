@@ -92,6 +92,9 @@ export const ART_PROMPTS: Record<string, string> = {
   // 2026-11 추가: 귤 · 키위 · 벌꿀
   [ASSETS.crops.tangerine]: 'one small round bright orange mandarin tangerine (#f59a2a), slightly flattened, with a softly dimpled peel and two small glossy green leaves on a short stem',
   [ASSETS.crops.kiwi]: 'one whole oval kiwi fruit with fuzzy brown skin (#8a6a3c) next to one kiwi cut in half showing bright green juicy flesh (#8cc63f) with a pale cream center and a ring of tiny black seeds',
+  // 2026-12 추가: 밤 · 용과
+  [ASSETS.crops.chestnut]: 'one round open chestnut burr with short chunky yellow-green soft spikes (#a9b85a), split open to show two plump glossy dark-brown chestnuts (#8a4b2a) with pale tan bases sitting inside a cream-colored lining',
+  [ASSETS.crops.dragonfruit]: 'one whole oval dragon fruit (pitaya) with vivid hot-pink skin (#e8428c) and thick soft leaf-like scales with bright green tips, next to one dragon fruit cut in half showing white flesh full of tiny black seeds',
   // 쥐를 쫓아라! 최고 기록 메달
   [ASSETS.crops.medal]: 'one shiny round gold medal (#f6c453) with a small cute gray mouse face and a tiny hay bale embossed on it, hanging from a short red-and-white striped ribbon, a few small sparkles',
   [ASSETS.crops.honey]: 'a round glass honey jar full of glowing golden honey (#f2b632) with a red-and-white checkered cloth lid tied with a string, and a wooden honey dipper leaning against it with a drip of honey',
@@ -149,6 +152,8 @@ export const ART_PROMPTS: Record<string, string> = {
   [ASSETS.seeds.blueberry]: 'a small kraft-paper seed packet, folded at the top, with a picture of a cluster of blue blueberries printed on the front',
   [ASSETS.seeds.tangerine]: 'a small kraft-paper seed packet, folded at the top, with a picture of an orange tangerine with a green leaf printed on the front',
   [ASSETS.seeds.kiwi]: 'a small kraft-paper seed packet, folded at the top, with a picture of a green kiwi fruit cut in half printed on the front',
+  [ASSETS.seeds.chestnut]: 'a small kraft-paper seed packet, folded at the top, with a picture of two glossy brown chestnuts in an open green spiky burr printed on the front',
+  [ASSETS.seeds.dragonfruit]: 'a small kraft-paper seed packet, folded at the top, with a picture of a hot-pink dragon fruit with green-tipped scales printed on the front',
 
   /* ---- 코드로 만드는 놀이기구의 가게 그림 (3D 모델이 없어 따로 그린다) ---- */
   [furnitureTextureKey('jungle_gym')]: 'a wide low playground climbing frame (jungle gym) made of thick rounded bars: a bottom layer 4 cells wide and 3 cells deep and one cell high with red posts and yellow bars, and on top of it in the middle a smaller section 2 cells wide and 1 cell deep with blue bars and small yellow caps on the posts',

@@ -54,6 +54,8 @@ function fallbackInfoOf(assetKey: string): { label: string; color: string } {
       milk: '#ffffff',
       tangerine: '#f59a2a',
       kiwi: '#8a6a3c',
+      chestnut: '#8a4b2a',
+      dragonfruit: '#e8428c',
       honey: '#f2b632',
       medal: '#f6c453',
       ...Object.fromEntries(FISH_ORDER.map((fish) => [fish, FISH[fish].color])),

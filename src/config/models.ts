@@ -43,6 +43,8 @@ export const MODELS = {
     blueberry: 'model_tree_blueberry',
     tangerine: 'model_tree_tangerine',
     kiwi: 'model_tree_kiwi',
+    chestnut: 'model_tree_chestnut',
+    dragonfruit: 'model_tree_dragonfruit',
   },
   /** 맵 가장자리 숲의 앞줄 (world/props/Ground 의 Surroundings). 놓을 때마다 방향 · 크기를 달리한다 */
   scenery: {
@@ -82,6 +84,8 @@ export const MODELS = {
     blueberry: 'model_fruit_blueberry',
     tangerine: 'model_fruit_tangerine',
     kiwi: 'model_fruit_kiwi',
+    chestnut: 'model_fruit_chestnut',
+    dragonfruit: 'model_fruit_dragonfruit',
   },
 } as const;
 
@@ -167,6 +171,12 @@ const TREE_HEIGHT: Partial<Record<TreeSpeciesId, number>> = {
   blueberry: 2.0,
 };
 
+/** 나무 색 보정. 밤나무: 잎이 옅게 구워져 밤송이가 묻혔다 — 짙은 초록으로 */
+const TREE_COLOR: Partial<Record<TreeSpeciesId, ModelSpec['color']>> = {
+  chestnut: { brightness: 0.68, saturation: 1.4 },
+  dragonfruit: { brightness: 0.92, saturation: 0.95 },
+};
+
 /** 동물 키 (m). 캐릭터 키가 1.2 — 2학년 아이 옆에 섰을 때 그럴듯하게 */
 const ANIMAL_HEIGHT: Record<PenAnimalId, number> = {
   chicken: 0.55,
@@ -191,9 +201,10 @@ export const MODEL_MANIFEST: ModelSpec[] = [
   // 작은 물건이라 small 예산 (medium 으로 만들었더니 한 통이 나무 한 그루만큼 무거웠다)
   { ...model(MODELS.buildings.beehive, 'models/buildings/beehive.glb', 'small', 1.05), thumbnail: ASSETS.icons.bee },
 
-  ...(Object.entries(MODELS.trees) as [TreeSpeciesId, string][]).map(([id, key]) =>
-    model(key, `models/trees/${id}.glb`, 'medium', TREE_HEIGHT[id] ?? 2.9),
-  ),
+  ...(Object.entries(MODELS.trees) as [TreeSpeciesId, string][]).map(([id, key]) => ({
+    ...model(key, `models/trees/${id}.glb`, 'medium', TREE_HEIGHT[id] ?? 2.9),
+    color: TREE_COLOR[id],
+  })),
   model(MODELS.sprout, 'models/trees/sprout.glb', 'small', 0.45),
   model(MODELS.scenery.tree, 'models/scenery/tree.glb', 'small', 4.2),
   model(MODELS.scenery.pine, 'models/scenery/pine.glb', 'small', 5),
@@ -244,6 +255,8 @@ export const MODEL_MANIFEST: ModelSpec[] = [
   { ...model(MODELS.fruits.tangerine, 'models/fruits/tangerine.glb', 'tiny', 0.2), color: { warmHue: 27, saturation: 1.1, brightness: 1.05 } },
   // 키위는 껍질을 더 진한 갈색으로 (사용자 요청)
   { ...model(MODELS.fruits.kiwi, 'models/fruits/kiwi.glb', 'tiny', 0.2), color: { brightness: 0.68, saturation: 1.25 } },
+  model(MODELS.fruits.chestnut, 'models/fruits/chestnut.glb', 'tiny', 0.22),
+  model(MODELS.fruits.dragonfruit, 'models/fruits/dragonfruit.glb', 'tiny', 0.24),
 ];
 
 export const MODEL_SPEC_BY_KEY: Record<string, ModelSpec> = Object.fromEntries(

@@ -183,6 +183,16 @@ export const MODEL_PROMPTS: Record<string, string> = {
     'A kiwi vine trained like a small tree: a thick twisting fuzzy brown vine trunk wrapped around one sturdy wooden post, ' +
       'with a wide slightly flat-topped canopy of large round heart-shaped green leaves (#6fae4f).',
   ),
+  [MODELS.trees.chestnut]: tree(
+    'A chestnut tree: a big broad dome-shaped crown of rich yellow-green leaves (#86b04a), wider than tall, on a thick sturdy grey-brown trunk. No fruits.',
+  ),
+  // 용과는 선인장: 처음 것(세모 줄기)은 납작한 잎처럼 나와 바나나나무와 닮았다 — 끝이 둥근 통통한 줄기로
+  [MODELS.trees.dragonfruit]: realPlant(
+    'A cute dragon fruit CACTUS (pitaya) for a farming game, clearly a cactus and NOT a palm tree: one short thick woody post trunk, ' +
+      'and from its top about ten fat round-ended tube-like cactus arms like plump green sausages (#3f9a5a), each with three soft rounded ridges ' +
+      'and tiny pale dots along the ridges, arching up and then hanging down like a big round mushroom or mop. ' +
+      'Blunt rounded tips, no leaves, no flat fronds, no fruits, no flowers. As wide as it is tall.',
+  ),
   [MODELS.trees.blueberry]: realPlant(
     'A blueberry bush: a rounded shrub that is wider than tall, with several thin brown woody stems rising from one base and branching, ' +
       'densely covered with many small oval blue-green leaves (#5f9e55), a few leaf edges tinted soft red.',
@@ -435,6 +445,15 @@ export const MODEL_PROMPTS: Record<string, string> = {
   [MODELS.fruits.kiwi]: item(
     'One whole kiwifruit, a small egg-shaped fruit with light brown skin (#9a7a4a) and a tiny dry tip at one end, ' +
       'a perfectly smooth simple surface, not cut open. No leaves. A cute fruit icon for a farming game.',
+  ),
+  // 가는 가시는 3D 변환에서 사라진다 — 짧고 통통한 가시로
+  [MODELS.fruits.chestnut]: item(
+    'One round open chestnut burr: a ball covered with short thick chunky cone-shaped yellow-green spikes (#a9b85a), with a wide opening at the front ' +
+      'showing two big plump glossy dark-brown chestnuts (#8a4b2a) that fill the opening. Simple solid toy-like shapes, no thin needles, no leaves.',
+  ),
+  [MODELS.fruits.dragonfruit]: item(
+    'One whole oval dragon fruit (pitaya) standing upright, vivid hot-pink skin (#e8428c), with a few thick chunky leaf-like scales that curl outward ' +
+      'and have bright green tips, and a small tuft of green tips on top. Not cut open. Simple solid shapes, no thin parts.',
   ),
   [MODELS.fruits.orange]: item(
     'One round orange fruit (#f2953a) with a perfectly smooth rounded surface (peel texture only as subtle color, ' +

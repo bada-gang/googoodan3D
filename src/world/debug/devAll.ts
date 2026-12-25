@@ -1,7 +1,7 @@
 /**
  * 개발용 ?dev-all: 지금 고른 학생을 "전부 있음"으로 채운다 (새 기능을 한꺼번에 시험할 때).
  *
- *  - 10레벨(귤 · 키위 · 꿀벌까지 해금), 돈 100,000원
+ *  - 14레벨(모든 나무 · 가축 해금), 돈 100,000원
  *  - 벽지 · 바닥재 전부, 잡화 낚싯대 3개 전부 (쓰는 것은 기본 낚싯대)
  *  - 모든 동물을 최대 마릿수까지 (꿀벌 3통 포함)
  *  - 밭 8칸에 열매 맺은 나무 (새 나무부터)
@@ -23,14 +23,14 @@ import { todayKey } from '@/state/game/saveData';
 import type { TreeSpeciesId } from '@/types/game';
 
 /** 밭 8칸에 심을 나무 (새 나무 · 비싼 나무부터) */
-const PLOT_TREES: TreeSpeciesId[] = ['tangerine', 'kiwi', 'blueberry', 'banana', 'persimmon', 'grape', 'cherry', 'apple'];
+const PLOT_TREES: TreeSpeciesId[] = ['chestnut', 'dragonfruit', 'kiwi', 'tangerine', 'blueberry', 'banana', 'persimmon', 'grape'];
 
 export function fillEverything(): void {
   if (storageMode() !== 'local') {
     console.warn('?dev-all 은 오프라인 서버(5174)에서만 씁니다. 학급 서버에 저장되는 곳에서는 하지 않았습니다.');
     return;
   }
-  const level = 10;
+  const level = 14;
   const today = todayKey();
   useGameStore.setState((s) => ({
     level,

@@ -106,7 +106,9 @@ export type TreeSpeciesId =
   | 'banana'
   | 'blueberry'
   | 'tangerine'
-  | 'kiwi';
+  | 'kiwi'
+  | 'chestnut'
+  | 'dragonfruit';
 
 /** 나무 성장 단계. (명세 20, 46) */
 export type TreeStage = 'seed' | 'sprout' | 'sapling' | 'mature' | 'fruiting';

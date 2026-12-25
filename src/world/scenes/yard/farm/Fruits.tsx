@@ -23,6 +23,8 @@ const FRUIT_COLOR: Record<TreeSpeciesId, string> = {
   blueberry: '#4f6fc4',
   tangerine: '#f59a2a',
   kiwi: '#8a6a3c',
+  chestnut: '#8a4b2a',
+  dragonfruit: '#e8428c',
 };
 
 /**
@@ -50,6 +52,10 @@ const FRUIT_INSET_BY_SPECIES: Partial<Record<TreeSpeciesId, Record<number, numbe
   // 사과 · 오렌지: 맨 왼쪽 열매(2번)가 잎 밖 공중에 떠 보였다. 안쪽으로 넣는다
   apple: { 2: 0.62 },
   orange: { 2: 0.62 },
+  // 밤: 아래쪽 밤송이(3번)가 잎 속에 묻혔다
+  chestnut: { 3: 1.15 },
+  // 용과: 늘어진 줄기 뒤에 가렸다
+  dragonfruit: { 0: 1.05, 1: 1.05, 3: 1.1 },
 };
 
 /** 나무 모델을 아직 못 불러왔을 때(임시 나무)의 수관 */
@@ -94,9 +100,11 @@ const BANANA_HANDS: [number, number][] = [
   [0.48, 1],
 ];
 
-/** 열매마다 돌리는 각도 (y 축). 보통은 130° 씩 돌려 제각각 보이게, 바나나는 줄기 바깥을 보게 */
+/** 열매마다 돌리는 각도 (y 축). 보통은 제각각 보이게 돌리고, 바나나는 줄기 바깥 · 밤은 벌어진 쪽(알밤)이 나무 바깥을 보게 */
 function fruitYaw(species: TreeSpeciesId, i: number): number {
-  return species === 'banana' ? BANANA_HANDS[i % BANANA_HANDS.length][0] : i * 1.3;
+  if (species === 'banana') return BANANA_HANDS[i % BANANA_HANDS.length][0];
+  if (species === 'chestnut') return FRUIT_ANGLES[i % FRUIT_ANGLES.length][0];
+  return i * 1.3;
 }
 
 function fruitSpots({ center, radius }: Crown, species: TreeSpeciesId): [number, number, number][] {

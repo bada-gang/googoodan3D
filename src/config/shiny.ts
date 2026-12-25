@@ -36,6 +36,8 @@ export const SHINY_BASES: ShinyBaseId[] = [
   'blueberry',
   'tangerine',
   'kiwi',
+  'chestnut',
+  'dragonfruit',
   'egg',
   'goatMilk',
   'wool',
